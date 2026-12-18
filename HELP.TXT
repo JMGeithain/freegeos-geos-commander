@@ -39,7 +39,9 @@ F2 file info, Ctrl+F3 view (text/hex), F4 open with text editor,
 F5 copy, F6 move, F7 create directory, F8 delete, F9 rename,
 F11 full screen on/off, Tab switch panel, Enter open like
 double-click, ESC close dialog. Input fields receive the cursor
-at once when opened; Enter confirms like the OK button.
+at once when opened; Enter confirms like the OK button. In
+the viewer, text area and button row fill the window height;
+Text/Hex toggles the view, ESC closes.
 
 COPYING - Copy, move, rename, delete
 ------------------------------------

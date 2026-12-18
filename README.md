@@ -21,6 +21,7 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
 ## Neu in Version 1.2.1
 
 - **Eingabedialoge setzen den Cursor sofort ins Textfeld:** Bei **F7 Verzeichnis anlegen**, **F9 Umbenennen** (auch F6 bei gleichem Verzeichnis), **Filter/Gruppe wählen** und der Benutzernotiz in der Dateiinfo kann man ohne Mausklick sofort tippen; Enter bestätigt weiterhin, ESC bricht ab.
+- **Kein grauer Leerbereich mehr im Anzeigen-Fenster:** Die Texthöhe wird beim Öffnen an die Bildschirmhöhe angepasst statt fest auf 48 Zeilen begrenzt zu bleiben. Textfläche und Knopfleiste füllen das Fenster bei kleinen und großen Bildschirmen; alle Knöpfe bleiben sichtbar.
 
 ## Neu in Version 1.2
 
@@ -108,6 +109,7 @@ Version 1.2.1 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 - F6 bei gleichem Verzeichnis öffnet Umbenennen; Enter bestätigt, beide Fenster zeigen danach den neuen Namen
 - F7 mit Enter im Eingabefeld, F8 mit Rückfrage
 - F7/F9: Dialog öffnen und ohne Mausklick sofort tippen, Enter bestätigt, ESC bricht ab (1.2.1)
+- Anzeigen-Fenster ohne grauen Leerbereich unten: lange README.TXT und kurze Datei bei 800×600, Hex-Ansicht, lange Datei bei 640×480 und englische Fassung (1.2.1)
 - Enter/Doppelklick: GEOS-Programm startet, GeoWrite-Dokument öffnet GeoWrite mit dem Dokument, `TXT`/`BAT` im großen Anzeigen-Fenster
 - Verknüpfungen: `*.GIF` öffnet den Graphics Viewer, ein eigener `filenameTokens`-Eintrag öffnet den Texteditor, ein `dosAssociations`-Eintrag fragt vor dem DOS-Start zurück; der bestätigte DOS-Start lief in Basebox bis zur DOS-Meldung „Press ENTER to return to PC/GEOS“
 - versteckte Dateien aus/ein einschließlich `@Directory Information`, Zustand in der `GEOS.INI`

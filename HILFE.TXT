@@ -40,7 +40,9 @@ F2 Dateiinfo, Strg+F3 Anzeigen (Text/Hex), F4 mit Texteditor
 F8 L”schen, F9 Umbenennen, F11 Vollbild ein/aus, Tab Fenster
 wechseln, Enter ”ffnen wie Doppelklick, ESC Dialog schlieáen.
 In Eingabefeldern steht der Cursor beim ™ffnen sofort im Feld;
-Enter best„tigt wie der OK-Knopf, ESC bricht ab.
+Enter best„tigt wie der OK-Knopf, ESC bricht ab. Im Anzeigen-
+Fenster fllen Textfl„che und Knopfleiste die Fensterh”he;
+Text/Hex schaltet die Ansicht um, ESC schlieát.
 
 KOPIEREN - Kopieren, Verschieben, Umbenennen, L”schen
 -----------------------------------------------------

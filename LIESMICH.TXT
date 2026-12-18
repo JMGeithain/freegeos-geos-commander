@@ -23,6 +23,9 @@ Neu in 1.2.1
 - Eingabedialoge (F7 Verzeichnis anlegen, F9 Umbenennen,
   Filter/Gruppe, Benutzernotiz) setzen den Cursor sofort ins
   Textfeld: ohne Mausklick tippen, Enter best„tigt, ESC bricht ab.
+- Kein grauer Leerbereich mehr unten im Anzeigen-Fenster: Die
+  Texth”he passt sich der Bildschirmh”he an, Textfl„che und
+  Knopfleiste fllen das Fenster, alle Kn”pfe bleiben sichtbar.
 
 Neu in 1.2
 ----------

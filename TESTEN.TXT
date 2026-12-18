@@ -26,6 +26,9 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - GEOS-Programm startet?
    - GEOS-Dokument startet sein Programm mit dem Dokument?
    - TXT und BAT erscheinen im groáen Anzeigen-Fenster?
+   - Fllt die Textfl„che das Anzeigen-Fenster bis zur
+     Knopfleiste, ohne grauen Leerbereich darunter? Auch
+     bei kurzer Datei, Hex-Ansicht und 640x480?
    - DOS-Datei mit Verknpfung (z. B. GIF) ”ffnet das verknpfte
      Programm? DOS-Programm fragt vor dem Start zurck?
      Achtung: Ja beendet GEOS und startet es danach neu.
