@@ -1,4 +1,4 @@
-GEOS Commander 1.2 - Hilfe-Text-Vorschlag
+GEOS Commander 1.2.1 - Hilfe-Text-Vorschlag
 =========================================
 
 ACHTUNG: Dies ist nur ein Textvorschlag fÅr eine echte GEOS-Hilfe.
@@ -39,7 +39,8 @@ F2 Dateiinfo, Strg+F3 Anzeigen (Text/Hex), F4 mit Texteditor
 îffnen, F5 Kopieren, F6 Verschieben, F7 Verzeichnis anlegen,
 F8 Lîschen, F9 Umbenennen, F11 Vollbild ein/aus, Tab Fenster
 wechseln, Enter îffnen wie Doppelklick, ESC Dialog schlie·en.
-In Eingabefeldern bestÑtigt Enter wie der OK-Knopf.
+In Eingabefeldern steht der Cursor beim ôffnen sofort im Feld;
+Enter bestÑtigt wie der OK-Knopf, ESC bricht ab.
 
 KOPIEREN - Kopieren, Verschieben, Umbenennen, Lîschen
 -----------------------------------------------------

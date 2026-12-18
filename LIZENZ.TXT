@@ -2,7 +2,7 @@ Lizenzhinweis
 =============
 
 Das Originalprogramm GEOS Commander stammt von Nico Schu.
-Version 1.2 ist eine Weiterentwicklung von Johannes M”ller.
+Version 1.2.1 ist eine Weiterentwicklung von Johannes M”ller.
 
 Nico Schu erlaubt die ™ffentlichmachung und die Weiterentwicklung
 des Programms. Eine konkrete Lizenz (zum Beispiel MIT, GPL oder

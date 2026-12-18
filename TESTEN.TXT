@@ -1,4 +1,4 @@
-GEOS Commander 1.2 - Testanleitung
+GEOS Commander 1.2.1 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
@@ -17,7 +17,10 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - F6 ebenso. F8 L”schen fragt weiterhin zurck?
    - Links und rechts gleicher Ordner, F6: Umbenennen statt
      Verschieben? Enter best„tigt, beide Fenster neuer Name?
-   - F7: Namen tippen, Enter legt den Ordner an?
+   - F7: Cursor sofort im Textfeld? Ohne Klicken Namen
+     tippen, Enter legt den Ordner an? ESC bricht ab?
+   - F9: Cursor sofort im Textfeld? Ohne Klicken „ndern,
+     Enter benennt um? Filter/Gruppe ebenso?
 
 3. ™ffnen mit Doppelklick und Enter
    - GEOS-Programm startet?

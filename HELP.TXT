@@ -1,4 +1,4 @@
-GEOS Commander 1.2 - Help text proposal
+GEOS Commander 1.2.1 - Help text proposal
 =======================================
 
 NOTE: This is only a text proposal for real GEOS help. It is not
@@ -38,8 +38,8 @@ KEYS - Keys and function bar
 F2 file info, Ctrl+F3 view (text/hex), F4 open with text editor,
 F5 copy, F6 move, F7 create directory, F8 delete, F9 rename,
 F11 full screen on/off, Tab switch panel, Enter open like
-double-click, ESC close dialog. In input fields, Enter confirms
-like the OK button.
+double-click, ESC close dialog. Input fields receive the cursor
+at once when opened; Enter confirms like the OK button.
 
 COPYING - Copy, move, rename, delete
 ------------------------------------
