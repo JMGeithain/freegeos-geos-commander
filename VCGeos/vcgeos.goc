@@ -1,0 +1,3324 @@
+/***********************************************************************
+ * GEOS Commander - Dateimanager mit Zwei-Fenster-Ansicht
+ * Nachbau der Grundfunktionen von Volkov Commander fuer PC/GEOS.
+ * Originalprogramm von Nico Schu (Version 1.0, Dezember 2026).
+ *
+ * Version 1.1: Hauptfenster startet bildschirmfuellend, laesst sich
+ *              wiederherstellen und frei skalieren; beide Listen und
+ *              ihre Spalten wachsen mit. Auf kleinen Bildschirmen
+ *              (hoechstens 720 Pixel breit oder 480 Pixel hoch) wird
+ *              fuer Listen und Viewer automatisch die kleinste
+ *              Systemschrift Berkeley/Esquire 9 pt verwendet.
+ *
+ * Funktionen: zwei Verzeichnisfenster, Laufwerkswechsel, Sortierung,
+ *             Filter, Mehrfachauswahl (inkl. Gruppen), Kopieren,
+ *             Verschieben, Verzeichnis anlegen, Loeschen, Attribute.
+ *
+ * Hinweis: Alle Texte ASCII (Umlaute als ae/oe/ue), damit die Datei
+ * unabhaengig von der Zeichenkodierung des Editors kompiliert.
+ ***********************************************************************/
+
+@include <stdapp.goh>
+#include <fileEnum.h>
+#include <disk.h>
+#include <drive.h>
+#include <gstring.h>
+#include <initfile.h>
+#include <win.h>
+#include <timer.h>
+
+#define MAX_SEL       1000          /* max. Eintraege pro Fenster/Auswahl */
+#define SORT_NAME     0
+#define SORT_EXT      1
+#define SORT_TIME     2
+#define SORT_SIZE     3
+#define MAX_DRVSLOT   10          /* max. angezeigte Laufwerke pro Fenster */
+/* ---- Spaltenansicht der Dateilisten ----
+ * Jede Zeile wird als Grafik-Moniker gezeichnet: Name, Groesse
+ * (rechtsbuendig) und Datum stehen in Pixelspalten. Die Mindestbreiten
+ * werden beim Start mit der gewaehlten Systemschrift gemessen. Ist eine
+ * Liste breiter, waechst die Namensspalte mit und Groesse/Datum ruecken
+ * an den rechten Rand; ist sie sehr schmal, fallen zuerst Datum und
+ * danach Groesse weg, statt den Namen unlesbar zu quetschen. */
+#define ROW_PTSIZE    10                 /* Vorgabe, wenn nichts erkannt wird */
+#define ROW_HEIGHT    13                 /* Vorgabe Zeilenhoehe */
+/* 0 = automatisch nach Systemschrift und Bildschirmgroesse;
+ * 9, 10 oder 12 = feste Punktgroesse fuer Listen und Viewer. */
+#define FONT_SIZE_OVERRIDE 0
+
+/* Berkeley und Esquire liegen als Systemschriften in 9, 10 und 12 pt vor.
+ * 9 pt ist die kleine Stufe fuer schmale/niedrige Bildschirme. */
+#define PT9_FONT_SIZE    9
+#define PT9_ROW_HEIGHT   11
+#define PT10_FONT_SIZE   10
+#define PT10_ROW_HEIGHT  13
+#define PT12_FONT_SIZE   12
+#define PT12_ROW_HEIGHT  16
+
+/* Ab dieser Bildschirmgroesse gilt die Umgebung als klein. 640x480,
+ * 720x400 und 800x480 bekommen also 9 pt, 800x600 behaelt die
+ * eingestellte Systemschriftgroesse (normalerweise 10 oder 12 pt). */
+#define SMALL_SCREEN_WIDTH   720
+#define SMALL_SCREEN_HEIGHT  480
+
+/* Tab (und Umschalt+Tab) wechselt zwischen linker und rechter Liste.
+ * AUTO_TAB_SWITCH 0 schaltet das ab, dann gilt wieder die normale Tab-Reihenfolge von GEOS. */
+#define AUTO_TAB_SWITCH          1
+
+#define COL_GAP        9                 /* Abstand zwischen den Spalten (Pixel) */
+#define PATHBUF       (PATH_BUFFER_SIZE + 40)
+
+typedef struct {
+    DiskHandle  disk;
+    char        path[PATH_BUFFER_SIZE];   /* absolut, z.B. "\" oder "\GEOWORKS\DOC" */
+    MemHandle   mem;                      /* FEDosInfo-Feld von FileEnum */
+    word        count;                    /* Anzahl Dateieintraege (ohne "..") */
+    word        hasParent;                /* 1 = Zeile 0 ist ".." */
+    word        sortMode;
+    char        filter[40];
+} Panel;
+
+static Panel  panels[2];
+static word   activePanel = 0;
+static word   patternMode = 0;            /* 0 = Filter, 1 = Gruppe waehlen */
+static word   selBuf[MAX_SEL];
+static byte   selFlag[MAX_SEL + 1];
+static char   srcBuf[PATHBUF];
+static char   dstBuf[PATHBUF];
+static char   txtBuf[160];
+static byte   driveNums[26];            /* gefundene Laufwerke (0 = A:) */
+static char   driveText[26][28];        /* Listentext "C: NAME" */
+static word   driveCount = 0;
+static word   attrInitial = 0;          /* Attribut-Bits beim Oeffnen des Dialogs */
+static word   attrCurrent = 0;          /* aktueller Stand der Haekchen (Status-Nachricht) */
+static word   listColorBlue = 0;        /* 1 = Listen blau/weiss, 0 = Standard */
+static word   lastSel[2] = { 0xffff, 0xffff }; /* zuletzt gezeichnete Zeile */
+static word   lastNum[2];                   /* Anzahl Auswahlen davor */
+static dword  savedViewColor[2];        /* urspruengliche Farbe der Listen-Views */
+static word   savedViewColorSet = 0;    /* Bit 0 = links, Bit 1 = rechts gespeichert */
+static const char msgIniSect[] = "GeosCommander";
+static const char msgNoSel[] = "Keine Datei gewaehlt.";
+static const char msgNotGeosApp[] = "Das ist kein startbares GEOS-Programm: \001";
+static const char msgReadErr[] = "Datei nicht lesbar: \001";
+
+/* Aktionen fuer die gemeinsamen Menue- und Knopf-Nachrichten */
+#define VC_CMD_INFO      0
+#define VC_CMD_EDIT      1
+#define VC_CMD_LAUNCH    2
+#define VC_CMD_VIEW      3
+#define VC_CMD_SWAP      4
+#define VC_CMD_REFRESH   5
+#define VC_CMD_DRIVE     6
+#define VC_CMD_COLOR     7
+#define VC_CMD_ABOUT     8
+#define VC_CMD_FULLSCREEN 9
+#define VC_SEL_ALL       0
+#define VC_SEL_NONE      1
+#define VC_SEL_INVERT    2
+#define VC_SEL_GROUP     3
+#define VC_SEL_FILTER    4
+#define VC_VIEW_TOGGLE   0
+#define VC_VIEW_FIRST    1
+#define VC_VIEW_PREV     2
+#define VC_VIEW_NEXT     3
+#define VC_VIEW_LAST     4
+
+@class VCProcessClass, GenProcessClass;
+
+@message (GEN_DYNAMIC_LIST_QUERY_MSG) MSG_VC_LEFT_QUERY;
+@message (GEN_DYNAMIC_LIST_QUERY_MSG) MSG_VC_RIGHT_QUERY;
+@message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_LEFT_APPLY;
+@message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_RIGHT_APPLY;
+@message void MSG_VC_LEFT_OPEN(word selection = cx);
+@message void MSG_VC_RIGHT_OPEN(word selection = cx);
+
+@message void MSG_VC_CMD(word cmd = cx);
+@message void MSG_VC_SEL(word cmd = cx);
+@message void MSG_VC_VIEW_CMD(word cmd = cx);
+@message void MSG_VC_PROG_RUN(word slot = cx);
+@message void MSG_VC_PROG_ADD();
+@message void MSG_VC_PROG_DEL();
+@message void MSG_VC_DO_NOTE();
+@message void MSG_VC_ENTER(word panel = cx);
+@message void MSG_VC_TAB(word panel = cx);
+@message void MSG_VC_LIST_RESIZED(word panel = cx);
+@message void MSG_VC_REDRAW_LISTS();
+@message void MSG_VC_RENAME();
+@message void MSG_VC_DO_RENAME();
+@message void MSG_VC_COPY();
+@message void MSG_VC_MOVE();
+@message void MSG_VC_DELETE();
+@message void MSG_VC_MKDIR();
+@message void MSG_VC_DO_MKDIR();
+@message void MSG_VC_SORT(word mode = cx);
+@message void MSG_VC_CMP(word mode = cx);
+@message void MSG_VC_DO_PATTERN();
+@message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_LEFT_DRIVE;
+@message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_RIGHT_DRIVE;
+@message void MSG_VC_ATTR();
+@message void MSG_VC_DO_ATTR();
+@message (GEN_BOOLEAN_GROUP_STATUS_MSG) MSG_VC_ATTR_STATUS;
+
+@endc;
+@classdecl VCProcessClass, neverSaved;
+
+/* Dateiliste, die die Eingabetaste selbst behandelt (Verzeichnis wechseln bzw.
+ * GEOS-Programm starten); sonst arbeitet sie wie eine normale dynamische Liste. */
+@class VCListClass, GenDynamicListClass;
+    @instance word VCL_panel = 0;          /* 0 = links, 1 = rechts */
+    @message void MSG_VC_SET_LIST_COLORS(word on = cx);
+@endc;
+@classdecl VCListClass;
+
+/***********************************************************************
+ *                          UI-Objekte
+ ***********************************************************************/
+@start AppResource;
+
+@object GenApplicationClass VCApp = {
+    GI_visMoniker = list { @VCTextMoniker, @VCVGAMoniker, @VCToolMoniker };
+    GI_comp = @VCPrimary;
+    gcnList(MANUFACTURER_ID_GEOWORKS,GAGCNLT_WINDOWS) = @VCPrimary;
+}
+@visMoniker VCTextMoniker = "GEOS Commander";
+
+@visMoniker VCVGAMoniker = { /* 730 bytes */
+
+	size = standard;
+
+	style = icon;
+
+	color = color4;
+
+	aspectRatio = normal;
+
+	cachedSize = 48, 30;
+
+	gstring {
+
+		GSDrawBitmapAtCP (721),
+
+		Bitmap (48, 30, BMC_PACKBITS, (BMF_4BIT | BMT_MASK) ),
+
+		0xFB, 0xFF, 0xE9, 0x11, 0xFB, 0xFF, 0x00, 0x1B, 
+
+		0xF6, 0xBB, 0x00, 0x1B, 0xF7, 0xBB, 0x00, 0xB1, 
+
+		0xFB, 0xFF, 0x17, 0x1B, 0xEE, 0xEE, 0x1B, 0xEE, 
+
+		0xE1, 0xBE, 0xEE, 0x1B, 0xEE, 0xEE, 0xEB, 0x1B, 
+
+		0xEE, 0xEE, 0x1B, 0xEE, 0xE1, 0xBE, 0xEE, 0x1B, 
+
+		0xEE, 0xEE, 0xB1, 0xFB, 0xFF, 0x08, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0xBB, 0xB1, 0xBB, 0xBB, 0x1B, 0xFE, 
+
+		0xBB, 0x0B, 0x1B, 0x11, 0x11, 0x1B, 0xBB, 0xB1, 
+
+		0xBB, 0xBB, 0x1B, 0xBB, 0xBB, 0xB1, 0xFB, 0xFF, 
+
+		0x17, 0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 
+
+		0x11, 0x1B, 0x11, 0x11, 0x1B, 0x1B, 0x11, 0x11, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 
+
+		0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 
+
+		0xBB, 0xB1, 0xBB, 0x11, 0xB1, 0xB1, 0xBB, 0x1B, 
+
+		0x11, 0xBB, 0x1B, 0x1B, 0xBB, 0xB1, 0xBB, 0x11, 
+
+		0xB1, 0xB1, 0xBB, 0x1B, 0x1B, 0xB1, 0xB1, 0xFB, 
+
+		0xFF, 0x17, 0x11, 0x33, 0x33, 0x31, 0x33, 0x33, 
+
+		0x13, 0x33, 0x31, 0x33, 0x33, 0x31, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 
+
+		0x11, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0xBB, 0xB1, 
+
+		0xBB, 0x11, 0xB1, 0xB1, 0xBB, 0x1B, 0x11, 0xBB, 
+
+		0x1B, 0x1B, 0xBB, 0x11, 0xBB, 0x11, 0xB1, 0xB1, 
+
+		0xBB, 0x1B, 0x1B, 0xB1, 0xB1, 0xFB, 0xFF, 0x17, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0xB1, 
+
+		0xFB, 0xFF, 0x00, 0x1B, 0xFE, 0xBB, 0x13, 0x11, 
+
+		0xB1, 0xB1, 0xBB, 0x1B, 0x11, 0xBB, 0x1B, 0x1B, 
+
+		0xBB, 0xB1, 0xBB, 0x11, 0xB1, 0xB1, 0xBB, 0x1B, 
+
+		0x1B, 0xB1, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 
+
+		0xB1, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0xFB, 0xFF, 
+
+		0x17, 0x1B, 0xBB, 0x11, 0xBB, 0x11, 0xB1, 0xB1, 
+
+		0xBB, 0x1B, 0x11, 0xBB, 0x1B, 0x1B, 0x11, 0x11, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 
+
+		0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x44, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 
+
+		0xBB, 0x11, 0xBB, 0x44, 0xB1, 0xB1, 0xBB, 0x1B, 
+
+		0x11, 0xBB, 0x1B, 0x1B, 0x11, 0x11, 0x1B, 0x11, 
+
+		0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0xFB, 
+
+		0xFF, 0x17, 0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 
+
+		0xB1, 0x11, 0x1B, 0x11, 0x11, 0x1B, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 
+
+		0x11, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0xBB, 0xB1, 
+
+		0xBB, 0x11, 0xB1, 0xB1, 0xBB, 0x1B, 0x11, 0xBB, 
+
+		0x1B, 0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 
+
+		0x11, 0x1B, 0x11, 0x11, 0xB1, 0xFB, 0xFF, 0x17, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0xB1, 
+
+		0xFB, 0xFF, 0x17, 0x1B, 0xBB, 0x11, 0xBB, 0x11, 
+
+		0xB1, 0xB1, 0xBB, 0x1B, 0x11, 0xBB, 0x1B, 0x1B, 
+
+		0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 
+
+		0x11, 0x11, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 
+
+		0xB1, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0xFB, 0xFF, 
+
+		0x17, 0x1B, 0xBB, 0xB1, 0xBB, 0x11, 0xB1, 0xB1, 
+
+		0xBB, 0x1B, 0x11, 0xBB, 0x1B, 0x1B, 0x11, 0x11, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 
+
+		0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 
+
+		0xBB, 0x11, 0xBB, 0x11, 0xB1, 0xB1, 0xBB, 0x1B, 
+
+		0x11, 0xBB, 0x1B, 0x1B, 0x11, 0x11, 0x1B, 0x11, 
+
+		0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0xFB, 
+
+		0xFF, 0x17, 0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 
+
+		0xB1, 0x11, 0x1B, 0x11, 0x11, 0x1B, 0x1B, 0x11, 
+
+		0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 
+
+		0x11, 0xB1, 0xFB, 0xFF, 0x17, 0x1B, 0x11, 0x11, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 
+
+		0x1B, 0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 
+
+		0x11, 0x1B, 0x11, 0x11, 0xB1, 0xFB, 0xFF, 0x17, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x11, 0x11, 0xB1, 0x11, 
+
+		0x1B, 0x11, 0x11, 0x1B, 0x1B, 0x11, 0x11, 0x1B, 
+
+		0x11, 0x11, 0xB1, 0x11, 0x1B, 0x11, 0x11, 0xB1, 
+
+		0xFB, 0xFF, 0x00, 0x1B, 0xF6, 0xBB, 0x00, 0x1B, 
+
+		0xF7, 0xBB, 0x00, 0xB1, 0xFB, 0xFF, 0xE9, 0x11, 
+
+		0xFB, 0xFF, 0x00, 0x0F, 0xFD, 0xFF, 0xEE, 0x00, 
+
+		0xFB, 0xFF, 0x17, 0x03, 0x33, 0x30, 0x33, 0x33, 
+
+		0x03, 0x33, 0x30, 0x33, 0x30, 0x03, 0x33, 0x03, 
+
+		0x33, 0x30, 0x33, 0x33, 0x03, 0x33, 0x30, 0x33, 
+
+		0x30, 0x03, 0x33, 
+
+		GSEndString()
+
+	}
+
+}
+
+
+@visMoniker VCToolMoniker = { /* 165 bytes */
+
+	size = tiny;
+
+	style = tool;
+
+	color = color4;
+
+	aspectRatio = normal;
+
+	cachedSize = 15, 15;
+
+	gstring {
+
+		GSDrawBitmapAtCP (156),
+
+		Bitmap (15, 15, BMC_UNCOMPACTED, (BMF_4BIT | BMT_MASK) ),
+
+		0xFF, 0xFE, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 
+
+		0x11, 0x1F, 0xFF, 0xFE, 0x1B, 0xBB, 0xBB, 0xB1, 
+
+		0xBB, 0xBB, 0xBB, 0x1F, 0xFF, 0xFE, 0x1B, 0xEE, 
+
+		0xEE, 0xB1, 0xBE, 0xEE, 0xEB, 0x1F, 0xFF, 0xFE, 
+
+		0x1B, 0x11, 0x11, 0xB1, 0xB1, 0x11, 0x1B, 0x1F, 
+
+		0xFF, 0xFE, 0x1B, 0xBB, 0x11, 0xB1, 0xBB, 0xB1, 
+
+		0x1B, 0x1F, 0xFF, 0xFE, 0x1B, 0x11, 0xB1, 0xB1, 
+
+		0xB4, 0x4B, 0x1B, 0x1F, 0xFF, 0xFE, 0x1B, 0xBB, 
+
+		0x11, 0xB1, 0xB4, 0x41, 0x1B, 0x1F, 0xFF, 0xFE, 
+
+		0x1B, 0x11, 0xB1, 0xB1, 0xB1, 0x1B, 0x1B, 0x1F, 
+
+		0xFF, 0xFE, 0x1B, 0xBB, 0x11, 0xB1, 0xBB, 0xB1, 
+
+		0x1B, 0x1F, 0xFF, 0xFE, 0x1B, 0x11, 0xB1, 0xB1, 
+
+		0xB1, 0x1B, 0x1B, 0x1F, 0xFF, 0xFE, 0x1B, 0x11, 
+
+		0x11, 0xB1, 0xB1, 0x11, 0x1B, 0x1F, 0xFF, 0xFE, 
+
+		0x1B, 0xBB, 0xBB, 0xB1, 0xBB, 0xBB, 0xBB, 0x1F, 
+
+		0xFF, 0xFE, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 
+
+		0x11, 0x1F, 0xFF, 0xFE, 0xFF, 0xFF, 0x00, 0x00, 
+
+		0x00, 0x00, 0x00, 0x0F, 0xFF, 0xFE, 0x30, 0x30, 
+
+		0x30, 0x30, 0x30, 0x30, 0x30, 0x3F, 
+
+		GSEndString()
+
+	}
+
+}
+
+/* ---- Info-Dialog (liegt in AppResource, damit er das Icon-Moniker benutzen kann) ---- */
+@object GenInteractionClass VCAboutDlg = {
+    GI_visMoniker = "Info";
+    GI_comp = @VCAboutIcon, @VCAboutT1, @VCAboutT2, @VCAboutT3, @VCAboutT4, @VCAboutT5, @VCAboutT6;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_NOTIFICATION;                /* ergibt automatisch den OK-Knopf */
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+    HINT_ORIENT_CHILDREN_VERTICALLY;
+    HINT_CENTER_CHILDREN_HORIZONTALLY;
+}
+@object GenGlyphClass VCAboutIcon = {
+    GI_visMoniker = list { @VCVGAMoniker };
+}
+@object GenGlyphClass VCAboutT1 = { GI_visMoniker = "GEOS Commander"; }
+@object GenGlyphClass VCAboutT2 = { GI_visMoniker = "Dateimanager fuer PC/GEOS mit zwei Fenstern"; }
+@object GenGlyphClass VCAboutT3 = { GI_visMoniker = "nach dem Vorbild von Volkov Commander"; }
+@object GenGlyphClass VCAboutT4 = { GI_visMoniker = "Version 1.1  -  Dezember 2026"; }
+@object GenGlyphClass VCAboutT5 = { GI_visMoniker = "Original von Nico Schu"; }
+@object GenGlyphClass VCAboutT6 = { GI_visMoniker = "Weiterentwicklung: Johannes Moeller"; }
+
+@end AppResource;
+
+@start Interface;
+
+@object GenPrimaryClass VCPrimary = {
+    GI_comp = @VCMenuFile, @VCMenuSel, @VCMenuView, @VCMenuProg, @VCMenuOpt, @VCMenuInfo, @VCPanels, @VCStatus,
+              @BottemBox,
+              /* Dialoge (nur vom Programm zu oeffnen, daher ohne eigenen Knopf) */
+              @MkdirDlg, @RenameDlg, @PatDlg, @AttrDlg, @ViewDlg, @VCAboutDlg, @VCInfoDlg;
+    /* Wie ein Commander startet das Fenster bildschirmfuellend. Nach dem
+     * Wiederherstellen nimmt es 90 Prozent des Desktops ein und kann frei
+     * vergroessert/verkleinert werden; die Listen wachsen in beiden
+     * Richtungen mit (siehe VCPanels/LeftList/RightList). */
+    HINT_DISPLAY_MAXIMIZED_ON_STARTUP;
+    HINT_SIZE_WINDOW_AS_RATIO_OF_PARENT = {
+        SWSS_RATIO | PCT_90, SWSS_RATIO | PCT_90 };
+    HINT_CENTER_WINDOW;
+    ATTR_GEN_HELP_FILE = "vcgeos";
+    ATTR_GEN_HELP_CONTEXT = "TOC";
+}
+
+/* ---- Menue Datei ---- */
+@object GenInteractionClass VCMenuFile = {
+    GI_visMoniker = "Datei";
+    GI_comp = @TrLaunch, @TrView, @TrEditText, @TrInfo, @TrCopy, @TrMove, @TrRename, @TrMkdir, @TrDelete, @TrAttr,
+              @TrDrive, @TrSwap, @TrRefresh;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GII_visibility = GIV_POPUP;
+    ATTR_GEN_INTERACTION_GROUP_TYPE = (GIGT_FILE_MENU);
+}
+@object GenTriggerClass TrInfo = {
+    GI_visMoniker = "Dateiinfo";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_INFO;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F2;
+}
+@object GenTriggerClass TrLaunch = {
+    GI_visMoniker = "Programm starten";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_LAUNCH;
+}
+@object GenTriggerClass TrEditText = {
+    GI_visMoniker = "Mit Text-Editor oeffnen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_EDIT;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F4;
+}
+@object GenTriggerClass TrView = {
+    GI_visMoniker = "Anzeigen (Text/Hex)";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_VIEW;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI control F3;
+}
+@object GenTriggerClass TrRename = {
+    GI_visMoniker = "Umbenennen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_RENAME;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F9;
+}
+@object GenTriggerClass TrCopy = {
+    GI_visMoniker = "Kopieren";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_COPY;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F5;
+}
+@object GenTriggerClass TrMove = {
+    GI_visMoniker = "Verschieben";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_MOVE;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F6;
+}
+@object GenTriggerClass TrMkdir = {
+    GI_visMoniker = "Verzeichnis anlegen";	
+    GTI_destination = process; GTI_actionMsg = MSG_VC_MKDIR;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F7;
+}
+@object GenTriggerClass TrDelete = {
+    GI_visMoniker = "Loeschen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DELETE;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F8;
+}
+@object GenTriggerClass TrAttr = {
+    GI_visMoniker = "Attribute aendern...";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_ATTR;
+}
+@object GenTriggerClass TrDrive = {
+    GI_visMoniker = "Laufwerke neu einlesen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_DRIVE;
+}
+@object GenTriggerClass TrSwap = {
+    GI_visMoniker = "Fenster tauschen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_SWAP;
+}
+@object GenTriggerClass TrRefresh = {
+    GI_visMoniker = "Aktualisieren";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_REFRESH;
+}
+
+/* ---- Menue Auswahl ---- */
+@object GenInteractionClass VCMenuSel = {
+    GI_visMoniker = "Auswahl";
+    GI_comp = @TrSelAll, @TrSelNone, @TrSelInv, @TrSelGrp, @TrFilter,
+              @TrCmpName, @TrCmpSize, @TrCmpTime;
+    GII_visibility = GIV_POPUP;
+}
+@object GenTriggerClass TrSelAll = {
+    GI_visMoniker = "Alle waehlen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_ALL;
+}
+@object GenTriggerClass TrSelNone = {
+    GI_visMoniker = "Auswahl aufheben";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_NONE;
+}
+@object GenTriggerClass TrSelInv = {
+    GI_visMoniker = "Auswahl umkehren";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_INVERT;
+}
+@object GenTriggerClass TrSelGrp = {
+    GI_visMoniker = "Gruppe waehlen...";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_GROUP;
+}
+@object GenTriggerClass TrCmpName = {
+    GI_visMoniker = "Vergleichen: nur Name";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMP;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 0;
+}
+@object GenTriggerClass TrCmpSize = {
+    GI_visMoniker = "Vergleichen: Name + Groesse";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMP;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 1;
+}
+@object GenTriggerClass TrCmpTime = {
+    GI_visMoniker = "Vergleichen: Name + Groesse + Zeit";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMP;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 2;
+}
+@object GenTriggerClass TrFilter = {
+    GI_visMoniker = "Filter setzen...";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_FILTER;
+}
+
+/* ---- Menue Sortierung ---- */
+@object GenInteractionClass VCMenuView = {
+    GI_visMoniker = "Sortierung";
+    GI_comp = @TrSortName, @TrSortExt, @TrSortTime, @TrSortSize;
+    GII_visibility = GIV_POPUP;
+}
+@object GenTriggerClass TrSortName = {
+    GI_visMoniker = "nach Name";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
+    ATTR_GEN_TRIGGER_ACTION_DATA = SORT_NAME;
+}
+@object GenTriggerClass TrSortExt = {
+    GI_visMoniker = "nach Erweiterung";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
+    ATTR_GEN_TRIGGER_ACTION_DATA = SORT_EXT;
+}
+@object GenTriggerClass TrSortTime = {
+    GI_visMoniker = "nach Datum/Zeit";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
+    ATTR_GEN_TRIGGER_ACTION_DATA = SORT_TIME;
+}
+@object GenTriggerClass TrSortSize = {
+    GI_visMoniker = "nach Groesse";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
+    ATTR_GEN_TRIGGER_ACTION_DATA = SORT_SIZE;
+}
+
+/* ---- Menue Programme: Benutzermenue zum Starten von GEOS-Programmen ----
+ * Die Eintraege stehen in GEOS.INI, Abschnitt [GeosCommander], Schluessel prog1 bis prog10:
+ *     prog1 = Anzeige im Menue|C:\GEOWORKS\APPL\PROGRAMM
+ * Leere Eintraege bleiben unsichtbar. "Auswahl hinzufuegen" nimmt das im aktiven Fenster
+ * gewaehlte GEOS-Programm auf. */
+@object GenInteractionClass VCMenuProg = {
+    GI_visMoniker = "Programme";
+    GI_comp = @VCProgItem0, @VCProgItem1, @VCProgItem2, @VCProgItem3, @VCProgItem4, @VCProgItem5, @VCProgItem6, @VCProgItem7, @VCProgItem8, @VCProgItem9,
+              @VCProgAdd, @VCProgDel;
+    GII_visibility = GIV_POPUP;
+}
+@object GenTriggerClass VCProgItem0 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 0;
+}
+@object GenTriggerClass VCProgItem1 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 1;
+}
+@object GenTriggerClass VCProgItem2 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 2;
+}
+@object GenTriggerClass VCProgItem3 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 3;
+}
+@object GenTriggerClass VCProgItem4 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 4;
+}
+@object GenTriggerClass VCProgItem5 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 5;
+}
+@object GenTriggerClass VCProgItem6 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 6;
+}
+@object GenTriggerClass VCProgItem7 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 7;
+}
+@object GenTriggerClass VCProgItem8 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 8;
+}
+@object GenTriggerClass VCProgItem9 = {
+    GI_visMoniker = "-";
+    GI_states = @default & ~GS_USABLE;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_RUN;
+    ATTR_GEN_TRIGGER_ACTION_DATA = 9;
+}
+@object GenTriggerClass VCProgAdd = {
+    GI_visMoniker = "Auswahl hinzufuegen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_ADD;
+}
+@object GenTriggerClass VCProgDel = {
+    GI_visMoniker = "Auswahl entfernen";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_DEL;
+}
+
+/* ---- Menue Optionen ---- */
+@object GenInteractionClass VCMenuOpt = {
+    GI_visMoniker = "Optionen";
+    GI_comp = @TrFullscreen, @TrListColor;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GII_visibility = GIV_POPUP;
+}
+@object GenTriggerClass TrFullscreen = {
+    GI_visMoniker = "Vollbild ein/aus";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_FULLSCREEN;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI F11;
+}
+@object GenTriggerClass TrListColor = {
+    GI_visMoniker = "Listen blau/weiss";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_COLOR;
+}
+
+/* ---- Menue Info ---- */
+@object GenInteractionClass VCMenuInfo = {
+    GI_visMoniker = "Info";
+    GI_comp = @TrAbout;
+    GII_visibility = GIV_POPUP;
+}
+@object GenTriggerClass TrAbout = {
+    GI_visMoniker = "Ueber GEOS Commander...";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_ABOUT;
+}
+
+/* ---- die zwei Fenster ---- */
+@object GenInteractionClass VCPanels = {
+    GI_comp = @LeftBox, @RightBox;
+    HINT_ORIENT_CHILDREN_HORIZONTALLY;
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
+    /* Ohne diese Angabe bekommt das linke Panel den gesamten Zuwachs
+     * und das rechte bleibt auf seiner Mindestbreite stehen. */
+    HINT_DIVIDE_WIDTH_EQUALLY;
+}
+@object GenInteractionClass LeftBox = {
+    GI_comp = @LeftPath, @LeftDrives, @LeftList;
+    HINT_ORIENT_CHILDREN_VERTICALLY;
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
+}
+@object GenInteractionClass RightBox = {
+    GI_comp = @RightPath, @RightDrives, @RightList;
+    HINT_ORIENT_CHILDREN_VERTICALLY;
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
+}
+@object GenGlyphClass LeftPath = {
+    GI_visMoniker = "-";
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+}
+@object GenGlyphClass RightPath = {
+    GI_visMoniker = "-";
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+}
+@object GenItemGroupClass LeftDrives = {
+    GI_comp = @LDrv0, @LDrv1, @LDrv2, @LDrv3, @LDrv4, @LDrv5, @LDrv6, @LDrv7, @LDrv8, @LDrv9;
+    GIGI_applyMsg = MSG_VC_LEFT_DRIVE;
+    GIGI_destination = process;
+    ATTR_GEN_ITEM_GROUP_SET_MODIFIED_ON_REDUNDANT_SELECTION;
+    HINT_ITEM_GROUP_TOOLBOX_STYLE;
+    HINT_ORIENT_CHILDREN_HORIZONTALLY;
+}
+@object GenItemClass LDrv0 = { GI_visMoniker = "-"; GII_identifier = 0; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv1 = { GI_visMoniker = "-"; GII_identifier = 1; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv2 = { GI_visMoniker = "-"; GII_identifier = 2; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv3 = { GI_visMoniker = "-"; GII_identifier = 3; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv4 = { GI_visMoniker = "-"; GII_identifier = 4; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv5 = { GI_visMoniker = "-"; GII_identifier = 5; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv6 = { GI_visMoniker = "-"; GII_identifier = 6; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv7 = { GI_visMoniker = "-"; GII_identifier = 7; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv8 = { GI_visMoniker = "-"; GII_identifier = 8; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass LDrv9 = { GI_visMoniker = "-"; GII_identifier = 9; GI_states = @default & ~GS_USABLE; }
+@object GenItemGroupClass RightDrives = {
+    GI_comp = @RDrv0, @RDrv1, @RDrv2, @RDrv3, @RDrv4, @RDrv5, @RDrv6, @RDrv7, @RDrv8, @RDrv9;
+    GIGI_applyMsg = MSG_VC_RIGHT_DRIVE;
+    GIGI_destination = process;
+    ATTR_GEN_ITEM_GROUP_SET_MODIFIED_ON_REDUNDANT_SELECTION;
+    HINT_ITEM_GROUP_TOOLBOX_STYLE;
+    HINT_ORIENT_CHILDREN_HORIZONTALLY;
+}
+@object GenItemClass RDrv0 = { GI_visMoniker = "-"; GII_identifier = 0; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv1 = { GI_visMoniker = "-"; GII_identifier = 1; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv2 = { GI_visMoniker = "-"; GII_identifier = 2; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv3 = { GI_visMoniker = "-"; GII_identifier = 3; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv4 = { GI_visMoniker = "-"; GII_identifier = 4; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv5 = { GI_visMoniker = "-"; GII_identifier = 5; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv6 = { GI_visMoniker = "-"; GII_identifier = 6; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv7 = { GI_visMoniker = "-"; GII_identifier = 7; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv8 = { GI_visMoniker = "-"; GII_identifier = 8; GI_states = @default & ~GS_USABLE; }
+@object GenItemClass RDrv9 = { GI_visMoniker = "-"; GII_identifier = 9; GI_states = @default & ~GS_USABLE; }
+@object VCListClass LeftList = {
+    VCL_panel = 0;
+    GIGI_behaviorType = GIGBT_EXTENDED_SELECTION;
+    GIGI_applyMsg = MSG_VC_LEFT_APPLY;
+    GIGI_destination = process;
+    GDLI_queryMsg = MSG_VC_LEFT_QUERY;
+    GDLI_numItems = 0;
+    ATTR_GEN_ITEM_GROUP_CUSTOM_DOUBLE_PRESS = { MSG_VC_LEFT_OPEN };
+    HINT_ITEM_GROUP_SCROLLABLE;
+    /* Keine feste Groesse mehr: Die Liste fuellt ihr Panel vollstaendig.
+     * Die Mindestgroesse haelt beide Panels auch im kleinen Fenster
+     * bedienbar; darunter rollt die Liste mit ihrem echten Rollbalken. */
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
+    HINT_MINIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 34, SST_LINES_OF_TEXT | 8, 8 };
+}
+@object VCListClass RightList = {
+    VCL_panel = 1;
+    GIGI_behaviorType = GIGBT_EXTENDED_SELECTION;
+    GIGI_applyMsg = MSG_VC_RIGHT_APPLY;
+    GIGI_destination = process;
+    GDLI_queryMsg = MSG_VC_RIGHT_QUERY;
+    GDLI_numItems = 0;
+    ATTR_GEN_ITEM_GROUP_CUSTOM_DOUBLE_PRESS = { MSG_VC_RIGHT_OPEN };
+    HINT_ITEM_GROUP_SCROLLABLE;
+    /* Keine feste Groesse mehr: Die Liste fuellt ihr Panel vollstaendig.
+     * Die Mindestgroesse haelt beide Panels auch im kleinen Fenster
+     * bedienbar; darunter rollt die Liste mit ihrem echten Rollbalken. */
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
+    HINT_MINIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 34, SST_LINES_OF_TEXT | 8, 8 };
+}
+@object GenGlyphClass VCStatus = {
+    GI_visMoniker = "Bereit";
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+}
+
+/* ---- Funktionsleiste unten (wie bei Volkov Commander) ----
+ * Die Knoepfe senden dieselben Nachrichten wie die Menueeintraege; die
+ * Tastenkuerzel F2 bis F9 haengen an den Menueeintraegen. */
+@object GenInteractionClass BottemBox = {
+    GI_comp = @BtnInfo, @BtnView, @BtnEdit, @BtnCopy, @BtnMove, @BtnMkdir, @BtnDelete, @BtnRename;
+    HINT_ORIENT_CHILDREN_HORIZONTALLY;
+    HINT_FULL_JUSTIFY_CHILDREN_HORIZONTALLY;
+    HINT_INCLUDE_ENDS_IN_CHILD_SPACING;
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+}
+@object GenTriggerClass BtnInfo = {
+    GI_visMoniker = "F2 Info";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_INFO;
+}
+@object GenTriggerClass BtnView = {
+    GI_visMoniker = "Anzeig";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_VIEW;
+}
+@object GenTriggerClass BtnEdit = {
+    GI_visMoniker = "F4 Edit";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_EDIT;
+}
+@object GenTriggerClass BtnCopy = {
+    GI_visMoniker = "F5 Kopier";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_COPY;
+}
+@object GenTriggerClass BtnMove = {
+    GI_visMoniker = "F6 Versch";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_MOVE;
+}
+@object GenTriggerClass BtnMkdir = {
+    GI_visMoniker = "F7 Ordner";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_MKDIR;
+}
+@object GenTriggerClass BtnDelete = {
+    GI_visMoniker = "F8 Loesch";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DELETE;
+}
+@object GenTriggerClass BtnRename = {
+    GI_visMoniker = "F9 Name";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_RENAME;
+}
+
+/* ---- Viewer (Text / Hex) ---- */
+@object GenInteractionClass ViewDlg = {
+    GI_visMoniker = "Anzeigen";
+    GI_comp = @ViewInfo, @ViewText, @ViewBtns;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_ORGANIZATIONAL;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+    HINT_ORIENT_CHILDREN_VERTICALLY;
+    /* Der Viewer waechst mit dem Bildschirm, statt auf kleinen
+     * Bildschirmen mit fester 78x24-Groesse ueber den Rand zu laufen. */
+    HINT_SIZE_WINDOW_AS_RATIO_OF_PARENT = {
+        SWSS_RATIO | PCT_90, SWSS_RATIO | PCT_75 };
+    HINT_CENTER_WINDOW;
+}
+@object GenGlyphClass ViewInfo = {
+    GI_visMoniker = "-";
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+}
+@object GenTextClass ViewText = {
+    ATTR_GEN_TEXT_SELECTABLE;
+    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
+    HINT_MINIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 40, SST_LINES_OF_TEXT | 10, 10 };
+    /* Ohne Hoechstgroesse wuenscht sich das Textobjekt die Hoehe der
+     * ganzen Seite und die Knopfzeile rutscht auf kleinen Bildschirmen
+     * unter den Rand. 24 Zeilen passen auch bei 640x480. */
+    HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 100, SST_LINES_OF_TEXT | 24, 24 };
+}
+@object GenInteractionClass ViewBtns = {
+    GI_comp = @ViewBtnMode, @ViewBtnFirst, @ViewBtnPrev, @ViewBtnNext,
+              @ViewBtnLast, @ViewBtnClose;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;     /* damit ESC am Schliessen-Knopf gefunden wird */
+    HINT_ORIENT_CHILDREN_HORIZONTALLY;
+    HINT_FULL_JUSTIFY_CHILDREN_HORIZONTALLY;
+    HINT_INCLUDE_ENDS_IN_CHILD_SPACING;
+}
+@object GenTriggerClass ViewBtnMode = {
+    GI_visMoniker = "Text/Hex";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_TOGGLE;
+}
+@object GenTriggerClass ViewBtnFirst = {
+    GI_visMoniker = "Anfang";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_FIRST;
+}
+@object GenTriggerClass ViewBtnPrev = {
+    GI_visMoniker = "<< Zurueck";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_PREV;
+}
+@object GenTriggerClass ViewBtnNext = {
+    GI_visMoniker = "Weiter >>";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_NEXT;
+}
+@object GenTriggerClass ViewBtnLast = {
+    GI_visMoniker = "Ende";
+    GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_LAST;
+}
+@object GenTriggerClass ViewBtnClose = {
+    GI_visMoniker = "Schliessen";
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+}
+
+/* ---- Dateiinfo mit Notiz (FEA_USER_NOTES der GEOS-Datei) ---- */
+@object GenInteractionClass VCInfoDlg = {
+    GI_visMoniker = "Dateiinfo";
+    GI_comp = @VCInfoName, @VCInfoDos, @VCInfoSize, @VCInfoDate, @VCInfoAttr, @VCInfoNote, @VCInfoHint,
+              @VCInfoOK, @VCInfoCancel;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_COMMAND;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+}
+@object GenGlyphClass VCInfoName = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
+@object GenGlyphClass VCInfoDos  = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
+@object GenGlyphClass VCInfoSize = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
+@object GenGlyphClass VCInfoDate = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
+@object GenGlyphClass VCInfoAttr = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
+@object GenTextClass VCInfoNote = {
+    GI_visMoniker = "Benutzernotiz:";
+    GTXI_maxLength = 99;                         /* GEOS-Benutzernotiz: 99 Zeichen */
+    HINT_PLACE_MONIKER_ABOVE;
+    /* mehrzeilig wie im FreeGEOS-Dateimanager: 3 Zeilen */
+    HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 40, SST_LINES_OF_TEXT | 3, 3 };
+}
+@object GenGlyphClass VCInfoHint = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
+@object GenTriggerClass VCInfoOK = {
+    GI_visMoniker = "Aendern";
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DO_NOTE;
+    HINT_SEEK_REPLY_BAR;
+}
+@object GenTriggerClass VCInfoCancel = {
+    GI_visMoniker = "Schliessen";
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    HINT_SEEK_REPLY_BAR;
+}
+
+/* ---- Dialog: Verzeichnis anlegen ---- */
+@object GenInteractionClass MkdirDlg = {
+    GI_visMoniker = "Verzeichnis anlegen";
+    GI_comp = @MkdirText, @MkdirOK, @MkdirCancel;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_COMMAND;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+}
+@object GenTextClass MkdirText = {
+    GI_visMoniker = "Name:";
+    GTXI_maxLength = 32;                       /* GEOS-Langname bis 32 Zeichen */
+    GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
+    HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 34, 0, 0 };
+}
+@object GenTriggerClass MkdirOK = {
+    GI_visMoniker = "OK";
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DO_MKDIR;
+    HINT_SEEK_REPLY_BAR;
+}
+@object GenTriggerClass MkdirCancel = {
+    GI_visMoniker = "Abbrechen";
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+    HINT_SEEK_REPLY_BAR;
+}
+
+/* ---- Dialog: Umbenennen (GEOS-Langnamen bis 32 Zeichen) ---- */
+@object GenInteractionClass RenameDlg = {
+    GI_visMoniker = "Umbenennen";
+    GI_comp = @RenameCur, @RenameText, @RenameOK, @RenameCancel;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_COMMAND;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+}
+@object GenGlyphClass RenameCur = {
+    GI_visMoniker = "-";
+    HINT_NO_WIDER_THAN_CHILDREN_REQUIRE;
+}
+@object GenTextClass RenameText = {
+    GI_visMoniker = "Neuer Name:";
+    GTXI_maxLength = 32;
+    GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
+    HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 34, 0, 0 };
+}
+@object GenTriggerClass RenameOK = {
+    GI_visMoniker = "OK";
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DO_RENAME;
+    HINT_SEEK_REPLY_BAR;
+}
+@object GenTriggerClass RenameCancel = {
+    GI_visMoniker = "Abbrechen";
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+    HINT_SEEK_REPLY_BAR;
+}
+
+/* ---- Dialog: Filter / Gruppe waehlen ---- */
+@object GenInteractionClass PatDlg = {
+    GI_visMoniker = "Dateimaske";
+    GI_comp = @PatText, @PatOK, @PatCancel;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_COMMAND;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+}
+@object GenTextClass PatText = {
+    GI_visMoniker = "Maske (z.B. *.TXT):";
+    GTXI_maxLength = 38;
+    GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
+}
+@object GenTriggerClass PatOK = {
+    GI_visMoniker = "OK";
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DO_PATTERN;
+    HINT_SEEK_REPLY_BAR;
+}
+@object GenTriggerClass PatCancel = {
+    GI_visMoniker = "Abbrechen";
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+    HINT_SEEK_REPLY_BAR;
+}
+
+/* ---- Dialog: Attribute ---- */
+@object GenInteractionClass AttrDlg = {
+    GI_visMoniker = "Attribute aendern";
+    GI_comp = @AttrGroup, @AttrOK, @AttrCancel;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_COMMAND;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+}
+@object GenBooleanGroupClass AttrGroup = {
+    GI_comp = @AttrRO, @AttrHid, @AttrSys, @AttrArc;
+    GBGI_selectedBooleans = 0;
+    /* Die Status-Nachricht kommt bei jedem Klick sofort; GET_SELECTED_BOOLEANS lieferte
+       beim Druecken von OK noch den alten Stand (Aenderung wird erst danach uebernommen) */
+    GBGI_destination = process;
+    ATTR_GEN_BOOLEAN_GROUP_STATUS_MSG = MSG_VC_ATTR_STATUS;
+}
+@object GenBooleanClass AttrRO  = { GI_visMoniker = "Schreibgeschuetzt"; GBI_identifier = 1; }
+@object GenBooleanClass AttrHid = { GI_visMoniker = "Versteckt";         GBI_identifier = 2; }
+@object GenBooleanClass AttrSys = { GI_visMoniker = "System";            GBI_identifier = 4; }
+@object GenBooleanClass AttrArc = { GI_visMoniker = "Archiv";            GBI_identifier = 8; }
+@object GenTriggerClass AttrOK = {
+    GI_visMoniker = "OK";
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DO_ATTR;
+    HINT_SEEK_REPLY_BAR;
+}
+@object GenTriggerClass AttrCancel = {
+    GI_visMoniker = "Abbrechen";
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+    HINT_SEEK_REPLY_BAR;
+}
+
+@end Interface;
+
+/***********************************************************************
+ *                      Hilfsfunktionen (Text)
+ ***********************************************************************/
+#ifdef __WATCOMC__
+#pragma option -dc-
+#pragma code_seg("VCGEOS_CORE")
+#else
+#pragma codeseg VCGEOS_CORE
+#endif
+static word MyLen(const char *s) { word n = 0; while (s[n]) n++; return n; }
+static char *MyCpy(char *d, const char *s) { while ((*d++ = *s++) != 0) ; return d - 1; }
+static void MyCat(char *d, const char *s) { MyCpy(d + MyLen(d), s); }
+static char Up(char c) { return (c >= 'a' && c <= 'z') ? (char)(c - 32) : c; }
+
+static int CmpNoCase(const char *a, const char *b)
+{
+    while (*a && *b) {
+        char x = Up(*a), y = Up(*b);
+        if (x != y) return (x < y) ? -1 : 1;
+        a++; b++;
+    }
+    if (*a) return 1;
+    if (*b) return -1;
+    return 0;
+}
+
+/* 0 = exakt gleich (Gross-/Kleinschreibung zaehlt) */
+static int CmpCase(const char *a, const char *b)
+{
+    while (*a && *a == *b) { a++; b++; }
+    return (int)(byte)*a - (int)(byte)*b;
+}
+
+static const char *ExtOf(const char *name)
+{
+    const char *dot = 0;
+    while (*name) { if (*name == '.') dot = name; name++; }
+    return dot ? dot + 1 : name;       /* ohne Punkt -> leerer String */
+}
+
+static Boolean WildMatch(const char *p, const char *s)
+{
+    while (*p) {
+        if (*p == '*') {
+            p++;
+            if (!*p) return TRUE;
+            while (*s) { if (WildMatch(p, s)) return TRUE; s++; }
+            return FALSE;
+        }
+        if (!*s) return FALSE;
+        if (*p != '?' && Up(*p) != Up(*s)) return FALSE;
+        p++; s++;
+    }
+    return (*s == 0);
+}
+
+static Boolean MatchFilter(const char *pattern, const char *name)
+{
+    if (!pattern[0] || (pattern[0]=='*' && pattern[1]=='.' && pattern[2]=='*' && !pattern[3]))
+        return TRUE;                              /* "*.*" = alles (DOS) */
+    return WildMatch(pattern, name);
+}
+
+/* 32-Bit-Zahl dezimal formatieren (Systemroutine, spart eigenen Code) */
+static char *PutNum(char *d, dword v)
+{
+    return d + UtilHex32ToAscii(d, v, UHTAF_NULL_TERMINATE | UHTAF_SBCS_STRING);
+}
+
+static char *Put2(char *d, word v)
+{
+    *d++ = (char)('0' + (v / 10) % 10);
+    *d++ = (char)('0' + v % 10);
+    *d = 0;
+    return d;
+}
+
+static char *PutDateTime(char *d, dword dt, Boolean fullYear)
+{
+    word y = (word)(((dt >> 9) & 0x7f) + 80);
+    d = Put2(d, (word)(dt & 0x1f));                  *d++ = '.';
+    d = Put2(d, (word)((dt >> 5) & 0x0f));           *d++ = '.';
+    if (fullYear) d = PutNum(d, (dword)(y + 1900));
+    else          d = Put2(d, (word)(y % 100));
+    *d++ = ' ';
+    d = Put2(d, (word)(dt >> 27));                   *d++ = ':';
+    return Put2(d, (word)((dt >> 21) & 0x3f));
+}
+
+static void JoinPath(char *out, const char *dir, const char *name)
+{
+    char *d = MyCpy(out, dir);
+    if (d > out + 1) *d++ = '\\';
+    MyCpy(d, name);
+}
+
+/* Eintrag als Listentext: "NAME.EXT   1234   26.11.26 14:03" */
+/* Eintrag in drei Texte zerlegen: Name, Groesse (oder <DIR>), Datum/Zeit */
+static void SplitEntry(FEDosInfo *e, char *name, char *size, char *date)
+{
+    dword dt = e->DFIS_modTimeDate;
+    char *d;
+    word i = 0;
+    Boolean dir = (e->DFIS_attributes & FA_SUBDIR) != 0;
+
+    d = name;
+    if (dir) *d++ = '[';
+    while (e->DFIS_name[i]) *d++ = e->DFIS_name[i++];
+    if (dir) *d++ = ']';
+    *d = 0;
+
+    if (dir) MyCpy(size, "<DIR>"); else PutNum(size, e->DFIS_fileSize);
+
+    d = PutDateTime(date, dt, FALSE);
+    *d = 0;
+}
+
+/***********************************************************************
+ *     Zeilen als Grafik-Moniker (Spalten in Pixel, mit Messung)
+ ***********************************************************************/
+static word cfgFontSize = FONT_SIZE_OVERRIDE;   /* Variable statt Konstante (Warnung W201) */
+static word uiPt = ROW_PTSIZE;      /* verwendete Punktgroesse (Listen und Viewer) */
+static word rowHeight = ROW_HEIGHT;
+static FontID rowFont = FID_BERKELEY; /* Systemschrift der Listen (Berkeley/Esquire) */
+static word screenW = 0;            /* erkannte Bildschirmbreite in Pixeln */
+static word screenH = 0;            /* erkannte Bildschirmhoehe in Pixeln */
+
+/* Nur die drei echten Bitmap-Groessen der Systemschriften verwenden.
+ * Zwischenwerte werden auf die naechstkleinere vorhandene Stufe gerundet,
+ * damit GEOS nichts unscharf skalieren muss. */
+static void ApplyFontSize(word pt)
+{
+    if (pt >= 12)      { uiPt = PT12_FONT_SIZE; rowHeight = PT12_ROW_HEIGHT; }
+    else if (pt >= 10) { uiPt = PT10_FONT_SIZE; rowHeight = PT10_ROW_HEIGHT; }
+    else               { uiPt = PT9_FONT_SIZE;  rowHeight = PT9_ROW_HEIGHT; }
+}
+
+/* Bildschirmgroesse vor dem Oeffnen des Hauptfensters erkennen. Das
+ * GenField ist der Desktop; seine Fenstergrenzen sind die Bildschirm-
+ * groesse. Falls die Abfrage in einer ungewoehnlichen Umgebung nichts
+ * liefert, bleiben die optionalen [ui]-Werte aus der GEOS.INI als
+ * Rueckfall. screenW/screenH bleiben dann 0 = unbekannt. */
+static void DetectScreenSize(void)
+{
+    GenReturnParams grp;
+    Rectangle r;
+    word v = 0;
+
+    screenW = 0;
+    screenH = 0;
+    grp.GRP_ax = grp.GRP_bp = grp.GRP_cx = grp.GRP_dx = 0;
+    if (@call VCApp::MSG_GEN_GUP_QUERY(&grp, GUQT_FIELD) && grp.GRP_bp) {
+        WinGetWinScreenBounds((WindowHandle) grp.GRP_bp, &r);
+        if (r.R_right >= r.R_left && r.R_bottom >= r.R_top) {
+            screenW = (word)(r.R_right - r.R_left + 1);
+            screenH = (word)(r.R_bottom - r.R_top + 1);
+        }
+    }
+    if (!screenW && !InitFileReadInteger("ui", "xScreenSize", &v) && v >= 320)
+        screenW = v;
+    v = 0;
+    if (!screenH && !InitFileReadInteger("ui", "yScreenSize", &v) && v >= 200)
+        screenH = v;
+}
+
+/* Schriftgroesse, Reihenfolge:
+ *   1. FONT_SIZE_OVERRIDE (fest im Programm)
+ *   2. GEOS.INI [GeosCommander] fontsize = 9, 10 oder 12 (manueller Wert)
+ *   3. GEOS.INI [ui] fontsize (Einstellung von FreeGEOS)
+ *   4. Standardschrift des Systems
+ * Nur die automatischen Faelle 3/4 werden auf kleinen Bildschirmen auf
+ * 9 pt begrenzt. Ein ausdruecklich gesetzter Wert bleibt unveraendert. */
+static void DetectFontSize(void)
+{
+    dword sz = 0;
+    word pt = 0;
+    Boolean manual = FALSE;
+
+    if (cfgFontSize) {
+        pt = cfgFontSize;
+        manual = TRUE;
+    } else if (!InitFileReadInteger(msgIniSect, "fontsize", &pt) && pt >= 8 && pt <= 24) {
+        manual = TRUE;
+    } else if (InitFileReadInteger("ui", "fontsize", &pt) || pt < 8 || pt > 24) {
+        GrGetDefFontID(&sz);                       /* nichts in der INI: Standardschrift */
+        pt = (word)(sz >> 16);
+        if (pt < 8 || pt > 24) pt = ROW_PTSIZE;
+    }
+    DetectScreenSize();
+    if (!manual) {
+        if ((screenW && screenW <= SMALL_SCREEN_WIDTH) ||
+            (screenH && screenH <= SMALL_SCREEN_HEIGHT)) {
+            if (pt > PT9_FONT_SIZE) pt = PT9_FONT_SIZE;
+        }
+    }
+    ApplyFontSize(pt);
+}
+
+static GStateHandle measGs = 0;     /* GState nur zum Ausmessen von Text */
+static word colNameW  = 100;        /* Mindestbreite der Namensspalte */
+static word colSizeW  = 70;         /* Breite der Groessenspalte */
+static word colDateW  = 82;         /* Breite der Datumsspalte */
+static word rowWidth  = 300;        /* Mindest-Gesamtbreite einer Zeile */
+
+static word TextW(const char *t, word len)
+{
+    if (measGs) return (word) GrTextWidth(measGs, t, len);
+    return len * 7;                 /* Notnagel ohne Messung */
+}
+
+static void InitRowMetrics(void)
+{
+    measGs = GrCreateState(0);
+    if (measGs) GrSetFont(measGs, rowFont, (WWFixedAsDWord)(((dword) uiPt) << 16));
+    if (uiPt >= 12) colNameW = TextW("NNNNNNNNNNNNN.NNN", 20);
+    else            colNameW = TextW("NNNNNNNNNNNNNNNNN.NNN", 24);
+    colSizeW = TextW("000000000", 8);
+    colDateW = TextW("00.00.00 00:00", 14);
+    rowWidth = colNameW + COL_GAP + colSizeW + COL_GAP + colDateW;
+}
+
+static void ExitRowMetrics(void)
+{
+    if (measGs) { GrDestroyState(measGs); measGs = 0; }
+}
+
+static byte gsBuf[200];
+
+/* Ein GR_DRAW_TEXT-Element bei (x,0) anhaengen */
+static word AddText(word n, word x, const char *t, word len)
+{
+    word i;
+    gsBuf[n++] = GR_DRAW_TEXT;
+    gsBuf[n++] = (byte)(x & 0xff);  gsBuf[n++] = (byte)(x >> 8);
+    gsBuf[n++] = 0;                 gsBuf[n++] = 0;
+    gsBuf[n++] = (byte)(len & 0xff); gsBuf[n++] = (byte)(len >> 8);
+    for (i = 0; i < len; i++) gsBuf[n++] = (byte) t[i];
+    return n;
+}
+
+static char rowName[40], rowSize[16], rowDate[20];
+static optr FindListView(optr list);
+
+/* Sichtbare Breite einer Liste. Objekt-, Fenster- und Ansichtsgrenzen
+ * melden hier nur Wunsch-/Inhaltsbreiten: Nach dem Wiederherstellen
+ * bleibt die Liste intern 374 Pixel breit und wird vom Fenster auf
+ * 324 Pixel abgeschnitten (800x600, an der Anzeige ausgemessen).
+ * Verlaesslich sind Bildschirmbreite und Maximiert-Zustand. Maximiert
+ * teilen sich die Panels den ganzen Bildschirm, wiederhergestellt
+ * nimmt das Fenster 90 Prozent ein (siehe VCPrimary). Abzuziehen sind
+ * Fensterrahmen, Panelabstand und Rollbalken. Zieht der Benutzer das
+ * Fenster von Hand auf eine andere Breite, bleiben die Spalten auf
+ * diese beiden Stufen abgestimmt; F11 stellt sie wieder exakt her. */
+static word listViewWidth[2] = { 0, 0 };
+
+static word VisibleListWidth(word panel)
+{
+    word pw;
+
+    (void) panel;
+    if (!screenW) return 0;
+    if (@call VCPrimary::MSG_GEN_DISPLAY_GET_MAXIMIZED()) {
+        if (screenW / 2 <= 15) return 0;
+        return (word)(screenW / 2 - 15);
+    }
+    pw = (word)((screenW * 9) / 10);   /* wiederhergestellt: 90 Prozent */
+    if (pw / 2 <= 36) return 0;
+    return (word)(pw / 2 - 36);
+}
+
+static void SetRowMoniker(word panel, optr list, word item)
+{
+    word n = 0, len, full, sw;
+    word avail, nameW, sizeX, dateX;
+    Boolean showSize = TRUE, showDate = TRUE;
+
+    /* Die sichtbare Listenbreite bestimmt die Spalten. Beim ersten
+     * Aufbau kann sie noch 0 sein; dann gilt die gemessene Mindestbreite.
+     * 14 Pixel bleiben fuer Listeneinzug und Rand zum Rollbalken frei. */
+    avail = VisibleListWidth(panel);
+    if (avail > 14) avail = (word)(avail - 14);
+    else avail = rowWidth;
+
+    dateX = (avail > colDateW) ? (word)(avail - colDateW) : 0;
+    sizeX = (dateX > colSizeW + COL_GAP)
+          ? (word)(dateX - COL_GAP - colSizeW) : 0;
+    nameW = (sizeX > COL_GAP) ? (word)(sizeX - COL_GAP) : 0;
+
+    /* Sehr schmale Liste: lieber Datum/Groesse auslassen als den Namen
+     * auf wenige Zeichen zu quetschen. In normaler Panelbreite greift
+     * das nicht; dort waechst die Namensspalte mit dem Fenster. */
+    if (nameW < 72) {
+        showDate = FALSE;
+        sizeX = (avail > colSizeW) ? (word)(avail - colSizeW) : 0;
+        nameW = (sizeX > COL_GAP) ? (word)(sizeX - COL_GAP) : avail;
+        if (nameW < 56) {
+            showSize = FALSE;
+            nameW = avail;
+        }
+    }
+
+    /* Name auf die verfuegbare Spaltenbreite kuerzen (Ende mit '>') */
+    full = len = MyLen(rowName);
+    while (len > 1 && TextW(rowName, len) > nameW) len--;
+    if (len < full) rowName[len - 1] = '>';
+
+    gsBuf[n++] = GR_SET_FONT;                       /* Schrift und Groesse  */
+    gsBuf[n++] = 0;                                 /* WBFixed: Bruchteil   */
+    gsBuf[n++] = (byte)(uiPt & 0xff);               /*          ganzer Teil */
+    gsBuf[n++] = (byte)(uiPt >> 8);
+    gsBuf[n++] = (byte)(rowFont & 0xff);            /* FontID               */
+    gsBuf[n++] = (byte)(rowFont >> 8);
+    if (listColorBlue) {                            /* Textfarbe Weiss      */
+        gsBuf[n++] = GR_SET_TEXT_COLOR_INDEX;
+        gsBuf[n++] = C_WHITE;
+    }
+
+    n = AddText(n, 0, rowName, len);
+    if (showSize && rowSize[0]) {
+        sw = TextW(rowSize, MyLen(rowSize));
+        if (sw > colSizeW) sw = colSizeW;
+        n = AddText(n, (word)(sizeX + colSizeW - sw), rowSize, MyLen(rowSize));
+    }
+    if (showDate && rowDate[0])
+        n = AddText(n, dateX, rowDate, MyLen(rowDate));
+    gsBuf[n++] = GR_END_GSTRING;
+
+    @call list::MSG_GEN_DYNAMIC_LIST_REPLACE_ITEM_MONIKER(
+        item, 0, rowHeight, avail, n,
+        VMDT_GSTRING, VMST_FPTR, (dword) gsBuf);
+}
+
+/***********************************************************************
+ *                     Panel-Verwaltung
+ ***********************************************************************/
+static optr ListOf(word p) { return (p == 0) ? @LeftList : @RightList; }
+static optr PathOf(word p) { return (p == 0) ? @LeftPath : @RightPath; }
+
+/* Den GenView finden, der die Liste umgibt (fuer die Hintergrundfarbe). */
+static optr FindListView(optr list)
+{
+    optr p = @call list::MSG_VIS_FIND_PARENT();
+    Boolean isView;
+
+    while (p) {
+        isView = @call p::MSG_META_IS_OBJECT_IN_CLASS(&GenViewClass);
+        if (isView) return p;
+        p = @call p::MSG_VIS_FIND_PARENT();
+    }
+    return p;
+}
+
+/* Nach einem Auswahlwechsel die alte Zeile neu zeichnen: Motif loescht
+ * den Fokusrahmen einer alten Zeile mit der Standardfarbe statt mit der
+ * eigenen Hintergrundfarbe.  Nur die alte Zeile ungueltig setzen, damit
+ * die Anzeige schnell bleibt und nicht flimmert.  Bei Mehrfachauswahl
+ * bleibt die sichere Vollredraw-Variante. */
+static void RedrawList(word p, word sel, word numSel)
+{
+    optr l = ListOf(p);
+    optr item;
+    word old = lastSel[p];
+
+    if (numSel > 1 || lastNum[p] > 1) {
+        @call l::MSG_GEN_ITEM_GROUP_REDRAW_ITEMS(0);
+    } else if (old != 0xffff && old != sel) {
+        item = @call l::MSG_GEN_ITEM_GROUP_GET_ITEM_OPTR(old);
+        if (item)
+            @call item::MSG_VIS_MARK_INVALID(VOF_IMAGE_INVALID, VUM_DELAYED_VIA_UI_QUEUE);
+    }
+    lastSel[p] = sel;
+    lastNum[p] = numSel;
+}
+
+static void SetStatus(const char *msg)
+{
+    @call VCStatus::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(msg, VUM_NOW);
+}
+
+static void CountStatus(word n, const char *suffix)
+{
+    char *t = PutNum(txtBuf, n);
+    MyCpy(t, suffix);
+    SetStatus(txtBuf);
+}
+
+static word MsgRun(const char *msg, const char *arg, word dlgType, word interType)
+{
+    return UserStandardDialog((char *)0, (char *)0, (char *)0, (char *)arg, (char *)msg,
+        (CustomDialogBoxFlags)((dlgType << CDBF_DIALOG_TYPE_OFFSET) |
+                               (interType << CDBF_INTERACTION_TYPE_OFFSET)));
+}
+
+static void Notice(const char *msg, const char *arg)
+{
+    MsgRun(msg, arg, CDT_NOTIFICATION, GIT_NOTIFICATION);
+}
+
+static void Notice1(const char *msg)
+{
+    Notice(msg, "");
+}
+
+static void Error(const char *msg, const char *arg)
+{
+    MsgRun(msg, arg, CDT_ERROR, GIT_NOTIFICATION);
+}
+
+static void UpdateStatus(word numSel)
+{
+    char *d = txtBuf;
+    d = MyCpy(d, activePanel == 0 ? "Aktiv: links, " : "Aktiv: rechts, ");
+    d = PutNum(d, panels[activePanel].count);
+    MyCpy(d, " Eintraege, ");  d += 12;
+    d = PutNum(d, numSel);
+    MyCpy(d, " gewaehlt");
+    SetStatus(txtBuf);
+}
+
+/* Laufwerksname mit Doppelpunkt ("C:", "GFS:"). Laufwerke mit einem Namen aus mehr
+ * als einem Buchstaben (z.B. das GFS-Abbild des Treibers megafile.geo) haben
+ * Nummern ueber 25 und lassen sich nicht aus einem Buchstaben ableiten.
+ * FALSE, wenn es das Laufwerk nicht gibt. out: mindestens 16 Bytes. */
+static Boolean DriveLabel(word dr, char *out)
+{
+    char name[DRIVE_NAME_MAX_LENGTH + 2];
+    out[0] = 0;
+    if (!DriveGetName(dr, name, sizeof(name))) return FALSE;
+    MyCpy(out, name);
+    MyCat(out, ":");
+    return TRUE;
+}
+
+static void UpdatePath(word p)
+{
+    Panel *pn = &panels[p];
+    char *d = txtBuf;
+    char lbl[16];
+    DriveLabel((word) DiskGetDrive(pn->disk), lbl);
+    d = MyCpy(d, lbl);
+    d = MyCpy(d, pn->path);
+    *d++ = ' '; *d++ = '[';
+    d = MyCpy(d, pn->filter[0] ? pn->filter : "*.*");
+    *d++ = ']'; *d = 0;
+    {
+        optr g = PathOf(p);
+        @call g::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(txtBuf, VUM_NOW);
+    }
+}
+
+static int CmpEntries(FEDosInfo *a, FEDosInfo *b, word mode)
+{
+    Boolean da = (a->DFIS_attributes & FA_SUBDIR) != 0;
+    Boolean db = (b->DFIS_attributes & FA_SUBDIR) != 0;
+    int r = 0;
+    if (da != db) return da ? -1 : 1;                  /* Verzeichnisse zuerst */
+    switch (mode) {
+    case SORT_EXT:
+        r = CmpNoCase(ExtOf(a->DFIS_name), ExtOf(b->DFIS_name));
+        break;
+    case SORT_TIME:
+        if (a->DFIS_modTimeDate != b->DFIS_modTimeDate)
+            r = (a->DFIS_modTimeDate > b->DFIS_modTimeDate) ? -1 : 1;  /* neueste zuerst */
+        break;
+    case SORT_SIZE:
+        if (a->DFIS_fileSize != b->DFIS_fileSize)
+            r = (a->DFIS_fileSize > b->DFIS_fileSize) ? -1 : 1;        /* groesste zuerst */
+        break;
+    }
+    if (r == 0) r = CmpNoCase(a->DFIS_name, b->DFIS_name);
+    return r;
+}
+
+static void SortEntries(FEDosInfo *e, word n, word mode)
+{
+    word gap, i, j;
+    FEDosInfo tmp;
+    for (gap = n / 2; gap > 0; gap /= 2) {
+        for (i = gap; i < n; i++) {
+            tmp = e[i];
+            for (j = i; j >= gap && CmpEntries(&e[j - gap], &tmp, mode) > 0; j -= gap)
+                e[j] = e[j - gap];
+            e[j] = tmp;
+        }
+    }
+}
+
+static void InitFep(FileEnumParams *fep)
+{
+    fep->FEP_searchFlags   = FILE_ENUM_ALL_FILE_DIR_TYPES;
+    fep->FEP_returnAttrs   = (FileExtAttrDesc *) FESRT_DOS_INFO;
+    fep->FEP_returnSize    = sizeof(FEDosInfo);
+    fep->FEP_matchAttrs    = 0;
+    fep->FEP_bufSize       = MAX_SEL;
+    fep->FEP_skipCount     = 0;
+    fep->FEP_callback      = 0;
+    fep->FEP_callbackAttrs = 0;
+    fep->FEP_cbData1       = 0;
+    fep->FEP_cbData2       = 0;
+    fep->FEP_headerSize    = 0;
+}
+
+/* Verzeichnis einlesen, filtern, sortieren und Liste aktualisieren */
+static void LoadPanel(word p)
+{
+    Panel *pn = &panels[p];
+    FileEnumParams fep;
+    MemHandle buf = 0;
+    word extra = 0, n, i, keep;
+    FEDosInfo *e;
+    optr l = ListOf(p);
+
+    if (pn->mem) { MemFree(pn->mem); pn->mem = 0; }
+    pn->count = 0;
+    pn->hasParent = (pn->path[0] && !(pn->path[0] == '\\' && pn->path[1] == 0)) ? 1 : 0;
+
+    FilePushDir();
+    if (!FileSetCurrentPath(pn->disk, pn->path)) {
+        FilePopDir();
+        Error("Verzeichnis nicht lesbar: \001", pn->path);
+        MyCpy(pn->path, "\\");
+        FilePushDir();
+        FileSetCurrentPath(pn->disk, pn->path);
+        pn->hasParent = 0;
+    }
+
+    InitFep(&fep);
+
+    n = FileEnum(&fep, &buf, &extra);
+    FilePopDir();
+
+    if (buf && n) {
+        e = (FEDosInfo *) MemLock(buf);
+        /* Filter nur auf Dateien anwenden */
+        keep = 0;
+        for (i = 0; i < n; i++) {
+            if ((e[i].DFIS_attributes & FA_SUBDIR) ||
+                MatchFilter(pn->filter, e[i].DFIS_name)) {
+                if (keep != i) e[keep] = e[i];
+                keep++;
+            }
+        }
+        n = keep;
+        SortEntries(e, n, pn->sortMode);
+        MemUnlock(buf);
+        pn->mem = buf;
+        pn->count = n;
+    } else if (buf) {
+        MemFree(buf);
+    }
+
+    UpdatePath(p);
+    @call l::MSG_GEN_DYNAMIC_LIST_INITIALIZE(pn->count + pn->hasParent);
+    @call l::MSG_GEN_ITEM_GROUP_SET_NONE_SELECTED(FALSE);
+    lastSel[p] = 0xffff;
+    lastNum[p] = 0;
+    if (p == activePanel) UpdateStatus(0);
+}
+
+static void RefreshBoth(void) { LoadPanel(0); LoadPanel(1); }
+
+/* Eintrag fuer Listenzeile idx; NULL fuer ".." */
+static FEDosInfo *EntryAt(Panel *pn, FEDosInfo *base, word idx)
+{
+    if (pn->hasParent) { if (idx == 0) return 0; idx--; }
+    return &base[idx];
+}
+
+/***********************************************************************
+ *       Dateiinfo: voller Name (GEOS erlaubt bis zu 32 Zeichen)
+ ***********************************************************************/
+static FEDosInfo infoEntry;
+
+/* Kopie des Eintrags zur Listenzeile idx; FALSE bei ".." oder leerer Liste */
+static Boolean GetEntryCopy(word p, word idx, FEDosInfo *out)
+{
+    Panel *pn = &panels[p];
+    FEDosInfo *base, *e;
+    if (!pn->mem) return FALSE;
+    if (pn->hasParent && idx == 0) return FALSE;
+    base = (FEDosInfo *) MemLock(pn->mem);
+    e = EntryAt(pn, base, idx);
+    *out = *e;
+    MemUnlock(pn->mem);
+    return TRUE;
+}
+
+static char      infoLine[4][80];
+static char      infoHint[64];
+static char      infoDosLine[40];
+static char      infoNote[GFH_USER_NOTES_BUFFER_SIZE + 4];
+static Boolean   infoNoteOk = FALSE;
+static DiskHandle infoDisk;
+static char      infoPath[PATHBUF];
+static char      infoFile[FILE_LONGNAME_BUFFER_SIZE];
+
+/* Zeilen und Notizfeld des Info-Dialogs setzen */
+static void SetInfoTexts(void)
+{
+    @call VCInfoName::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[0], VUM_NOW);
+    @call VCInfoDos::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoDosLine, VUM_NOW);
+    @call VCInfoSize::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[1], VUM_NOW);
+    @call VCInfoDate::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[2], VUM_NOW);
+    @call VCInfoAttr::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[3], VUM_NOW);
+    @call VCInfoHint::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoHint, VUM_NOW);
+    @call VCInfoNote::MSG_VIS_TEXT_REPLACE_ALL_PTR(infoNote, 0);
+}
+
+static void ShowInfo(word p, word idx)
+{
+    dword dt;
+    char *d;
+    word attr, err, i;
+    Boolean any = FALSE;
+    char scratch[GFH_USER_NOTES_BUFFER_SIZE + 4];
+    DosDotFileName dosName;
+
+    if (!GetEntryCopy(p, idx, &infoEntry)) return;
+    dt = infoEntry.DFIS_modTimeDate;
+    attr = infoEntry.DFIS_attributes;
+
+    d = infoLine[0];
+    MyCpy(d, "Name: ");   d += 6;
+    MyCpy(d, infoEntry.DFIS_name);
+
+    d = infoLine[1];
+    if (attr & FA_SUBDIR) {
+        MyCpy(d, "Verzeichnis");
+    } else {
+        MyCpy(d, "Groesse: "); d += 9;
+        d = PutNum(d, infoEntry.DFIS_fileSize);
+        MyCpy(d, " Bytes");
+    }
+
+    d = infoLine[2];
+    MyCpy(d, "Datum: ");   d += 7;
+    d = PutDateTime(d, dt, TRUE);
+
+    d = infoLine[3];
+    MyCpy(d, "Attribute: "); d += 11;
+    if (attr & FA_RDONLY)  { MyCpy(d, "Nur-Lesen ");  d += 10; any = TRUE; }
+    if (attr & FA_HIDDEN)  { MyCpy(d, "Versteckt ");  d += 10; any = TRUE; }
+    if (attr & FA_SYSTEM)  { MyCpy(d, "System ");     d += 7; any = TRUE; }
+    if (attr & FA_ARCHIVE) { MyCpy(d, "Archiv ");     d += 7; any = TRUE; }
+    if (!any) MyCpy(d, "keine");
+
+    /* Notiz der GEOS-Datei lesen (nur GEOS-Dateien haben eine) */
+    infoDisk = panels[p].disk;
+    MyCpy(infoPath, panels[p].path);
+    MyCpy(infoFile, infoEntry.DFIS_name);
+    for (i = 0; i < sizeof(infoNote); i++) infoNote[i] = 0;
+    FilePushDir();
+    FileSetCurrentPath(infoDisk, infoPath);
+    err = FileGetPathExtAttributes(infoFile, FEA_USER_NOTES, infoNote, GFH_USER_NOTES_BUFFER_SIZE);
+    dosName[0] = 0;
+    i = FileGetPathExtAttributes(infoFile, FEA_DOS_NAME, dosName, sizeof(dosName));   /* DOS-Name */
+    FilePopDir();
+    MyCpy(infoDosLine, "DOS-Name: ");
+    if (!i && dosName[0]) MyCat(infoDosLine, dosName); else MyCat(infoDosLine, "-");
+    infoNoteOk = (err == 0);
+    if (!infoNoteOk) {
+        infoNote[0] = 0;
+        MyCpy(infoHint, "Notizen nur bei GEOS-Dateien!");
+    } else {
+        infoNote[GFH_USER_NOTES_BUFFER_SIZE - 1] = 0;
+        MyCpy(infoHint, " ");
+    }
+
+    SetInfoTexts();                              /* schon vor dem Oeffnen (spaetere Oeffnungen) */
+    @call VCInfoDlg::MSG_GEN_INTERACTION_INITIATE();
+    /* Beim ersten Oeffnen wird der Dialog erst aufgebaut: synchrone Aufrufe lassen die
+       Warteschlange der Oberflaeche leerlaufen, danach die Texte erneut setzen. */
+    for (i = 0; i < 3; i++)
+        @call VCInfoNote::MSG_VIS_TEXT_GET_ALL_PTR(scratch);
+    SetInfoTexts();
+}
+
+/* Statuszeile: bei genau einer Auswahl der volle Name, sonst die Anzahl */
+static void SelStatus(word p, word numSel, word first)
+{
+    char *d;
+    if (numSel == 1 && GetEntryCopy(p, first, &infoEntry)) {
+        d = txtBuf;
+        d = MyCpy(d, infoEntry.DFIS_name);
+        if (!(infoEntry.DFIS_attributes & FA_SUBDIR)) {
+            MyCpy(d, "   ");            d += 3;
+            d = PutNum(d, infoEntry.DFIS_fileSize);
+            MyCpy(d, " Bytes");
+        }
+        SetStatus(txtBuf);
+    } else {
+        UpdateStatus(numSel);
+    }
+}
+
+/***********************************************************************
+ *                 Viewer: Text- und Hex-Ansicht in Seiten
+ *  Die Datei wird je Seite geoeffnet, gelesen und wieder geschlossen,
+ *  es bleibt also nie ein Dateihandle offen (Dialog kann jederzeit zu).
+ ***********************************************************************/
+#define VIEW_TEXT_FONT FID_BERKELEY        /* Schrift der Textansicht (10 pt) */
+#define VIEW_HEX_FONT  FID_BERKELEY     /* Hexansicht: Festbreite, sonst schiefe Spalten;
+                                              auf FID_BERKELEY setzen, falls gewuenscht */
+/* Viewer: Hexansicht in Festbreitenschrift (Spalten und ASCII exakt untereinander) */
+#define VIEWER_HEX_FONT    FID_BERKELEY
+#define VIEWER_HEX_PTSIZE  12          /* Punktgroesse Hexansicht im Viewer */
+#define VIEWER_TEXT_PTSIZE 12          /* Punktgroesse Textansicht im Viewer */
+#define PAGE_TEXT     4096          /* Bytes pro Seite im Textmodus */
+#define PAGE_HEX      2048          /* Bytes pro Seite im Hexmodus (128 Zeilen) */
+#define VIEW_OUT_MAX  10240         /* Platz fuer die aufbereitete Seite */
+
+static DiskHandle viewDisk;
+static char       viewPath[PATHBUF];
+static char       viewName[FILE_LONGNAME_BUFFER_SIZE];
+static dword      viewSize = 0;
+static dword      viewPos = 0;
+static word       viewMode = 0;             /* 0 = Text, 1 = Hex */
+static MemHandle  viewMem = 0;
+static byte       rd[PAGE_TEXT];
+
+#ifdef __WATCOMC__
+#pragma code_seg("VCGEOS_OPS")
+#else
+#pragma codeseg VCGEOS_OPS
+#endif
+static char *PutHex2(char *d, word v)
+{
+    static const char hx[] = "0123456789ABCDEF";
+    *d++ = hx[(v >> 4) & 15];
+    *d++ = hx[v & 15];
+    return d;
+}
+
+static char *PutHex8(char *d, dword v)
+{
+    word hi = (word)(v >> 16), lo = (word) v;
+    d = PutHex2(d, hi >> 8);  d = PutHex2(d, hi & 0xff);
+    d = PutHex2(d, lo >> 8);  d = PutHex2(d, lo & 0xff);
+    return d;
+}
+
+static FileHandle OpenInPath(DiskHandle disk, const char *path, const char *name)
+{
+    FileHandle fh;
+    FilePushDir();
+    FileSetCurrentPath(disk, path);
+    fh = FileOpen(name, FILE_ACCESS_R | FILE_DENY_NONE);
+    FilePopDir();
+    return fh;
+}
+
+static void RenderView(void)
+{
+    FileHandle fh;
+    word page = viewMode ? PAGE_HEX : PAGE_TEXT;
+    word want, got = 0, i, j;
+    char *out, *d;
+    dword left;
+    WWFixed ptSize;
+
+    /* Seite lesen */
+    left = (viewPos < viewSize) ? (viewSize - viewPos) : 0;
+    want = (left < page) ? (word) left : page;
+    if (want) {
+        fh = OpenInPath(viewDisk, viewPath, viewName);
+        if (!fh) { Error(msgReadErr, viewName); return; }
+        FilePos(fh, viewPos, FILE_POS_START);
+        got = FileRead(fh, rd, want, FALSE);
+        FileClose(fh, FALSE);
+        if (got > want) got = 0;                /* Fehlercode statt Anzahl */
+    }
+
+    /* Seite aufbereiten */
+    out = (char *) MemLock(viewMem);
+    d = out;
+    if (viewMode == 0) {
+        for (i = 0; i < got; i++) {
+            byte b = rd[i];
+            if (b == 13) { *d++ = '\r'; if (i + 1 < got && rd[i + 1] == 10) i++; }
+            else if (b == 10) *d++ = '\r';
+            else if (b == 9)  *d++ = '\t';
+            else if (b < 32)  *d++ = '.';
+            else              *d++ = (char) b;
+        }
+    } else {
+        for (i = 0; i < got; i += 16) {
+            d = PutHex8(d, viewPos + i);
+            *d++ = ' '; *d++ = ' ';
+            for (j = 0; j < 16; j++) {
+                if (i + j < got) d = PutHex2(d, rd[i + j]);
+                else { *d++ = ' '; *d++ = ' '; }
+                *d++ = ' ';
+            }
+            *d++ = ' ';
+            for (j = 0; j < 16 && i + j < got; j++) {
+                byte b = rd[i + j];
+                *d++ = (b < 32 || b > 126) ? '.' : (char) b;
+            }
+            *d++ = '\r';
+        }
+    }
+    *d = 0;
+    @call ViewText::MSG_VIS_TEXT_REPLACE_ALL_PTR(out, 0);
+    MemUnlock(viewMem);
+    @call ViewText::MSG_VIS_TEXT_SET_FONT_ID(
+        viewMode ? VIEWER_HEX_FONT : VIEW_TEXT_FONT, TEXT_ADDRESS_PAST_END, 0);
+    ptSize.WWF_int = uiPt;
+    ptSize.WWF_frac = 0;
+    @call ViewText::MSG_VIS_TEXT_SET_POINT_SIZE(ptSize, TEXT_ADDRESS_PAST_END, 0);
+
+    /* Kopfzeile: Name, Modus, Bereich */
+    d = txtBuf;
+    d = MyCpy(d, viewName);
+    d = MyCpy(d, viewMode ? "   [Hex]   " : "   [Text]   ");
+    d = PutNum(d, viewPos);
+    MyCpy(d, " - ");                            d += 3;
+    d = PutNum(d, got ? viewPos + got - 1 : viewPos);
+    MyCpy(d, " von ");                          d += 5;
+    d = PutNum(d, viewSize);
+    MyCpy(d, " Bytes");
+    @call ViewInfo::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(txtBuf, VUM_NOW);
+}
+
+static void OpenViewer(word p, word idx)
+{
+    FileHandle fh;
+    if (!GetEntryCopy(p, idx, &infoEntry)) return;
+    if (infoEntry.DFIS_attributes & FA_SUBDIR) {
+        Notice1("Verzeichnisse koennen nicht angezeigt werden.");
+        return;
+    }
+    viewDisk = panels[p].disk;
+    MyCpy(viewPath, panels[p].path);
+    MyCpy(viewName, infoEntry.DFIS_name);
+
+    fh = OpenInPath(viewDisk, viewPath, viewName);
+    if (!fh) { Error(msgReadErr, viewName); return; }
+    viewSize = FileSize(fh);
+    FileClose(fh, FALSE);
+
+    if (!viewMem) viewMem = MemAlloc(VIEW_OUT_MAX, HF_SWAPABLE, HAF_STANDARD_NO_ERR);
+    viewPos = 0;
+    viewMode = 0;
+    RenderView();
+    @call ViewDlg::MSG_GEN_INTERACTION_INITIATE();
+}
+
+/***********************************************************************
+ *            Mit FreeGEOS Text-Editor (TEdit) oeffnen
+ *
+ *  F4 uebergibt die gewaehlte Datei ueber IACP an TEdit (Token "TeEd").
+ *  Vorher wird die Datei geprueft: Binaerdateien (mit Nullbytes) und
+ *  nicht lesbare Dateien werden nicht geoeffnet.
+ ***********************************************************************/
+/* 0 = Textdatei, 1 = Binaerdatei (Nullbyte), 2 = nicht lesbar */
+static word CheckTextFile(DiskHandle disk, const char *path, const char *name)
+{
+    FileHandle fh;
+    dword left;
+    word want, got, i;
+
+    fh = OpenInPath(disk, path, name);
+    if (!fh) return 2;
+
+    left = FileSize(fh);
+    while (left) {
+        want = (left < PAGE_TEXT) ? (word) left : PAGE_TEXT;
+        got = FileRead(fh, rd, want, FALSE);
+        if (got != want) { FileClose(fh, FALSE); return 2; }
+        for (i = 0; i < got; i++)
+            if (rd[i] == 0) { FileClose(fh, FALSE); return 1; }
+        left -= (dword) want;
+    }
+    FileClose(fh, FALSE);
+    return 0;
+}
+
+/* Auswahl in TEdit (tedit.app) oeffnen; der Token "TeEd" findet TEdit. */
+static GeodeToken teditToken = { 'T', 'e', 'E', 'd', MANUFACTURER_ID_GEOWORKS };
+static void OpenEditor(word p, word idx)
+{
+    MemHandle albBlock;
+    AppLaunchBlock *alb;
+    IACPConnection conn;
+    word serverCount, check;
+
+    if (!GetEntryCopy(p, idx, &infoEntry)) return;
+    if (infoEntry.DFIS_attributes & FA_SUBDIR) {
+        Notice1("Verzeichnisse koennen nicht im Text-Editor geoeffnet werden.");
+        return;
+    }
+
+    check = CheckTextFile(panels[p].disk, panels[p].path, infoEntry.DFIS_name);
+    if (check == 2) {
+        Error(msgReadErr, infoEntry.DFIS_name);
+        return;
+    }
+    if (check == 1) {
+        Notice1("Binaerdatei (enthaelt Nullbytes): kann nicht im Text-Editor geoeffnet werden.");
+        return;
+    }
+
+    MyCpy(txtBuf, "Oeffne in Text-Editor: ");
+    MyCat(txtBuf, infoEntry.DFIS_name);
+    SetStatus(txtBuf);
+
+    /* TEdit ueber seinen Token finden und die gewaehlte Datei uebergeben. */
+    albBlock = IACPCreateDefaultLaunchBlock(MSG_GEN_PROCESS_OPEN_APPLICATION);
+    if (!albBlock) {
+        Error("Text-Editor konnte nicht gestartet werden: \001", infoEntry.DFIS_name);
+        return;
+    }
+    alb = (AppLaunchBlock *) MemLock(albBlock);
+    alb->ALB_diskHandle = panels[p].disk;
+    MyCpy(alb->ALB_path, panels[p].path);
+    MyCpy(alb->ALB_dataFile, infoEntry.DFIS_name);
+    MemUnlock(albBlock);
+
+    conn = IACPConnect(&teditToken,
+                       IACPCF_OBEY_LAUNCH_MODEL | IACPCF_FIRST_ONLY | IACPSM_USER_INTERACTIBLE,
+                       albBlock, NullOptr, &serverCount);
+    if (conn != IACP_NO_CONNECTION)
+        IACPShutdown(conn, NullOptr);
+    else
+        Error("Text-Editor konnte nicht geoeffnet werden: \001", infoEntry.DFIS_name);
+}
+
+/***********************************************************************
+ *                 GEOS-Programme starten (Doppelklick)
+ ***********************************************************************/
+/* TRUE, wenn die Datei ein startbares GEOS-Programm (Application) ist */
+static Boolean IsGeosApp(word p, const char *name)
+{
+    word gft = 0, ga = 0, err;
+    Boolean app = FALSE;
+    FilePushDir();
+    if (FileSetCurrentPath(panels[p].disk, panels[p].path)) {
+        err = FileGetPathExtAttributes(name, FEA_FILE_TYPE, &gft, sizeof(gft));
+        if (!err && gft == GFT_EXECUTABLE) {
+            err = FileGetPathExtAttributes(name, FEA_GEODE_ATTR, &ga, sizeof(ga));
+            if (!err && (ga & GA_APPLICATION)) app = TRUE;
+        }
+    }
+    FilePopDir();
+    return app;
+}
+
+/* Programm mit absolutem Pfad auf dem Laufwerk disk starten; shown = Name fuer Meldungen */
+static void LaunchAbs(DiskHandle disk, const char *abs, const char *shown)
+{
+    MemHandle hmem;
+    AppLaunchBlock *alb;
+    GeodeLoadError ge;
+    GeodeHandle gh;
+    char *d;
+
+    /* Statuszeile zeigt, was gestartet wird (zur Fehlersuche) */
+    d = txtBuf;
+    MyCpy(d, "Starte ");  d += 7;
+    MyCpy(d, abs);
+    SetStatus(txtBuf);
+
+    hmem = IACPCreateDefaultLaunchBlock(MSG_GEN_PROCESS_OPEN_APPLICATION);
+    alb = (AppLaunchBlock *) MemLock(hmem);
+    MyCpy(alb->ALB_appRef.AIR_fileName, abs);
+    alb->ALB_appRef.AIR_diskHandle = disk;
+    MemUnlock(hmem);
+
+    gh = UserLoadApplication(0, 0, hmem, (char *) abs, (StandardPath) disk, &ge);
+    if (gh == 0xFFFF) {
+        if (ge == GLE_NOT_MULTI_LAUNCHABLE)
+            Notice("Das Programm laeuft bereits: \001", shown);
+        else {
+            d = txtBuf;                              /* Name und Fehlercode anzeigen */
+            d = MyCpy(d, shown);
+            MyCpy(d, " (Fehler ");  d += 9;
+            d = PutNum(d, (word) ge);
+            *d++ = ')'; *d = 0;
+            Error("Programm konnte nicht gestartet werden: \001", txtBuf);
+        }
+    }
+}
+
+static void LaunchGeos(word p, const char *name)
+{
+    JoinPath(srcBuf, panels[p].path, name);
+    LaunchAbs(panels[p].disk, srcBuf, name);
+}
+
+/***********************************************************************
+ *            Benutzermenue "Programme" (Eintraege in GEOS.INI)
+ ***********************************************************************/
+#define PROG_SLOTS   10
+#define PROG_BUFSIZE 160
+
+/* INI-Schluessel "prog1" bis "prog10" bilden */
+static void ProgKey(word i, char *key)
+{
+    MyCpy(key, "prog");
+    PutNum(key + 4, i + 1);
+}
+
+/* Eintrag i lesen (TRUE, wenn vorhanden) */
+static Boolean ReadProg(word i, char *buf)
+{
+    char key[12];
+    word sz = 0;
+    ProgKey(i, key);
+    buf[0] = 0;
+    return !InitFileReadStringBuffer(msgIniSect, key, buf, PROG_BUFSIZE - 1, &sz) && buf[0];
+}
+
+/* "Anzeige|C:\PFAD\NAME": label und Pfadteil trennen (label hoechstens 32 Zeichen) */
+static char *SplitProg(char *value, char *label)
+{
+    word n = 0;
+    char *p = value;
+    while (*p && *p != '|') {
+        if (n < 32) label[n++] = *p;
+        p++;
+    }
+    label[n] = 0;
+    if (*p == '|') p++;
+    if (!label[0]) MyCpy(label, p);                  /* ohne Anzeigetext: Pfad zeigen */
+    return p;
+}
+
+/* Laufwerksnummer zu "C:" suchen */
+static Boolean FindDriveByLabel(const char *lbl, word *num)
+{
+    word dr;
+    char cur[16];
+    for (dr = 0; dr < 256; dr++)
+        if (DriveLabel(dr, cur) && CmpNoCase(cur, lbl) == 0) { *num = dr; return TRUE; }
+    return FALSE;
+}
+
+static char progBuf[PROG_BUFSIZE];
+static char progLabel[40];
+
+/* Menueeintraege aus der INI beschriften; vum = VUM_MANUAL (vor dem Oeffnen) oder VUM_NOW */
+static void RefreshProgMenu(byte vum)
+{
+    static optr items[PROG_SLOTS] = {
+        @VCProgItem0, @VCProgItem1, @VCProgItem2, @VCProgItem3, @VCProgItem4,
+        @VCProgItem5, @VCProgItem6, @VCProgItem7, @VCProgItem8, @VCProgItem9
+    };
+    word i;
+    for (i = 0; i < PROG_SLOTS; i++) {
+        if (ReadProg(i, progBuf)) {
+            SplitProg(progBuf, progLabel);
+            @call items[i]::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(progLabel, vum);
+            @call items[i]::MSG_GEN_SET_USABLE(vum);
+        } else {
+            @call items[i]::MSG_GEN_SET_NOT_USABLE(vum);
+        }
+    }
+}
+
+/* Eintrag i starten */
+static void RunProg(word i)
+{
+    char *path, *colon;
+    char lbl[16];
+    word dr, n = 0;
+    DiskHandle dh;
+
+    if (!ReadProg(i, progBuf)) return;
+    path = SplitProg(progBuf, progLabel);            /* path = "C:\DIR\NAME" */
+    colon = path;
+    while (*colon && *colon != ':') colon++;
+    if (*colon != ':') { Error("Ungueltiger Eintrag im Menue: \001", progLabel); return; }
+    while (path + n <= colon && n < 15) { lbl[n] = path[n]; n++; }   /* "C:" mit Doppelpunkt */
+    lbl[n] = 0;
+    if (!FindDriveByLabel(lbl, &dr) || !(dh = DiskRegisterDiskSilently(dr))) {
+        Error("Laufwerk nicht bereit: \001", lbl);
+        return;
+    }
+    LaunchAbs(dh, colon + 1, progLabel);
+}
+
+static void BuildProgTarget(word p, const char *name)
+{
+    char lbl[16];
+    DriveLabel((word) DiskGetDrive(panels[p].disk), lbl);
+    JoinPath(srcBuf, panels[p].path, name);
+    MyCpy(dstBuf, lbl);
+    MyCat(dstBuf, srcBuf);
+}
+
+static word FindProg(const char *path, word *freeSlot)
+{
+    word i;
+    char *p;
+
+    *freeSlot = PROG_SLOTS;
+    for (i = 0; i < PROG_SLOTS; i++) {
+        if (ReadProg(i, progBuf)) {
+            p = SplitProg(progBuf, progLabel);
+            if (CmpNoCase(p, path) == 0) return i;
+        } else if (*freeSlot == PROG_SLOTS) {
+            *freeSlot = i;
+        }
+    }
+    return PROG_SLOTS;
+}
+
+static void QueryItem(word p, optr list, word item)
+{
+    Panel *pn = &panels[p];
+    FEDosInfo *base, *e;
+
+    rowName[0] = rowSize[0] = rowDate[0] = 0;
+    if (pn->hasParent && item == 0) {
+        MyCpy(rowName, "[..]");
+    } else if (pn->mem) {
+        base = (FEDosInfo *) MemLock(pn->mem);
+        e = EntryAt(pn, base, item);
+        SplitEntry(e, rowName, rowSize, rowDate);
+        MemUnlock(pn->mem);
+    }
+    SetRowMoniker(p, list, item);
+}
+
+/* Verzeichnis wechseln (Doppelklick auf Zeile) */
+static void OpenItem(word p, word item)
+{
+    Panel *pn = &panels[p];
+    FEDosInfo *base, *e;
+    char *s;
+
+    activePanel = p;
+    if (pn->hasParent && item == 0) {
+        s = pn->path + MyLen(pn->path);
+        while (s > pn->path && *s != '\\') s--;
+        if (s == pn->path) { pn->path[0] = '\\'; pn->path[1] = 0; }
+        else *s = 0;
+        LoadPanel(p);
+        return;
+    }
+    if (!pn->mem) return;
+    base = (FEDosInfo *) MemLock(pn->mem);
+    e = EntryAt(pn, base, item);
+    if (e->DFIS_attributes & FA_SUBDIR) {
+        JoinPath(srcBuf, pn->path, e->DFIS_name);
+        MemUnlock(pn->mem);
+        MyCpy(pn->path, srcBuf);
+        LoadPanel(p);
+    } else {
+        infoEntry = *e;
+        MemUnlock(pn->mem);
+        if (IsGeosApp(p, infoEntry.DFIS_name))
+            LaunchGeos(p, infoEntry.DFIS_name);
+        else
+            OpenViewer(p, item);
+    }
+}
+
+/* Ausgewaehlte Zeilen in selBuf holen */
+static word GetSel(word p)
+{
+    optr l = ListOf(p);
+    return (word) @call l::MSG_GEN_ITEM_GROUP_GET_MULTIPLE_SELECTIONS(selBuf, MAX_SEL);
+}
+
+static void SetSel(word p, word n)
+{
+    optr l = ListOf(p);
+    if (n == 0) @call l::MSG_GEN_ITEM_GROUP_SET_NONE_SELECTED(FALSE);
+    else        @call l::MSG_GEN_ITEM_GROUP_SET_MULTIPLE_SELECTIONS(selBuf, n);
+    if (p == activePanel) UpdateStatus(n);
+}
+
+static word NeedSel(void)
+{
+    word n = GetSel(activePanel);
+    if (n == 0) Notice1(msgNoSel);
+    return n;
+}
+
+/***********************************************************************
+ *                          Methoden
+ ***********************************************************************/
+/* ---------- Laufwerke ---------- */
+static optr DrvListOf(word p) { return (p == 0) ? @LeftDrives : @RightDrives; }
+
+/* Zeigt in der Laufwerksliste das aktuelle Laufwerk des Fensters an */
+static void SyncDriveSel(word p)
+{
+    word i, cur = (word) DiskGetDrive(panels[p].disk);
+    optr l = DrvListOf(p);
+    for (i = 0; i < driveCount; i++) if (driveNums[i] == cur) break;
+    if (i < driveCount) @call l::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(i, FALSE);
+    else                @call l::MSG_GEN_ITEM_GROUP_SET_NONE_SELECTED(FALSE);
+}
+
+/* Vorhandene Laufwerke ermitteln: nur Laufwerke mit einem Datentraeger werden
+ * registriert (DiskRegisterDiskSilently liefert sonst 0). */
+static void ScanDrives(void)
+{
+    word dr;
+    driveCount = 0;
+    /* Nummern 0..25 sind A: bis Z:, hoehere Nummern gehoeren Laufwerken mit
+     * laengeren Namen (GFS). DriveGetName liefert NULL fuer nicht vorhandene. */
+    for (dr = 0; dr < 256 && driveCount < MAX_DRVSLOT; dr++) {
+        if (!DriveLabel(dr, driveText[driveCount])) continue;
+        if (!DiskRegisterDiskSilently(dr)) continue;
+        driveNums[driveCount] = (byte) dr;
+        driveCount++;
+    }
+}
+
+static void FillDrives(void)
+{
+    static optr ldrv[MAX_DRVSLOT] = {
+        @LDrv0, @LDrv1, @LDrv2, @LDrv3, @LDrv4,
+        @LDrv5, @LDrv6, @LDrv7, @LDrv8, @LDrv9
+    };
+    static optr rdrv[MAX_DRVSLOT] = {
+        @RDrv0, @RDrv1, @RDrv2, @RDrv3, @RDrv4,
+        @RDrv5, @RDrv6, @RDrv7, @RDrv8, @RDrv9
+    };
+    word p, i;
+    optr *items;
+    ScanDrives();
+    for (p = 0; p < 2; p++) {
+        items = p ? rdrv : ldrv;
+        for (i = 0; i < MAX_DRVSLOT; i++) {
+            if (i < driveCount) {
+                @call items[i]::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(driveText[i], VUM_NOW);
+                @call items[i]::MSG_GEN_SET_USABLE(VUM_NOW);
+            } else {
+                @call items[i]::MSG_GEN_SET_NOT_USABLE(VUM_NOW);
+            }
+        }
+        SyncDriveSel(p);
+    }
+}
+
+static void DriveChosen(word p, word sel)
+{
+    Panel *pn = &panels[p];
+    DiskHandle dh;
+    activePanel = p;
+    if (sel >= driveCount) return;
+    dh = DiskRegisterDiskSilently(driveNums[sel]);
+    if (!dh) {
+        Error("Laufwerk nicht bereit.", "");
+        SyncDriveSel(p);
+        return;
+    }
+    pn->disk = dh;
+    MyCpy(pn->path, "\\");
+    LoadPanel(p);
+}
+
+/* ---------- Systemschrift-Familie der Listen ---------- */
+static word cfgTabSwitch = AUTO_TAB_SWITCH;       /* Variable statt Konstante (Warnung W201) */
+
+/* Name der Systemschrift aus GEOS.INI [ui] fontid lesen. Die Listen
+ * folgen Berkeley oder Esquire; andere UI-Schriften fallen auf Berkeley
+ * zurueck, weil nur diese beiden als kleine Systemschriften in allen
+ * benoetigten Groessen vorliegen. */
+static void DetectFontFamily(void)
+{
+    char name[40];
+    word sz = 0;
+    rowFont = FID_BERKELEY;
+    name[0] = 0;
+    if (!InitFileReadStringBuffer("ui", "fontid", name, 32, &sz)) {
+        if (sz > 3) name[3] = 0;              /* "Ber" bzw. "Esq" genuegt */
+        if (CmpNoCase(name, "Esq") == 0) rowFont = FID_ESQUIRE;
+    }
+}
+
+/* FileGetCurrentPath liefert beim Start oft einen Standardpfad (z.B. das GEOS-
+ * Hauptverzeichnis) mit einem relativen Pfad; das Fenster zeigte dann nur "C:\"
+ * statt "C:\ENSEMBLE". Hier in den echten Laufwerkspfad umwandeln, damit Anzeige
+ * und die Pfade im Menue "Programme" stimmen. */
+static void NormalizePanel(word p)
+{
+    Panel *pn = &panels[p];
+    char *bp = srcBuf;
+    DiskHandle dh;
+    word n;
+
+    srcBuf[0] = 0;
+    dh = FileConstructFullPath(&bp, PATH_BUFFER_SIZE, pn->disk, pn->path, FALSE);
+    if (!dh || !srcBuf[0]) return;                   /* nicht moeglich: so lassen */
+    pn->disk = dh;
+    if (srcBuf[0] == '\\') MyCpy(pn->path, srcBuf);
+    else { pn->path[0] = '\\'; MyCpy(pn->path + 1, srcBuf); }
+    n = MyLen(pn->path);
+    if (n > 1 && pn->path[n - 1] == '\\') pn->path[n - 1] = 0;
+}
+
+#ifdef __WATCOMC__
+#pragma code_seg()
+#else
+#pragma codeseg
+#endif
+@method VCProcessClass, MSG_GEN_PROCESS_OPEN_APPLICATION
+{
+    word p, color;
+    /* Systemschrift, Bildschirmgroesse und Punktgroesse erkennen,
+     * bevor das Fenster geoeffnet wird. */
+    DetectFontFamily();
+    DetectFontSize();
+    @callsuper();
+    InitRowMetrics();
+    for (p = 0; p < 2; p++) {
+        panels[p].mem = 0;
+        panels[p].sortMode = SORT_NAME;
+        panels[p].filter[0] = 0;
+        panels[p].disk = FileGetCurrentPath(panels[p].path, sizeof(panels[p].path));
+        NormalizePanel(p);
+        if (panels[p].path[0] != '\\') {
+            MyCpy(txtBuf, "\\");
+            MyCat(txtBuf, panels[p].path);
+            MyCpy(panels[p].path, txtBuf);
+        }
+    }
+    if (!InitFileReadInteger(msgIniSect, "listcolor", &color) && color) {
+        listColorBlue = 1;
+        @call LeftList::MSG_VC_SET_LIST_COLORS(1);
+        @call RightList::MSG_VC_SET_LIST_COLORS(1);
+    }
+    RefreshBoth();
+    FillDrives();
+    RefreshProgMenu(VUM_NOW);          /* Menue Programme aus GEOS.INI beschriften */
+}
+
+@method VCProcessClass, MSG_GEN_PROCESS_CLOSE_APPLICATION
+{
+    word p;
+    for (p = 0; p < 2; p++)
+        if (panels[p].mem) { MemFree(panels[p].mem); panels[p].mem = 0; }
+    ExitRowMetrics();
+    if (viewMem) { MemFree(viewMem); viewMem = 0; }
+    return @callsuper();
+}
+
+@method VCProcessClass, MSG_VC_LEFT_QUERY   { QueryItem(0, list, item); }
+@method VCProcessClass, MSG_VC_RIGHT_QUERY  { QueryItem(1, list, item); }
+@method VCProcessClass, MSG_VC_LEFT_APPLY   { activePanel = 0; SelStatus(0, numSelections, selection); if (listColorBlue) RedrawList(0, selection, numSelections); }
+@method VCProcessClass, MSG_VC_RIGHT_APPLY  { activePanel = 1; SelStatus(1, numSelections, selection); if (listColorBlue) RedrawList(1, selection, numSelections); }
+@method VCProcessClass, MSG_VC_LEFT_OPEN    { OpenItem(0, selection); }
+@method VCProcessClass, MSG_VC_RIGHT_OPEN   { OpenItem(1, selection); }
+@method VCProcessClass, MSG_VC_CMD
+{
+    word n;
+    Panel tmp;
+
+    switch (cmd) {
+    case VC_CMD_INFO:
+        n = NeedSel();
+        if (n) ShowInfo(activePanel, selBuf[0]);
+        break;
+    case VC_CMD_EDIT:
+        n = NeedSel();
+        if (n) OpenEditor(activePanel, selBuf[0]);
+        break;
+    case VC_CMD_LAUNCH:
+        n = NeedSel();
+        if (!n) break;
+        if (!GetEntryCopy(activePanel, selBuf[0], &infoEntry)) break;
+        if (infoEntry.DFIS_attributes & FA_SUBDIR) break;
+        if (IsGeosApp(activePanel, infoEntry.DFIS_name))
+            LaunchGeos(activePanel, infoEntry.DFIS_name);
+        else
+            Notice(msgNotGeosApp, infoEntry.DFIS_name);
+        break;
+    case VC_CMD_VIEW:
+        n = NeedSel();
+        if (n) OpenViewer(activePanel, selBuf[0]);
+        break;
+    case VC_CMD_SWAP:
+        tmp = panels[0];
+        panels[0] = panels[1];
+        panels[1] = tmp;
+        RefreshBoth();
+        SyncDriveSel(0);
+        SyncDriveSel(1);
+        break;
+    case VC_CMD_REFRESH:
+        RefreshBoth();
+        break;
+    case VC_CMD_DRIVE:
+        FillDrives();
+        break;
+    case VC_CMD_COLOR:
+        listColorBlue = listColorBlue ? 0 : 1;
+        @call LeftList::MSG_VC_SET_LIST_COLORS(listColorBlue);
+        @call RightList::MSG_VC_SET_LIST_COLORS(listColorBlue);
+        InitFileWriteInteger(msgIniSect, "listcolor", listColorBlue);
+        InitFileCommit();
+        RefreshBoth();
+        SetStatus(listColorBlue ? "Listenfarben: blau/weiss" : "Listenfarben: Standard");
+        break;
+    case VC_CMD_ABOUT:
+        @call VCAboutDlg::MSG_GEN_INTERACTION_INITIATE();
+        break;
+    case VC_CMD_FULLSCREEN:
+        if (@call VCPrimary::MSG_GEN_DISPLAY_GET_MAXIMIZED())
+            @call VCPrimary::MSG_GEN_DISPLAY_SET_NOT_MAXIMIZED();
+        else
+            @call VCPrimary::MSG_GEN_DISPLAY_SET_MAXIMIZED();
+        /* Erst nach einer halben Sekunde neu zeichnen: Vorher meldet
+         * MSG_GEN_DISPLAY_GET_MAXIMIZED noch den alten Zustand und die
+         * Spalten wuerden zur vorigen Fenstergroesse passen. */
+        {
+            word timerId;
+            TimerStart(TIMER_EVENT_ONE_SHOT,
+                       ConstructOptr(GeodeGetProcessHandle(), 0),
+                       30, MSG_VC_REDRAW_LISTS, 0, &timerId);
+        }
+        break;
+    }
+}
+
+/* Beide Listen unbedingt neu aufbauen (nach F11/Vollbildwechsel).
+ * Nur Neuzeichnen genuegt nicht: Die Liste behaelt dann ihre alten
+ * Zeilen-Moniker mit der vorigen Spaltenbreite. INITIALIZE fordert
+ * alle Zeilen neu an; die Auswahl wird dabei gerettet. */
+@method VCProcessClass, MSG_VC_REDRAW_LISTS
+{
+    static word savedSel[MAX_SEL];
+    word p, n, i;
+
+    for (p = 0; p < 2; p++) {
+        n = GetSel(p);
+        for (i = 0; i < n; i++) savedSel[i] = selBuf[i];
+        @call ListOf(p)::MSG_GEN_DYNAMIC_LIST_INITIALIZE(
+            panels[p].count + panels[p].hasParent);
+        for (i = 0; i < n; i++) selBuf[i] = savedSel[i];
+        SetSel(p, n);
+    }
+}
+
+/* Nach einer Groessenaenderung der Liste ihre Zeilen neu anfordern,
+ * damit Namens-, Groessen- und Datumsspalte zur neuen Breite passen.
+ * Die Liste sendet diese Nachricht nur in die Warteschlange; hier
+ * laeuft sie erst nach der Geometrieberechnung. Kleine Aenderungen
+ * unter acht Pixeln werden ignoriert, damit Ziehen am Fensterrand die
+ * Liste nicht unnoetig oft neu zeichnet. Auswahl und Reihenfolge bleiben
+ * erhalten, weil nur die Moniker neu gezeichnet werden. */
+@method VCProcessClass, MSG_VC_LIST_RESIZED
+{
+    static word lastListWidth[2] = { 0, 0 };
+    word w, old;
+
+    if (panel > 1) return;
+    w = VisibleListWidth(panel);
+    old = lastListWidth[panel];
+    if (old && w >= old && w - old < 8) return;
+    if (old && w < old && old - w < 8) return;
+    lastListWidth[panel] = w;
+    @send process::MSG_VC_REDRAW_LISTS();
+}
+
+@method VCProcessClass, MSG_VC_VIEW_CMD
+{
+    word page = viewMode ? PAGE_HEX : PAGE_TEXT;
+
+    switch (cmd) {
+    case VC_VIEW_TOGGLE:
+        viewMode ^= 1;
+        if (viewMode) viewPos &= 0xFFFFFFF0L;      /* Hex: auf Zeilenanfang */
+        RenderView();
+        break;
+    case VC_VIEW_NEXT:
+        if (viewPos + page < viewSize) { viewPos += page; RenderView(); }
+        break;
+    case VC_VIEW_PREV:
+        viewPos = (viewPos >= page) ? (viewPos - page) : 0;
+        RenderView();
+        break;
+    case VC_VIEW_FIRST:
+        viewPos = 0;
+        RenderView();
+        break;
+    case VC_VIEW_LAST:
+        if (viewSize == 0) viewPos = 0;
+        else if (viewMode) viewPos = ((viewSize - 1) >> 11) << 11;   /* PAGE_HEX  = 2^11 */
+        else               viewPos = ((viewSize - 1) >> 12) << 12;   /* PAGE_TEXT = 2^12 */
+        RenderView();
+        break;
+    }
+}
+
+/* Tab: Fokus auf die andere Liste setzen und sie zum aktiven Fenster machen */
+@method VCProcessClass, MSG_VC_TAB
+{
+    word other = (panel == 0) ? 1 : 0;
+    optr l = ListOf(other);
+    word n;
+
+    activePanel = other;
+    @call l::MSG_META_GRAB_FOCUS_EXCL();
+    n = GetSel(other);
+    SelStatus(other, n, n ? selBuf[0] : 0);
+}
+
+@method VCProcessClass, MSG_VC_ENTER
+{
+    word n;
+    activePanel = panel;
+    n = GetSel(panel);
+    if (n) OpenItem(panel, selBuf[0]);       /* wie Doppelklick */
+}
+
+static Boolean ListKey(word panel, word character, word flags)
+{
+    if (cfgTabSwitch && character == (word)((VC_ISCTRL << 8) | VC_TAB)) {
+        if ((flags & CF_FIRST_PRESS) && !(flags & CF_RELEASE))
+            @send process::MSG_VC_TAB(panel);
+        return TRUE;
+    }
+    if (character == (word)((VC_ISCTRL << 8) | VC_ENTER)) {
+        if ((flags & CF_FIRST_PRESS) && !(flags & CF_RELEASE))
+            @send process::MSG_VC_ENTER(panel);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+/* Die Listeneintraege (GenItems) haben den Tastaturfokus und reichen Tasten als
+ * MSG_META_FUP_KBD_CHAR an die Liste nach oben; hat die Liste selbst den Fokus,
+ * kommt MSG_META_KBD_CHAR. Beide Wege behandeln die Eingabetaste gleich. */
+/* Der GenView meldet seinem Inhalt die wirklich sichtbare Breite.
+ * Merken und den Prozess die Zeilen mit passenden Spalten neu
+ * zeichnen lassen (siehe MSG_VC_LIST_RESIZED). */
+@method VCListClass, MSG_META_CONTENT_VIEW_WIN_OPENED
+{
+    @callsuper();
+    listViewWidth[pself->VCL_panel] = viewWidth;
+    @send process::MSG_VC_LIST_RESIZED(pself->VCL_panel);
+}
+
+@method VCListClass, MSG_META_CONTENT_VIEW_SIZE_CHANGED
+{
+    @callsuper();
+    listViewWidth[pself->VCL_panel] = viewWidth;
+    @send process::MSG_VC_LIST_RESIZED(pself->VCL_panel);
+}
+
+@method VCListClass, MSG_META_FUP_KBD_CHAR
+{
+    if (ListKey(pself->VCL_panel, character, flags)) return TRUE;
+    return @callsuper();
+}
+
+@method VCListClass, MSG_META_KBD_CHAR
+{
+    if (ListKey(pself->VCL_panel, character, flags)) return;
+    @callsuper();
+}
+
+/* Listenfarben setzen: blauer Hintergrund, weisse Schrift.  Die Hinweise
+ * wirken auf die Zeilen; zusaetzlich bekommt der umgebende View die
+ * Hintergrundfarbe Blau (fuer die leere Flaeche unter den Eintraegen). */
+@method VCListClass, MSG_VC_SET_LIST_COLORS
+{
+    BackgroundColors *bg;
+    TextColors *tc;
+    optr v;
+    word pi = pself->VCL_panel;
+    dword c;
+
+    v = FindListView(ListOf(pi));
+    if (on) {
+        bg = (BackgroundColors *) ObjVarAddData(oself, HINT_GADGET_BACKGROUND_COLORS,
+                                                sizeof(BackgroundColors));
+        if (bg) {
+            bg->BC_unselectedColor1 = C_BLUE;
+            bg->BC_unselectedColor2 = C_BLUE;
+            bg->BC_selectedColor1 = C_LIGHT_BLUE;
+            bg->BC_selectedColor2 = C_LIGHT_BLUE;
+        }
+        tc = (TextColors *) ObjVarAddData(oself, HINT_GADGET_TEXT_COLOR,
+                                          sizeof(TextColors));
+        if (tc) {
+            tc->TC_unselectedColor = C_WHITE;
+            tc->TC_selectedColor = C_WHITE;
+        }
+        if (v) {
+            if (!(savedViewColorSet & (1 << pi))) {
+                savedViewColor[pi] = @call v::MSG_GEN_VIEW_GET_COLOR();
+                savedViewColorSet = (word)(savedViewColorSet | (1 << pi));
+            }
+            @call v::MSG_GEN_VIEW_SET_COLOR((byte) C_BLUE, CF_INDEX, 0);
+        }
+    } else {
+        ObjVarDeleteData(oself, HINT_GADGET_BACKGROUND_COLORS);
+        ObjVarDeleteData(oself, HINT_GADGET_TEXT_COLOR);
+        if (v && (savedViewColorSet & (1 << pi))) {
+            c = savedViewColor[pi];
+            @call v::MSG_GEN_VIEW_SET_COLOR((byte)(c & 0xff),
+                (ColorFlag)((c >> 8) & 0xff), (word)(c >> 16));
+        }
+    }
+}
+
+@method VCProcessClass, MSG_VC_DO_NOTE
+{
+    char buf[GFH_USER_NOTES_BUFFER_SIZE + 4];
+    word i, len, err;
+
+    @call VCInfoNote::MSG_VIS_TEXT_GET_ALL_PTR(buf);
+    @call VCInfoDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
+    if (!infoNoteOk) {
+        Notice1("Benutzernotizen sind nur bei GEOS-Dateien moeglich.");
+        return;
+    }
+    len = MyLen(buf);
+    for (i = len; i < GFH_USER_NOTES_BUFFER_SIZE; i++) buf[i] = 0;   /* Rest mit 0 auffuellen */
+    FilePushDir();
+    FileSetCurrentPath(infoDisk, infoPath);
+    err = FileSetPathExtAttributes(infoFile, FEA_USER_NOTES, buf, GFH_USER_NOTES_BUFFER_SIZE);
+    FilePopDir();
+    if (err) Error("Benutzernotiz konnte nicht gespeichert werden (Schreibschutz?): \001", infoFile);
+    else     SetStatus("Benutzernotiz gespeichert");
+}
+
+@method VCProcessClass, MSG_VC_PROG_RUN { RunProg(slot); }
+
+/* Das im aktiven Fenster gewaehlte GEOS-Programm ins Menue aufnehmen */
+@method VCProcessClass, MSG_VC_PROG_ADD
+{
+    word n = GetSel(activePanel), i, slot;
+    char key[12];
+
+    if (n == 0 || !GetEntryCopy(activePanel, selBuf[0], &infoEntry)) {
+        Notice1("Bitte zuerst ein GEOS-Programm in der Liste waehlen.");
+        return;
+    }
+    if ((infoEntry.DFIS_attributes & FA_SUBDIR) || !IsGeosApp(activePanel, infoEntry.DFIS_name)) {
+        Notice(msgNotGeosApp, infoEntry.DFIS_name);
+        return;
+    }
+    BuildProgTarget(activePanel, infoEntry.DFIS_name);
+    i = FindProg(dstBuf, &slot);
+    if (i < PROG_SLOTS) {
+        Notice("Ist schon im Menue: \001", infoEntry.DFIS_name);
+        return;
+    }
+    if (slot == PROG_SLOTS) {
+        Notice1("Das Menue ist voll (hoechstens 10 Eintraege).");
+        return;
+    }
+    MyCpy(progBuf, infoEntry.DFIS_name);
+    MyCat(progBuf, "|");
+    MyCat(progBuf, dstBuf);
+    ProgKey(slot, key);
+    InitFileWriteString(msgIniSect, key, progBuf);
+    InitFileCommit();
+    RefreshProgMenu(VUM_NOW);
+    SetStatus("Zum Menue Programme hinzugefuegt");
+}
+
+/* Eintrag des gewaehlten Programms wieder aus dem Menue nehmen */
+@method VCProcessClass, MSG_VC_PROG_DEL
+{
+    word n = GetSel(activePanel), i, slot;
+    char key[12];
+
+    if (n == 0 || !GetEntryCopy(activePanel, selBuf[0], &infoEntry)) {
+        Notice1("Bitte das Programm in der Liste waehlen.");
+        return;
+    }
+    BuildProgTarget(activePanel, infoEntry.DFIS_name);
+    i = FindProg(dstBuf, &slot);
+    if (i < PROG_SLOTS) {
+        ProgKey(i, key);
+        InitFileDeleteEntry(msgIniSect, key);
+        InitFileCommit();
+        RefreshProgMenu(VUM_NOW);
+        SetStatus("Aus dem Menue Programme entfernt");
+        return;
+    }
+    Notice("Ist nicht im Menue: \001", infoEntry.DFIS_name);
+}
+
+@method VCProcessClass, MSG_VC_SORT
+{
+    panels[activePanel].sortMode = mode;
+    LoadPanel(activePanel);
+}
+
+/* ---------- Verzeichnisvergleich ----------
+ * Vergleicht die Dateien des linken und rechten Fensters (Verzeichnisse werden
+ * uebersprungen). Markiert wird in jedem Fenster, was im anderen fehlt oder sich
+ * unterscheidet. mode: 0 = nur Name, 1 = + Groesse, 2 = + Datum/Zeit. */
+static void DoCompare(word mode)
+{
+    Panel *a = &panels[0], *b = &panels[1];
+    FEDosInfo *ea, *eb;
+    word i, j, na = 0, nb = 0;
+    Boolean found, diff;
+    char *d;
+
+    if (!a->mem || !b->mem || (!a->count && !b->count)) {
+        Notice1("Es gibt nichts zu vergleichen.");
+        return;
+    }
+    ea = (FEDosInfo *) MemLock(a->mem);
+    eb = (FEDosInfo *) MemLock(b->mem);
+
+    for (j = 0; j < b->count; j++) selFlag[j] = 0;       /* 0 = noch nicht gefunden */
+
+    /* Links: fehlt rechts oder unterscheidet sich -> markieren */
+    for (i = 0; i < a->count; i++) {
+        if (ea[i].DFIS_attributes & FA_SUBDIR) continue;
+        found = FALSE; diff = FALSE;
+        for (j = 0; j < b->count; j++) {
+            if (eb[j].DFIS_attributes & FA_SUBDIR) continue;
+            if (CmpNoCase(ea[i].DFIS_name, eb[j].DFIS_name) != 0) continue;
+            found = TRUE;
+            if (mode >= 1 && ea[i].DFIS_fileSize != eb[j].DFIS_fileSize) diff = TRUE;
+            if (mode >= 2 && ea[i].DFIS_modTimeDate != eb[j].DFIS_modTimeDate) diff = TRUE;
+            selFlag[j] = diff ? 2 : 1;                    /* 1 = gleich, 2 = anders */
+            break;
+        }
+        if (!found || diff) selBuf[na++] = i + a->hasParent;
+    }
+    MemUnlock(a->mem);
+    SetSel(0, na);
+
+    /* Rechts: fehlt links (Flag 0) oder unterscheidet sich (Flag 2) */
+    for (j = 0; j < b->count; j++) {
+        if (eb[j].DFIS_attributes & FA_SUBDIR) continue;
+        if (selFlag[j] != 1) selBuf[nb++] = j + b->hasParent;
+    }
+    MemUnlock(b->mem);
+    SetSel(1, nb);
+
+    d = txtBuf;
+    MyCpy(d, "Vergleich: links ");  d += 17;
+    d = PutNum(d, na);
+    MyCpy(d, ", rechts ");          d += 9;
+    d = PutNum(d, nb);
+    MyCpy(d, na || nb ? " markiert (fehlt auf der anderen Seite oder ist anders)"
+                      : " markiert: die Verzeichnisse sind gleich");
+    SetStatus(txtBuf);
+}
+
+/* ---------- Auswahl ---------- */
+@method VCProcessClass, MSG_VC_SEL
+{
+    Panel *pn;
+    word i, n, m;
+
+    switch (cmd) {
+    case VC_SEL_ALL:
+        pn = &panels[activePanel];
+        n = 0;
+        for (i = pn->hasParent; i < pn->count + pn->hasParent; i++) selBuf[n++] = i;
+        SetSel(activePanel, n);
+        break;
+    case VC_SEL_NONE:
+        SetSel(activePanel, 0);
+        break;
+    case VC_SEL_INVERT:
+        pn = &panels[activePanel];
+        m = 0;
+        n = GetSel(activePanel);                   /* aktuelle Auswahl */
+        for (i = 0; i < MAX_SEL; i++) selFlag[i] = 0;
+        for (i = 0; i < n; i++) selFlag[selBuf[i]] = 1;
+        for (i = pn->hasParent; i < pn->count + pn->hasParent; i++)
+            if (!selFlag[i]) selBuf[m++] = i;
+        SetSel(activePanel, m);
+        break;
+    case VC_SEL_GROUP:
+        patternMode = 1;
+        @call PatText::MSG_VIS_TEXT_REPLACE_ALL_PTR("*.*", 0);
+        @call PatDlg::MSG_GEN_INTERACTION_INITIATE();
+        break;
+    case VC_SEL_FILTER:
+        patternMode = 0;
+        @call PatText::MSG_VIS_TEXT_REPLACE_ALL_PTR(
+            panels[activePanel].filter[0] ? panels[activePanel].filter : "*.*", 0);
+        @call PatDlg::MSG_GEN_INTERACTION_INITIATE();
+        break;
+    }
+}
+
+@method VCProcessClass, MSG_VC_CMP { DoCompare(mode); }
+
+@method VCProcessClass, MSG_VC_DO_PATTERN
+{
+    Panel *pn = &panels[activePanel];
+    char pat[40];
+    FEDosInfo *base, *e;
+    word i, n = 0;
+
+    @call PatText::MSG_VIS_TEXT_GET_ALL_PTR(pat);
+    @call PatDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
+    if (patternMode == 0) {
+        MyCpy(pn->filter, pat);
+        LoadPanel(activePanel);
+    } else if (pn->mem) {
+        base = (FEDosInfo *) MemLock(pn->mem);
+        for (i = 0; i < pn->count; i++) {
+            e = &base[i];
+            if (!(e->DFIS_attributes & FA_SUBDIR) && MatchFilter(pat, e->DFIS_name))
+                selBuf[n++] = i + pn->hasParent;
+        }
+        MemUnlock(pn->mem);
+        SetSel(activePanel, n);
+    }
+}
+
+/* ---------- Kopieren / Verschieben ---------- */
+/***********************************************************************
+ *       Verzeichnisbaeume kopieren und loeschen (rekursiv)
+ *  srcBuf/dstBuf enthalten das aktuelle Quell-/Zielverzeichnis (absolut) und
+ *  werden beim Abstieg verlaengert und danach wieder gekuerzt, damit auf dem
+ *  Stack nur wenige Bytes je Ebene gebraucht werden.
+ ***********************************************************************/
+#define TREE_MAX_DEPTH  12
+
+static void AppendName(char *buf, const char *name)
+{
+    word n = MyLen(buf);
+    if (n > 1) buf[n++] = '\\';
+    MyCpy(buf + n, name);
+}
+
+/* TRUE, wenn dst gleich src oder darunter liegt */
+static Boolean PathInside(const char *dst, const char *src)
+{
+    word n = MyLen(src), i;
+    if (MyLen(dst) < n) return FALSE;
+    for (i = 0; i < n; i++) if (Up(dst[i]) != Up(src[i])) return FALSE;
+    return (dst[n] == 0 || dst[n] == '\\');
+}
+
+static Boolean AskWarn(const char *msg, const char *arg)
+{
+    return MsgRun(msg, arg, CDT_WARNING, GIT_AFFIRMATION) == IC_YES;
+}
+
+static Boolean NameOk(const char *name)
+{
+    static const char bad[] = "\\/:*?\"<>|";
+    word i, k;
+
+    for (i = 0; name[i]; i++)
+        for (k = 0; bad[k]; k++)
+            if (name[i] == bad[k]) {
+                Error("Ungueltiges Zeichen im Namen: \001", name);
+                return FALSE;
+            }
+    if (name[0] == ' ' || name[MyLen(name) - 1] == ' ') {
+        Error("Der Name darf nicht mit einem Leerzeichen beginnen oder enden.", "");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+/* Inhalt eines Verzeichnisses (Dateien und Unterverzeichnisse, unsortiert) */
+static word EnumDir(DiskHandle disk, const char *path, MemHandle *hp)
+{
+    FileEnumParams fep;
+    word extra = 0, n = 0;
+    *hp = 0;
+    FilePushDir();
+    if (FileSetCurrentPath(disk, path)) {
+        InitFep(&fep);
+        n = FileEnum(&fep, hp, &extra);
+    }
+    FilePopDir();
+    if (!*hp) n = 0;
+    return n;
+}
+
+/* Verzeichnis srcBuf nach dstBuf kopieren; 0 = ok */
+static word CopyTree(DiskHandle sd, DiskHandle dd, word depth)
+{
+    MemHandle h;
+    word n, i, sl, dl, err = 0;
+    FEDosInfo *e;
+    Boolean isDir;
+
+    if (depth > TREE_MAX_DEPTH) return 1;
+    sl = MyLen(srcBuf);
+    dl = MyLen(dstBuf);
+
+    FilePushDir();                                   /* Zielverzeichnis anlegen */
+    if (!FileSetCurrentPath(dd, dstBuf)) {
+        FileSetCurrentPath(dd, "\\");
+        err = FileCreateDir(dstBuf);
+    }
+    FilePopDir();
+    if (err) return err;
+
+    n = EnumDir(sd, srcBuf, &h);
+    for (i = 0; i < n && !err; i++) {
+        e = ((FEDosInfo *) MemLock(h)) + i;
+        AppendName(srcBuf, e->DFIS_name);
+        AppendName(dstBuf, e->DFIS_name);
+        isDir = (e->DFIS_attributes & FA_SUBDIR) != 0;
+        MemUnlock(h);
+        if (isDir) err = CopyTree(sd, dd, depth + 1);
+        else       err = FileCopy(srcBuf, dstBuf, sd, dd);
+        srcBuf[sl] = 0;
+        dstBuf[dl] = 0;
+    }
+    if (h) MemFree(h);
+    return err;
+}
+
+/* Datei oder leeres Verzeichnis mit absolutem Pfad loeschen */
+static word DeleteAbs(DiskHandle disk, const char *path, Boolean dir)
+{
+    word err;
+    FilePushDir();
+    FileSetCurrentPath(disk, "\\");
+    if (dir) {
+        err = FileDeleteDir(path);
+    } else {
+        err = FileDelete(path);
+        if (err) {                                   /* z.B. schreibgeschuetzt */
+            FileSetAttributes(path, 0);
+            err = FileDelete(path);
+        }
+    }
+    FilePopDir();
+    return err;
+}
+
+/* Verzeichnis srcBuf samt Inhalt loeschen; 0 = ok */
+static word DeleteTree(DiskHandle disk, word depth)
+{
+    MemHandle h;
+    word n, i, sl, err = 0;
+    FEDosInfo *e;
+    Boolean isDir;
+
+    if (depth > TREE_MAX_DEPTH) return 1;
+    sl = MyLen(srcBuf);
+    n = EnumDir(disk, srcBuf, &h);
+    for (i = 0; i < n && !err; i++) {
+        e = ((FEDosInfo *) MemLock(h)) + i;
+        AppendName(srcBuf, e->DFIS_name);
+        isDir = (e->DFIS_attributes & FA_SUBDIR) != 0;
+        MemUnlock(h);
+        if (isDir) err = DeleteTree(disk, depth + 1);
+        else       err = DeleteAbs(disk, srcBuf, FALSE);
+        srcBuf[sl] = 0;
+    }
+    if (h) MemFree(h);
+    if (!err) err = DeleteAbs(disk, srcBuf, TRUE);   /* das Verzeichnis selbst */
+    return err;
+}
+
+static void DoTransfer(Boolean move)
+{
+    word s = activePanel, d = 1 - activePanel;
+    Panel *sp = &panels[s], *dp = &panels[d];
+    word n = GetSel(s), i, done = 0, err = 0;
+    FEDosInfo *base, *e;
+
+    if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
+    base = (FEDosInfo *) MemLock(sp->mem);
+    for (i = 0; i < n; i++) {
+        e = EntryAt(sp, base, selBuf[i]);
+        if (!e) continue;
+        JoinPath(srcBuf, sp->path, e->DFIS_name);
+        JoinPath(dstBuf, dp->path, e->DFIS_name);
+        if ((e->DFIS_attributes & FA_SUBDIR) && !move) {
+            if (sp->disk == dp->disk && PathInside(dstBuf, srcBuf)) {
+                Error("Ein Verzeichnis kann nicht in sich selbst kopiert werden: \001", e->DFIS_name);
+                break;
+            }
+            err = CopyTree(sp->disk, dp->disk, 0);
+        } else {
+            err = move ? FileMove(srcBuf, dstBuf, sp->disk, dp->disk)
+                       : FileCopy(srcBuf, dstBuf, sp->disk, dp->disk);
+        }
+        if (err) {
+            Error(move ? "Verschieben fehlgeschlagen: \001" : "Kopieren fehlgeschlagen: \001", e->DFIS_name);
+            break;
+        }
+        done++;
+    }
+    MemUnlock(sp->mem);
+    LoadPanel(d);
+    if (move) LoadPanel(s);
+    CountStatus(done, move ? " verschoben" : " kopiert");
+}
+
+@method VCProcessClass, MSG_VC_COPY { DoTransfer(FALSE); }
+@method VCProcessClass, MSG_VC_MOVE { DoTransfer(TRUE); }
+
+/* ---------- Loeschen ---------- */
+@method VCProcessClass, MSG_VC_DELETE
+{
+    Panel *sp = &panels[activePanel];
+    word n = GetSel(activePanel), i, done = 0, err = 0, dirs = 0;
+    FEDosInfo *base, *e;
+    char num[12];
+
+    if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
+    PutNum(num, n);
+    base = (FEDosInfo *) MemLock(sp->mem);
+    for (i = 0; i < n; i++) {
+        e = EntryAt(sp, base, selBuf[i]);
+        if (e && (e->DFIS_attributes & FA_SUBDIR)) dirs++;
+    }
+    MemUnlock(sp->mem);
+    if (!AskWarn(dirs ? "\001 Eintraege loeschen?\rVerzeichnisse werden mit ALLEM Inhalt geloescht!"
+                      : "\001 Eintraege loeschen?", num))
+        return;
+
+    base = (FEDosInfo *) MemLock(sp->mem);
+    FilePushDir();
+    FileSetCurrentPath(sp->disk, sp->path);
+    for (i = 0; i < n; i++) {
+        e = EntryAt(sp, base, selBuf[i]);
+        if (!e) continue;
+        if (e->DFIS_attributes & FA_SUBDIR) {
+            JoinPath(srcBuf, sp->path, e->DFIS_name);
+            err = DeleteTree(sp->disk, 0);
+        } else {
+            err = FileDelete(e->DFIS_name);
+            if (err) {                                /* z.B. schreibgeschuetzt */
+                FileSetAttributes(e->DFIS_name, 0);
+                err = FileDelete(e->DFIS_name);
+            }
+        }
+        if (err) {
+            Error("Loeschen fehlgeschlagen: \001", e->DFIS_name);
+            break;
+        }
+        done++;
+    }
+    FilePopDir();
+    MemUnlock(sp->mem);
+    LoadPanel(activePanel);
+    CountStatus(done, " geloescht");
+}
+
+/* ---------- Verzeichnis anlegen ---------- */
+/* ---------- Umbenennen ---------- */
+static word renamePanel = 0;
+static char renameOld[FILE_LONGNAME_BUFFER_SIZE];
+
+/* Zeile "Aktueller Name: ..." und Eingabefeld mit dem aktuellen Namen belegen */
+static char renameLabel[FILE_LONGNAME_BUFFER_SIZE + 24];
+
+static void SetRenameTexts(void)
+{
+    MyCpy(renameLabel, "Aktueller Name: ");
+    MyCat(renameLabel, renameOld);
+    @call RenameCur::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(renameLabel, VUM_NOW);
+    @call RenameText::MSG_VIS_TEXT_REPLACE_ALL_PTR(renameOld, 0);
+}
+
+@method VCProcessClass, MSG_VC_RENAME
+{
+    word n = GetSel(activePanel), i;
+    char scratch[FILE_LONGNAME_BUFFER_SIZE + 4];
+    if (n != 1) {
+        Notice1(n == 0 ? msgNoSel : "Bitte genau einen Eintrag waehlen.");
+        return;
+    }
+    if (!GetEntryCopy(activePanel, selBuf[0], &infoEntry)) return;   /* ".." */
+    renamePanel = activePanel;
+    MyCpy(renameOld, infoEntry.DFIS_name);
+    SetRenameTexts();                       /* schon vor dem Oeffnen (spaetere Oeffnungen) */
+    @call RenameDlg::MSG_GEN_INTERACTION_INITIATE();
+    /* Beim ersten Oeffnen wird der Dialog erst aufgebaut: ein paar synchrone Aufrufe
+       lassen die Warteschlange der Oberflaeche leerlaufen, danach Texte erneut setzen. */
+    for (i = 0; i < 3; i++)
+        @call RenameText::MSG_VIS_TEXT_GET_ALL_PTR(scratch);
+    SetRenameTexts();
+}
+
+@method VCProcessClass, MSG_VC_DO_RENAME
+{
+    Panel *pn = &panels[renamePanel];
+    char newName[FILE_LONGNAME_BUFFER_SIZE + 4];
+    word err;
+
+    @call RenameText::MSG_VIS_TEXT_GET_ALL_PTR(newName);
+    @call RenameDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
+
+    if (!newName[0] || CmpCase(newName, renameOld) == 0)
+        return;                                      /* leer oder unveraendert */
+    if (!NameOk(newName)) return;
+
+    FilePushDir();
+    FileSetCurrentPath(pn->disk, pn->path);
+    err = FileRename(renameOld, newName);
+    FilePopDir();
+    if (err) Error("Umbenennen fehlgeschlagen: \001", renameOld);
+    LoadPanel(renamePanel);
+}
+
+@method VCProcessClass, MSG_VC_MKDIR
+{
+    @call MkdirText::MSG_VIS_TEXT_REPLACE_ALL_PTR("", 0);
+    @call MkdirDlg::MSG_GEN_INTERACTION_INITIATE();
+}
+
+@method VCProcessClass, MSG_VC_DO_MKDIR
+{
+    Panel *pn = &panels[activePanel];
+    char name[FILE_LONGNAME_BUFFER_SIZE + 4];
+    @call MkdirText::MSG_VIS_TEXT_GET_ALL_PTR(name);
+    @call MkdirDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
+    if (!name[0]) return;
+    if (!NameOk(name)) return;
+    FilePushDir();
+    FileSetCurrentPath(pn->disk, pn->path);
+    if (FileCreateDir(name))
+        Error("Verzeichnis konnte nicht angelegt werden: \001", name);
+    FilePopDir();
+    LoadPanel(activePanel);
+}
+
+/* ---------- Laufwerk ---------- */
+@method VCProcessClass, MSG_VC_LEFT_DRIVE   { DriveChosen(0, selection); }
+@method VCProcessClass, MSG_VC_RIGHT_DRIVE  { DriveChosen(1, selection); }
+
+/* ---------- Attribute ---------- */
+@method VCProcessClass, MSG_VC_ATTR
+{
+    Panel *sp = &panels[activePanel];
+    word n = GetSel(activePanel), bits = 0;
+    FEDosInfo *base, *e;
+
+    if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
+    base = (FEDosInfo *) MemLock(sp->mem);
+    e = EntryAt(sp, base, selBuf[0]);
+    if (e) {
+        if (e->DFIS_attributes & FA_RDONLY)  bits |= 1;
+        if (e->DFIS_attributes & FA_HIDDEN)  bits |= 2;
+        if (e->DFIS_attributes & FA_SYSTEM)  bits |= 4;
+        if (e->DFIS_attributes & FA_ARCHIVE) bits |= 8;
+    }
+    MemUnlock(sp->mem);
+    attrInitial = bits;
+    attrCurrent = bits;
+    @call AttrGroup::MSG_GEN_BOOLEAN_GROUP_SET_GROUP_STATE(bits, 0);
+    @call AttrDlg::MSG_GEN_INTERACTION_INITIATE();
+}
+
+/* OK im Attribut-Dialog: nur die gegenueber dem Dialogstart geaenderten
+ * Attribute werden gesetzt/geloescht, die uebrigen bleiben je Datei erhalten. */
+@method VCProcessClass, MSG_VC_ATTR_STATUS { attrCurrent = selectedBooleans; }
+
+@method VCProcessClass, MSG_VC_DO_ATTR
+{
+    Panel *sp = &panels[activePanel];
+    word n, i, err = 0, bits, mask;
+    FEDosInfo *base, *e;
+    FileAttrs na;
+
+    bits = attrCurrent;                          /* Stand laut Status-Nachrichten */
+    @call AttrDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
+    mask = (bits ^ attrInitial) & 0x0f;
+    n = GetSel(activePanel);
+    if (mask == 0 || n == 0 || !sp->mem) return;
+
+    base = (FEDosInfo *) MemLock(sp->mem);
+    FilePushDir();
+    FileSetCurrentPath(sp->disk, sp->path);
+    for (i = 0; i < n; i++) {
+        e = EntryAt(sp, base, selBuf[i]);
+        if (!e) continue;
+        na = e->DFIS_attributes;
+        if (mask & 1) { if (bits & 1) na |= FA_RDONLY;  else na &= ~FA_RDONLY; }
+        if (mask & 2) { if (bits & 2) na |= FA_HIDDEN;  else na &= ~FA_HIDDEN; }
+        if (mask & 4) { if (bits & 4) na |= FA_SYSTEM;  else na &= ~FA_SYSTEM; }
+        if (mask & 8) { if (bits & 8) na |= FA_ARCHIVE; else na &= ~FA_ARCHIVE; }
+        err = FileSetAttributes(e->DFIS_name, na);
+        if (err) { Error("Attribute nicht aenderbar: \001", e->DFIS_name); break; }
+    }
+    FilePopDir();
+    MemUnlock(sp->mem);
+    LoadPanel(activePanel);
+}
