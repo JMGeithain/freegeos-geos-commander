@@ -1329,10 +1329,10 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
     HINT_ORIENT_CHILDREN_VERTICALLY;
     /* Das Anzeigen-Fenster nutzt fast den ganzen Bildschirm (95 x 90
-     * Prozent), statt wie frueher klein und fest zu bleiben. Die
-     * Knopfzeile bleibt sichtbar, weil das Textobjekt darunter eine
-     * Hoechstgroesse hat (siehe ViewText) und der Dialog zentriert
-     * auf dem Bildschirm liegt; geprueft bei 640x480 und 800x600. */
+     * Prozent), statt wie frueher klein und fest zu bleiben. Vor dem
+     * Oeffnen setzt SizeViewerText die Texthoehe passend zur
+     * Bildschirmhoehe, damit Textflaeche und Knopfzeile den Dialog
+     * fuellen und unten kein grauer Leerbereich bleibt. */
     HINT_SIZE_WINDOW_AS_RATIO_OF_PARENT = {
         SWSS_RATIO | PCT_95, SWSS_RATIO | PCT_90 };
     HINT_CENTER_WINDOW;
@@ -1346,11 +1346,11 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
     HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
     HINT_MINIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 40, SST_LINES_OF_TEXT | 10, 10 };
-    /* Ohne Hoechstgroesse wuenscht sich das Textobjekt die Hoehe der
-     * ganzen Seite und die Knopfzeile rutscht auf kleinen Bildschirmen
-     * unter den Rand. Die Hoechstwerte sind jetzt grosszuegig (das
-     * Fenster selbst begrenzt die sichtbare Flaeche), halten die
-     * Knopfzeile aber auch bei 640x480 im Fenster. */
+    /* Diese Werte sind nur der Rueckfall, falls die Bildschirmhoehe
+     * unbekannt ist. Normalerweise ersetzt SizeViewerText Mindest- und
+     * Hoechsthoehe vor jedem Oeffnen durch eine Pixelhoehe: Eine feste
+     * Zeilenzahl liess auf grossen Bildschirmen unten grauen Leerraum,
+     * ohne Hoechstgrenze rutschte dagegen die Knopfzeile heraus. */
     HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 160, SST_LINES_OF_TEXT | 48, 48 };
 }
 @object GenInteractionClass ViewBtns = {
@@ -2530,6 +2530,27 @@ static void RenderView(void)
     @call ViewInfo::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(txtBuf, VUM_NOW);
 }
 
+/* Texthoehe des Anzeigen-Fensters an den Bildschirm anpassen.
+ * Der Dialog ist 90 Prozent des Hauptfensters hoch (maximiert also
+ * 90 Prozent des Bildschirms, wiederhergestellt 90 Prozent von dessen
+ * 90 Prozent). Titel, Kopfzeile, Knopfzeile, Abstaende und Raender
+ * brauchen zusammen etwa 76 Pixel; der Rest gehoert dem Text. Die
+ * Hoechsthoehe wird auf diesen Wert gesetzt; HINT_EXPAND_HEIGHT sorgt
+ * dafuer, dass auch eine kurze Datei die Flaeche fuellt, waehrend eine
+ * lange Seite die Knopfzeile nicht aus dem Fenster draengt. */
+static void SizeViewerText(void)
+{
+    word parentH, textH;
+
+    if (!screenH) return;
+    parentH = @call VCPrimary::MSG_GEN_DISPLAY_GET_MAXIMIZED()
+              ? screenH : (word)((screenH * 9) / 10);
+    textH = (word)((parentH * 9) / 10);
+    textH = (textH > 196) ? (word)(textH - 76) : 120;
+    @call ViewText::MSG_GEN_SET_MAXIMUM_SIZE(VUM_NOW, 0,
+        SST_PIXELS | textH, SST_AVG_CHAR_WIDTHS | 160);
+}
+
 static void OpenViewer(word p, word idx)
 {
     FileHandle fh;
@@ -2552,6 +2573,7 @@ static void OpenViewer(word p, word idx)
     if (!viewMem) viewMem = MemAlloc(VIEW_OUT_MAX, HF_SWAPABLE, HAF_STANDARD_NO_ERR);
     viewPos = 0;
     viewMode = 0;
+    SizeViewerText();
     RenderView();
     @call ViewDlg::MSG_GEN_INTERACTION_INITIATE();
 }
