@@ -11,20 +11,24 @@ Aufruf: python3 werkzeuge/logo-konvertieren.py bilder/nico-schu-logo.jpg
 import sys
 from PIL import Image
 
-# Farbpalette der 4-Bit-Bitmap (Index: RGB). Achtung: Die Reihenfolge
-# ist nicht die der GEOS-Farbkonstanten (C_BLUE=1 usw.), sondern die
-# EGA-Reihenfolge Rot=1, Gruen=2, Blau=4, hell=8; Index 6 ist ein
-# dunkles Blaugruen statt Braun. Gemessen an einem Teststreifen mit
-# allen 16 Indizes im Info-Fenster (Basebox, 18.12.2026).
+# Farbpalette der 4-Bit-Bitmap (Index: RGB). Die Indizes folgen den
+# GEOS-Farbkonstanten aus Include/color.def und der Standardpalette
+# defaultPalette in Library/Kernel/Graphics/graphicsTables.asm:
+# 1=C_BLUE (0,0,170), 9=C_LIGHT_BLUE (85,85,255),
+# 11=C_LIGHT_CYAN (85,255,255), 15=C_WHITE.
+# Achtung: 4=C_RED, 6=C_BROWN, 12=C_LIGHT_RED, 14=C_YELLOW - damit
+# wirkte das Logo auf Johannes' GlobalPC gelb/braun statt blau/weiss
+# (gemeldet 18.12.2026, behoben in 1.2.2). In den Basebox-Screenshots
+# fiel das nicht auf, weil die X11-Aufnahme Rot und Blau vertauscht;
+# Screenshot-Farben also immer mit vertauschtem R/B lesen.
 PALETTE = {
-    0: (0, 0, 0),        # schwarz
-    4: (0, 0, 173),      # blau (dunkles Marineblau des Logos)
-    6: (0, 85, 173),     # Blaugruen (heller Ring des Ovals)
-    12: (82, 85, 255),   # hellblau
-    14: (82, 255, 255),  # hellcyan (Bildschirm-Verlauf)
-    8: (82, 85, 82),     # dunkelgrau
-    7: (173, 170, 173),  # hellgrau (Kanten)
-    15: (255, 255, 255), # weiss (Ovalinneres)
+    0: (0, 0, 0),        # C_BLACK (Schrift)
+    1: (0, 0, 170),      # C_BLUE (dunkler Ovalrand, Schrift)
+    9: (85, 85, 255),    # C_LIGHT_BLUE (heller Ring, Bildschirm)
+    11: (85, 255, 255),  # C_LIGHT_CYAN (Bildschirm-Verlauf hell)
+    8: (85, 85, 85),     # C_DARK_GRAY (Kanten)
+    7: (170, 170, 170),  # C_LIGHT_GRAY (Kanten)
+    15: (255, 255, 255), # C_WHITE (Ovalinneres)
 }
 TARGET_W = 216           # lesbar, Dialog bleibt schmal genug fuer 640x480
 
