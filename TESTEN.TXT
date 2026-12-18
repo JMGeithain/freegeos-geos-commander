@@ -1,0 +1,33 @@
+GEOS Commander 1.1 - Testanleitung
+==================================
+
+Bitte zuerst vcgeos.geo nach WORLD kopieren und die alte Datei ersetzen.
+
+1. Start
+   - Startet GEOS Commander bildschirmfllend?
+   - Sind beide Listen gleich breit?
+   - Sind Name, Gr”áe und Datum vollst„ndig lesbar?
+
+2. F11
+   - Eine Datei ausw„hlen.
+   - F11 drcken: Fenster wird kleiner, Auswahl bleibt erhalten?
+   - F11 erneut drcken: wieder Vollbild, Spalten wieder exakt?
+
+3. Kleine Bildschirmumgebung
+   - Bei 640x480 oder kleiner H”he: Listen- und Viewerschrift kleiner
+     als Menschrift, aber gut lesbar?
+   - Passen alle acht Kn”pfe der unteren Leiste ins Fenster?
+
+4. Viewer und Info
+   - Textdatei ausw„hlen, Strg+F3: Viewer vollst„ndig mit Kn”pfen?
+   - F2: Dateiinfo vollst„ndig?
+   - Info/šber GEOS Commander: Version 1.1, Nico Schu und Johannes
+     M”ller werden angezeigt?
+
+5. Dateioperationen nur mit Testdateien
+   - Links Testordner, rechts Zielordner ”ffnen.
+   - F5 kopieren, F9 umbenennen, F7 Ordner anlegen, F8 l”schen.
+   - Bitte keine echten Daten fr den ersten Test verwenden.
+
+Bitte bei Fehlern Bildschirmgr”áe, Systemschrift und -gr”áe, UI-Stil
+und wenn m”glich einen Screenshot mitschicken.

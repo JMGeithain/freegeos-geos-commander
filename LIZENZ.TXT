@@ -1,0 +1,9 @@
+Lizenzhinweis
+=============
+
+Das Originalprogramm GEOS Commander stammt von Nico Schu.
+Version 1.1 ist eine Weiterentwicklung von Johannes M”ller.
+
+Im bergebenen Ausgangspaket VcgeosCODE.zip lag keine Lizenzdatei bei.
+Vor ”ffentlicher Weiterverbreitung mssen Nicos Erlaubnis und die
+gewnschte Lizenz gekl„rt und hier eingetragen werden.
