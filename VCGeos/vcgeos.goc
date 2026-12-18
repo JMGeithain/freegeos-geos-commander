@@ -10,13 +10,313 @@
  *              fuer Listen und Viewer automatisch die kleinste
  *              Systemschrift Berkeley/Esquire 9 pt verwendet.
  *
+ * Version 1.2: Rueckfragen vor Kopieren (F5) und Verschieben (F6);
+ *              F6 benennt um, wenn links und rechts dasselbe
+ *              Verzeichnis zeigen; Doppelklick/Eingabetaste oeffnet
+ *              GEOS-Programme, GEOS-Dokumente mit ihrem Programm und
+ *              DOS-Dateien ueber die Verknuepfungen der GEOS.INI
+ *              (BAT/TXT im Anzeigen-Fenster); groesseres Anzeigen-
+ *              Fenster; versteckte Dateien standardmaessig ausgeblendet
+ *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
+ *              deutsche und englische Fassung aus dieser einen Quelle.
+ *
  * Funktionen: zwei Verzeichnisfenster, Laufwerkswechsel, Sortierung,
  *             Filter, Mehrfachauswahl (inkl. Gruppen), Kopieren,
  *             Verschieben, Verzeichnis anlegen, Loeschen, Attribute.
  *
- * Hinweis: Alle Texte ASCII (Umlaute als ae/oe/ue), damit die Datei
- * unabhaengig von der Zeichenkodierung des Editors kompiliert.
+ * Sichtbare deutsche Texte mit echten Umlauten: Die Quelle bleibt
+ * ASCII, Umlaute stehen als Oktal-Escapes im GEOS-Zeichensatz
+ * (obere Haelfte wie Mac Roman): \200=Ae \205=Oe \206=Ue
+ * \212=ae \232=oe \237=ue \247=sz \251=(c). Kommentare
+ * bleiben bei ae/oe/ue. Siehe Sprachblock unten.
  ***********************************************************************/
+
+
+/***********************************************************************
+ *                 Sprache: Deutsch oder Englisch
+ *
+ * Es gibt nur diese eine Quelldatei. Die deutsche Fassung entsteht
+ * ohne Zusatz, die englische mit -DVC_LANG_EN beim Uebersetzen
+ * (GOCFLAGS in der local.mk des englischen Bauordners).
+ *
+ * Zwei Textsorten brauchen zwei Wege:
+ * 1. Texte der Oberflaeche (Menues, Knoepfe, Dialoge) stehen als
+ *    Moniker in den @object-Bloecken. Der GOC-Uebersetzer kennt dafuer
+ *    seine eigenen Makros: @define legt den Text fest, @ifdef waehlt
+ *    die Sprache, und im Objekt steht dann z.B. GI_visMoniker = @M_FILE;
+ * 2. Texte im C-Code (Meldungen, Statuszeile) waehlt das Makro
+ *    T("deutsch", "english") weiter unten. Damit auch der C-Uebersetzer
+ *    die Sprache kennt, wird VC_LANG_EN hier als C-Makro weitergegeben.
+ *
+ * Wichtig: Menueeintraege bekommen keine eigenen drei Punkte. Die
+ * Oberflaeche haengt an Eintraege, die ein Fenster oeffnen, selbst
+ * "..." an; eigene Punkte wuerden sechs Punkte ergeben.
+ ***********************************************************************/
+@ifdef VC_LANG_EN
+#define VC_LANG_EN 1
+@define M_ABOUT_TITLE "About GEOS Commander"
+@define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
+@define M_ABOUT_MODEL "modelled on Volkov Commander"
+@define M_ABOUT_VER   "Version 1.2  -  December 2026"
+@define M_ABOUT_ORIG  "Original program by Nico Schu"
+@define M_ABOUT_DEV   "Further development: Johannes M\232ller"
+@define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
+@define M_ABOUT_COPY2 "Further development \251 2026 Johannes M\232ller"
+@define M_MENU_FILE   "File"
+@define M_FILEINFO    "File info"
+@define M_OPEN        "Open"
+@define M_VIEW        "View (Text/Hex)"
+@define M_EDIT        "Open with text editor"
+@define M_COPY        "Copy"
+@define M_MOVE        "Move"
+@define M_RENAME      "Rename"
+@define M_MKDIR       "Create directory"
+@define M_DELETE      "Delete"
+@define M_ATTR        "Change attributes"
+@define M_DRIVES      "Rescan drives"
+@define M_SWAP        "Swap panels"
+@define M_REFRESH     "Refresh"
+@define M_ABOUT_ITEM  "About GEOS Commander"
+@define M_MENU_SEL    "Selection"
+@define M_SEL_ALL     "Select all"
+@define M_SEL_NONE    "Clear selection"
+@define M_SEL_INV     "Invert selection"
+@define M_SEL_GROUP   "Select group"
+@define M_FILTER      "Set filter"
+@define M_CMP_NAME    "Compare: name only"
+@define M_CMP_SIZE    "Compare: name + size"
+@define M_CMP_TIME    "Compare: name + size + time"
+@define M_MENU_SORT   "Sort"
+@define M_SORT_NAME   "by name"
+@define M_SORT_EXT    "by extension"
+@define M_SORT_TIME   "by date/time"
+@define M_SORT_SIZE   "by size"
+@define M_MENU_PROG   "Programs"
+@define M_PROG_ADD    "Add selection"
+@define M_PROG_DEL    "Remove selection"
+@define M_MENU_OPT    "Options"
+@define M_MENU_VIEW      "View"
+@define M_NAME_GEOS      "PC/GEOS long names"
+@define M_NAME_DOS       "DOS file names (8.3)"
+@define M_NAME_WIN       "Windows long names"
+@define K_MENU_FILE 'F'
+@define K_MENU_SELECT 'S'
+@define K_MENU_VIEW 'V'
+@define K_MENU_SORT 'r'
+@define K_MENU_PROGRAMS 'P'
+@define K_MENU_OPTIONS 'O'
+@define K_OPEN 'O'
+@define K_VIEW 'V'
+@define K_EDITOR 'e'
+@define K_FILEINFO 'F'
+@define K_COPY 'C'
+@define K_MOVE 'M'
+@define K_RENAME 'n'
+@define K_MKDIR 'd'
+@define K_DELETE 'l'
+@define K_ATTR 'h'
+@define K_DRIVES 's'
+@define K_SWAP 'w'
+@define K_REFRESH 'R'
+@define K_ABOUT 'A'
+@define K_SELALL 'a'
+@define K_SELNONE 'C'
+@define K_SELINV 'I'
+@define K_SELGROUP 'g'
+@define K_FILTER 'f'
+@define K_CMPNAME 'n'
+@define K_CMPSIZE 'z'
+@define K_CMPTIME 't'
+@define K_NAME_GEOS 'P'
+@define K_NAME_DOS 'D'
+@define K_NAME_WIN 'W'
+@define K_SORTNAME 'n'
+@define K_SORTEXT 'e'
+@define K_SORTDATE 'd'
+@define K_SORTSIZE 's'
+@define K_PROGADD 'A'
+@define K_PROGDEL 'R'
+@define K_FULL 'F'
+@define K_COLOR 'L'
+@define K_HIDDEN 'S'
+@define K_VTEXT 'T'
+@define K_VHEX 'H'
+@define K_VFIRST 'F'
+@define K_VPREV 'P'
+@define K_VNEXT 'N'
+@define K_VLAST 'L'
+@define K_CLOSE 'C'
+@define K_CHANGE 'h'
+@define K_CANCEL 'C'
+@define K_OK 'O'
+@define K_ATTR_RO 'R'
+@define K_ATTR_HIDDEN 'H'
+@define K_ATTR_SYSTEM 'S'
+@define K_ATTR_ARCHIVE 'A'
+@define K_MASK 'M' 
+@define M_FULLSCREEN  "Full screen on/off"
+@define M_LISTCOLOR   "Lists blue/white"
+@define M_SHOWHIDDEN  "Show hidden files"
+@define M_READY       "Ready"
+@define M_BTN_VIEW    "View"
+@define M_BTN_COPY    "F5 Copy"
+@define M_BTN_MOVE    "F6 Move"
+@define M_BTN_MKDIR   "F7 Dir"
+@define M_BTN_DELETE  "F8 Del"
+@define M_VIEW_TITLE  "View"
+@define M_FIRST       "First"
+@define M_PREV        "<< Previous"
+@define M_NEXT        "Next >>"
+@define M_LAST        "Last"
+@define M_CLOSE       "Close"
+@define M_USERNOTE    "User note:"
+@define M_CHANGE      "Change note"
+@define M_NAME        "Name:"
+@define M_NEWNAME     "New name:"
+@define M_CANCEL      "Cancel"
+@define M_MASK_TITLE  "File mask"
+@define M_MASK        "Mask (e.g. *.TXT):"
+@define M_ATTR_TITLE  "Change attributes"
+@define M_ATTR_RO     "Read-only"
+@define M_ATTR_HID    "Hidden"
+@define M_ATTR_SYS    "System"
+@define M_ATTR_ARC    "Archive"
+@else
+@define M_ABOUT_TITLE "Info \237ber GEOS Commander"
+@define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
+@define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
+@define M_ABOUT_VER   "Version 1.2  -  Dezember 2026"
+@define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
+@define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
+@define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
+@define M_ABOUT_COPY2 "Weiterentwicklung \251 2026 Johannes M\232ller"
+@define M_MENU_FILE   "Datei"
+@define M_FILEINFO    "Dateiinfo"
+@define M_OPEN        "\205ffnen"
+@define M_VIEW        "Anzeigen (Text/Hex)"
+@define M_EDIT        "Mit Text-Editor \232ffnen"
+@define M_COPY        "Kopieren"
+@define M_MOVE        "Verschieben"
+@define M_RENAME      "Umbenennen"
+@define M_MKDIR       "Verzeichnis anlegen"
+@define M_DELETE      "L\232schen"
+@define M_ATTR        "Attribute \212ndern"
+@define M_DRIVES      "Laufwerke neu einlesen"
+@define M_SWAP        "Fenster tauschen"
+@define M_REFRESH     "Aktualisieren"
+@define M_ABOUT_ITEM  "Info \237ber GEOS Commander"
+@define M_MENU_SEL    "Auswahl"
+@define M_SEL_ALL     "Alle w\212hlen"
+@define M_SEL_NONE    "Auswahl aufheben"
+@define M_SEL_INV     "Auswahl umkehren"
+@define M_SEL_GROUP   "Gruppe w\212hlen"
+@define M_FILTER      "Filter setzen"
+@define M_CMP_NAME    "Vergleichen: nur Name"
+@define M_CMP_SIZE    "Vergleichen: Name + Gr\232\247e"
+@define M_CMP_TIME    "Vergleichen: Name + Gr\232\247e + Zeit"
+@define M_MENU_SORT   "Sortierung"
+@define M_SORT_NAME   "nach Name"
+@define M_SORT_EXT    "nach Erweiterung"
+@define M_SORT_TIME   "nach Datum/Zeit"
+@define M_SORT_SIZE   "nach Gr\232\247e"
+@define M_MENU_PROG   "Programme"
+@define M_PROG_ADD    "Auswahl hinzuf\237gen"
+@define M_PROG_DEL    "Auswahl entfernen"
+@define M_MENU_OPT    "Optionen"
+@define M_MENU_VIEW      "Ansicht"
+@define M_NAME_GEOS      "PC/GEOS-Langnamen"
+@define M_NAME_DOS       "DOS-Dateinamen (8.3)"
+@define M_NAME_WIN       "Windows-Langnamen"
+@define K_MENU_FILE 'D'
+@define K_MENU_SELECT 'A'
+@define K_MENU_VIEW 'i'
+@define K_MENU_SORT 'S'
+@define K_MENU_PROGRAMS 'P'
+@define K_MENU_OPTIONS 'O'
+@define K_OPEN 'f'
+@define K_VIEW 'A'
+@define K_EDITOR 'T'
+@define K_FILEINFO 'D'
+@define K_COPY 'K'
+@define K_MOVE 'V'
+@define K_RENAME 'U'
+@define K_MKDIR 'e'
+@define K_DELETE 'L'
+@define K_ATTR 't'
+@define K_DRIVES 'a'
+@define K_SWAP 'F'
+@define K_REFRESH 'l'
+@define K_ABOUT 'I'
+@define K_SELALL 'A'
+@define K_SELNONE 'f'
+@define K_SELINV 'k'
+@define K_SELGROUP 'G'
+@define K_FILTER 'F'
+@define K_CMPNAME 'V'
+@define K_CMPSIZE 'r'
+@define K_CMPTIME 'Z'
+@define K_NAME_GEOS 'P'
+@define K_NAME_DOS 'D'
+@define K_NAME_WIN 'W'
+@define K_SORTNAME 'N'
+@define K_SORTEXT 'E'
+@define K_SORTDATE 'D'
+@define K_SORTSIZE 'G'
+@define K_PROGADD 'h'
+@define K_PROGDEL 'e'
+@define K_FULL 'V'
+@define K_COLOR 'L'
+@define K_HIDDEN 's'
+@define K_VTEXT 'T'
+@define K_VHEX 'H'
+@define K_VFIRST 'A'
+@define K_VPREV 'Z'
+@define K_VNEXT 'W'
+@define K_VLAST 'E'
+@define K_CLOSE 'S'
+@define K_CHANGE 'N'
+@define K_CANCEL 'A'
+@define K_OK 'O'
+@define K_ATTR_RO 'S'
+@define K_ATTR_HIDDEN 'V'
+@define K_ATTR_SYSTEM 'y'
+@define K_ATTR_ARCHIVE 'A'
+@define K_MASK 'M' 
+@define M_FULLSCREEN  "Vollbild ein/aus"
+@define M_LISTCOLOR   "Listen blau/wei\247"
+@define M_SHOWHIDDEN  "Versteckte Dateien anzeigen"
+@define M_READY       "Bereit"
+@define M_BTN_VIEW    "Anzeigen"
+@define M_BTN_COPY    "F5 Kopier"
+@define M_BTN_MOVE    "F6 Versch"
+@define M_BTN_MKDIR   "F7 Ordner"
+@define M_BTN_DELETE  "F8 L\232schen"
+@define M_VIEW_TITLE  "Anzeigen"
+@define M_FIRST       "Anfang"
+@define M_PREV        "<< Zur\237ck"
+@define M_NEXT        "Weiter >>"
+@define M_LAST        "Ende"
+@define M_CLOSE       "Schlie\247en"
+@define M_USERNOTE    "Benutzernotiz:"
+@define M_CHANGE      "Notiz \212ndern"
+@define M_NAME        "Name:"
+@define M_NEWNAME     "Neuer Name:"
+@define M_CANCEL      "Abbrechen"
+@define M_MASK_TITLE  "Dateimaske"
+@define M_MASK        "Maske (z.B. *.TXT):"
+@define M_ATTR_TITLE  "Attribute \212ndern"
+@define M_ATTR_RO     "Schreibgesch\237tzt"
+@define M_ATTR_HID    "Versteckt"
+@define M_ATTR_SYS    "System"
+@define M_ATTR_ARC    "Archiv"
+@endif
+
+/* C-Texte: T(deutsch, english) waehlt zur Uebersetzungszeit. */
+#ifdef VC_LANG_EN
+#define T(de, en) en
+#else
+#define T(de, en) de
+#endif
 
 @include <stdapp.goh>
 #include <fileEnum.h>
@@ -26,6 +326,7 @@
 #include <initfile.h>
 #include <win.h>
 #include <timer.h>
+#include <localize.h>   /* LocalDosToGeos fuer DOS-/Windows-Namen */
 
 #define MAX_SEL       1000          /* max. Eintraege pro Fenster/Auswahl */
 #define SORT_NAME     0
@@ -68,10 +369,34 @@
 #define COL_GAP        9                 /* Abstand zwischen den Spalten (Pixel) */
 #define PATHBUF       (PATH_BUFFER_SIZE + 40)
 
+/* Ein Verzeichniseintrag mit allen drei Namensarten:
+ * DFIS_name    = PC/GEOS-Langname (FEA_NAME, intern fuer alle
+ *                Dateioperationen, damit die Anzeige nie etwas bricht)
+ * DFIS_dosName = DOS-Dateiname 8.3 (FEA_DOS_NAME mit 13 Byte
+ *                Puffer: Passt der Windows-Langname nicht hinein,
+ *                liefert der LFN-Treiber den 8.3-Kurznamen)
+ * DFIS_winName = langer Windows-Dateiname (FEA_DOS_NAME mit
+ *                36 Byte Puffer, bis zur GEOS-Grenze 32 Zeichen)
+ * Die Feldabstaende stehen in InitFep; Reihenfolge nicht aendern. */
+typedef struct {
+    FileDateAndTime DFIS_modTimeDate;     /* Abstand 0 */
+    dword           DFIS_fileSize;        /* Abstand 4 */
+    DirPathInfo     DFIS_pathInfo;        /* Abstand 8 */
+    FileAttrs       DFIS_attributes;      /* Abstand 10 */
+    char            DFIS_dosName[14];     /* Abstand 11, 13 angefordert */
+    FileLongName    DFIS_name;            /* Abstand 25 */
+    char            DFIS_winName[36];     /* Abstand 61, 36 angefordert */
+} VCEntry;                                /* Groesse 97 */
+
+#define NAME_GEOS 0
+#define NAME_DOS  1
+#define NAME_WIN  2
+static word nameMode = NAME_GEOS;  /* Ansicht: 0 GEOS, 1 DOS, 2 Windows */
+
 typedef struct {
     DiskHandle  disk;
     char        path[PATH_BUFFER_SIZE];   /* absolut, z.B. "\" oder "\GEOWORKS\DOC" */
-    MemHandle   mem;                      /* FEDosInfo-Feld von FileEnum */
+    MemHandle   mem;                      /* VCEntry-Feld von FileEnum */
     word        count;                    /* Anzahl Dateieintraege (ohne "..") */
     word        hasParent;                /* 1 = Zeile 0 ist ".." */
     word        sortMode;
@@ -92,19 +417,20 @@ static word   driveCount = 0;
 static word   attrInitial = 0;          /* Attribut-Bits beim Oeffnen des Dialogs */
 static word   attrCurrent = 0;          /* aktueller Stand der Haekchen (Status-Nachricht) */
 static word   listColorBlue = 0;        /* 1 = Listen blau/weiss, 0 = Standard */
+static word   showHidden = 0;           /* 1 = versteckte Dateien anzeigen (Optionen) */
 static word   lastSel[2] = { 0xffff, 0xffff }; /* zuletzt gezeichnete Zeile */
 static word   lastNum[2];                   /* Anzahl Auswahlen davor */
 static dword  savedViewColor[2];        /* urspruengliche Farbe der Listen-Views */
 static word   savedViewColorSet = 0;    /* Bit 0 = links, Bit 1 = rechts gespeichert */
 static const char msgIniSect[] = "GeosCommander";
-static const char msgNoSel[] = "Keine Datei gewaehlt.";
-static const char msgNotGeosApp[] = "Das ist kein startbares GEOS-Programm: \001";
-static const char msgReadErr[] = "Datei nicht lesbar: \001";
+static const char msgNoSel[] = T("Keine Datei gew\212hlt.", "No file selected.");
+static const char msgNotGeosApp[] = T("Das ist kein startbares GEOS-Programm: \001",
+                                      "This is not a startable GEOS program: \001");
+static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be read: \001");
 
 /* Aktionen fuer die gemeinsamen Menue- und Knopf-Nachrichten */
 #define VC_CMD_INFO      0
 #define VC_CMD_EDIT      1
-#define VC_CMD_LAUNCH    2
 #define VC_CMD_VIEW      3
 #define VC_CMD_SWAP      4
 #define VC_CMD_REFRESH   5
@@ -112,6 +438,8 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 #define VC_CMD_COLOR     7
 #define VC_CMD_ABOUT     8
 #define VC_CMD_FULLSCREEN 9
+#define VC_CMD_OPEN      10
+#define VC_CMD_HIDDEN    11
 #define VC_SEL_ALL       0
 #define VC_SEL_NONE      1
 #define VC_SEL_INVERT    2
@@ -155,6 +483,7 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 @message void MSG_VC_DO_PATTERN();
 @message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_LEFT_DRIVE;
 @message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_RIGHT_DRIVE;
+@message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_NAME_MODE;
 @message void MSG_VC_ATTR();
 @message void MSG_VC_DO_ATTR();
 @message (GEN_BOOLEAN_GROUP_STATUS_MSG) MSG_VC_ATTR_STATUS;
@@ -173,6 +502,14 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 /***********************************************************************
  *                          UI-Objekte
  ***********************************************************************/
+/* Nicos Logo liegt in einer eigenen Ressource: Es ist mit gut 18 KByte
+ * zu gross fuer die AppResource (der Linker stuerzt sonst ab), und das
+ * Info-Fenster kann den Moniker auch aus einer anderen Ressource zeigen,
+ * wie bei Johannes' FreeGEOS Test mit seiner ICONRESOURCE. */
+@start NicoResource, data;
+@include "vcnicologo.goh"
+@end NicoResource;
+
 @start AppResource;
 
 @object GenApplicationClass VCApp = {
@@ -449,32 +786,57 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 }
 
-/* ---- Info-Dialog (liegt in AppResource, damit er das Icon-Moniker benutzen kann) ---- */
+/* ---- Info-Fenster (liegt in AppResource, damit es Logo und Icon benutzen kann) ----
+ * Aufbau wie in Johannes' anderen Programmen (z.B. FreeGEOS Test):
+ * Name, Version, Nicos Logo, darunter Johannes' JME-Spirallogo,
+ * Herkunfts- und Copyright-Zeilen und ein echter OK-Knopf.
+ * Nico bleibt als Originalautor genannt. Die Logos stehen als
+ * Moniker in vcnicologo.goh (Oval innen weiss, aussen transparent)
+ * und vcaboutlogo.goh. */
+@include "vcaboutlogo.goh"
 @object GenInteractionClass VCAboutDlg = {
-    GI_visMoniker = "Info";
-    GI_comp = @VCAboutIcon, @VCAboutT1, @VCAboutT2, @VCAboutT3, @VCAboutT4, @VCAboutT5, @VCAboutT6;
+    GI_visMoniker = @M_ABOUT_TITLE;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;   /* damit ESC am OK-Knopf gefunden wird */
+    GI_comp = @VCAboutT1, @VCAboutT2, @VCNicoLogoGlyph, @VCAboutLogoGlyph,
+              @VCAboutT3, @VCAboutT4, @VCAboutT5, @VCAboutT6,
+              @VCAboutT7, @VCAboutT8, @VCAboutOK;
     GII_visibility = GIV_DIALOG;
-    GII_type = GIT_NOTIFICATION;                /* ergibt automatisch den OK-Knopf */
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
-    HINT_ORIENT_CHILDREN_VERTICALLY;
     HINT_CENTER_CHILDREN_HORIZONTALLY;
 }
-@object GenGlyphClass VCAboutIcon = {
-    GI_visMoniker = list { @VCVGAMoniker };
-}
 @object GenGlyphClass VCAboutT1 = { GI_visMoniker = "GEOS Commander"; }
-@object GenGlyphClass VCAboutT2 = { GI_visMoniker = "Dateimanager fuer PC/GEOS mit zwei Fenstern"; }
-@object GenGlyphClass VCAboutT3 = { GI_visMoniker = "nach dem Vorbild von Volkov Commander"; }
-@object GenGlyphClass VCAboutT4 = { GI_visMoniker = "Version 1.1  -  Dezember 2026"; }
-@object GenGlyphClass VCAboutT5 = { GI_visMoniker = "Original von Nico Schu"; }
-@object GenGlyphClass VCAboutT6 = { GI_visMoniker = "Weiterentwicklung: Johannes Moeller"; }
+@object GenGlyphClass VCAboutT2 = { GI_visMoniker = @M_ABOUT_VER; }
+@object GenGlyphClass VCNicoLogoGlyph = {
+    GI_visMoniker = list { @VCNicoLogo };
+}
+@object GenGlyphClass VCAboutLogoGlyph = {
+    GI_visMoniker = list { @VCAboutLogo };
+}
+@object GenGlyphClass VCAboutT3 = { GI_visMoniker = @M_ABOUT_SUB; }
+@object GenGlyphClass VCAboutT4 = { GI_visMoniker = @M_ABOUT_MODEL; }
+@object GenGlyphClass VCAboutT5 = { GI_visMoniker = @M_ABOUT_ORIG; }
+@object GenGlyphClass VCAboutT6 = { GI_visMoniker = @M_ABOUT_DEV; }
+@object GenGlyphClass VCAboutT7 = { GI_visMoniker = @M_ABOUT_COPY1; }
+@object GenGlyphClass VCAboutT8 = { GI_visMoniker = @M_ABOUT_COPY2; }
+/* OK ist ein echter Knopf der Oberflaeche: Er schliesst den Dialog
+ * (GA_SIGNAL_INTERACTION_COMPLETE mit IC_OK), ist die Voreinstellung
+ * fuer die Eingabetaste und loest auch mit ESC aus. */
+@object GenTriggerClass VCAboutOK = {
+    GI_visMoniker = @K_OK, "OK";
+    GI_attrs = @default | GA_SIGNAL_INTERACTION_COMPLETE
+                        | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = { IC_OK };
+    HINT_SEEK_REPLY_BAR;
+    HINT_DEFAULT_DEFAULT_ACTION;
+}
 
 @end AppResource;
 
 @start Interface;
 
 @object GenPrimaryClass VCPrimary = {
-    GI_comp = @VCMenuFile, @VCMenuSel, @VCMenuView, @VCMenuProg, @VCMenuOpt, @VCMenuInfo, @VCPanels, @VCStatus,
+    GI_comp = @VCMenuFile, @VCMenuSel, @VCMenuView, @VCMenuSort, @VCMenuProg, @VCMenuOpt, @VCPanels, @VCStatus,
               @BottemBox,
               /* Dialoge (nur vom Programm zu oeffnen, daher ohne eigenen Knopf) */
               @MkdirDlg, @RenameDlg, @PatDlg, @AttrDlg, @ViewDlg, @VCAboutDlg, @VCInfoDlg;
@@ -492,160 +854,194 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 /* ---- Menue Datei ---- */
 @object GenInteractionClass VCMenuFile = {
-    GI_visMoniker = "Datei";
-    GI_comp = @TrLaunch, @TrView, @TrEditText, @TrInfo, @TrCopy, @TrMove, @TrRename, @TrMkdir, @TrDelete, @TrAttr,
-              @TrDrive, @TrSwap, @TrRefresh;
+    GI_visMoniker = @K_MENU_FILE, @M_MENU_FILE;
+    GI_comp = @TrOpen, @TrView, @TrEditText, @TrInfo, @TrCopy, @TrMove, @TrRename, @TrMkdir, @TrDelete, @TrAttr,
+              @TrDrive, @TrSwap, @TrRefresh, @TrAbout;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GII_visibility = GIV_POPUP;
     ATTR_GEN_INTERACTION_GROUP_TYPE = (GIGT_FILE_MENU);
 }
 @object GenTriggerClass TrInfo = {
-    GI_visMoniker = "Dateiinfo";
+    GI_visMoniker = @K_FILEINFO, @M_FILEINFO;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_INFO;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F2;
 }
-@object GenTriggerClass TrLaunch = {
-    GI_visMoniker = "Programm starten";
+/* Oeffnen wie Doppelklick/Eingabetaste: GEOS-Programm startet,
+ * GEOS-Dokument oeffnet sein Programm, DOS-Datei folgt den
+ * Verknuepfungen der GEOS.INI (BAT/TXT im Anzeigen-Fenster). */
+@object GenTriggerClass TrOpen = {
+    GI_visMoniker = @K_OPEN, @M_OPEN;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
-    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_LAUNCH;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_OPEN;
 }
 @object GenTriggerClass TrEditText = {
-    GI_visMoniker = "Mit Text-Editor oeffnen";
+    GI_visMoniker = @K_EDITOR, @M_EDIT;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_EDIT;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F4;
 }
 @object GenTriggerClass TrView = {
-    GI_visMoniker = "Anzeigen (Text/Hex)";
+    GI_visMoniker = @K_VIEW, @M_VIEW;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_VIEW;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI control F3;
 }
 @object GenTriggerClass TrRename = {
-    GI_visMoniker = "Umbenennen";
+    GI_visMoniker = @K_RENAME, @M_RENAME;
     GTI_destination = process; GTI_actionMsg = MSG_VC_RENAME;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F9;
 }
 @object GenTriggerClass TrCopy = {
-    GI_visMoniker = "Kopieren";
+    GI_visMoniker = @K_COPY, @M_COPY;
     GTI_destination = process; GTI_actionMsg = MSG_VC_COPY;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F5;
 }
 @object GenTriggerClass TrMove = {
-    GI_visMoniker = "Verschieben";
+    GI_visMoniker = @K_MOVE, @M_MOVE;
     GTI_destination = process; GTI_actionMsg = MSG_VC_MOVE;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F6;
 }
 @object GenTriggerClass TrMkdir = {
-    GI_visMoniker = "Verzeichnis anlegen";	
+    GI_visMoniker = @K_MKDIR, @M_MKDIR;	
     GTI_destination = process; GTI_actionMsg = MSG_VC_MKDIR;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F7;
 }
 @object GenTriggerClass TrDelete = {
-    GI_visMoniker = "Loeschen";
+    GI_visMoniker = @K_DELETE, @M_DELETE;
     GTI_destination = process; GTI_actionMsg = MSG_VC_DELETE;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F8;
 }
 @object GenTriggerClass TrAttr = {
-    GI_visMoniker = "Attribute aendern...";
+    GI_visMoniker = @K_ATTR, @M_ATTR;
     GTI_destination = process; GTI_actionMsg = MSG_VC_ATTR;
 }
 @object GenTriggerClass TrDrive = {
-    GI_visMoniker = "Laufwerke neu einlesen";
+    GI_visMoniker = @K_DRIVES, @M_DRIVES;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_DRIVE;
 }
 @object GenTriggerClass TrSwap = {
-    GI_visMoniker = "Fenster tauschen";
+    GI_visMoniker = @K_SWAP, @M_SWAP;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_SWAP;
 }
 @object GenTriggerClass TrRefresh = {
-    GI_visMoniker = "Aktualisieren";
+    GI_visMoniker = @K_REFRESH, @M_REFRESH;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_REFRESH;
 }
 
 /* ---- Menue Auswahl ---- */
 @object GenInteractionClass VCMenuSel = {
-    GI_visMoniker = "Auswahl";
+    GI_visMoniker = @K_MENU_SELECT, @M_MENU_SEL;
     GI_comp = @TrSelAll, @TrSelNone, @TrSelInv, @TrSelGrp, @TrFilter,
               @TrCmpName, @TrCmpSize, @TrCmpTime;
     GII_visibility = GIV_POPUP;
 }
 @object GenTriggerClass TrSelAll = {
-    GI_visMoniker = "Alle waehlen";
+    GI_visMoniker = @K_SELALL, @M_SEL_ALL;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_ALL;
 }
 @object GenTriggerClass TrSelNone = {
-    GI_visMoniker = "Auswahl aufheben";
+    GI_visMoniker = @K_SELNONE, @M_SEL_NONE;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_NONE;
 }
 @object GenTriggerClass TrSelInv = {
-    GI_visMoniker = "Auswahl umkehren";
+    GI_visMoniker = @K_SELINV, @M_SEL_INV;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_INVERT;
 }
 @object GenTriggerClass TrSelGrp = {
-    GI_visMoniker = "Gruppe waehlen...";
+    GI_visMoniker = @K_SELGROUP, @M_SEL_GROUP;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_GROUP;
 }
 @object GenTriggerClass TrCmpName = {
-    GI_visMoniker = "Vergleichen: nur Name";
+    GI_visMoniker = @K_CMPNAME, @M_CMP_NAME;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMP;
     ATTR_GEN_TRIGGER_ACTION_DATA = 0;
 }
 @object GenTriggerClass TrCmpSize = {
-    GI_visMoniker = "Vergleichen: Name + Groesse";
+    GI_visMoniker = @K_CMPSIZE, @M_CMP_SIZE;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMP;
     ATTR_GEN_TRIGGER_ACTION_DATA = 1;
 }
 @object GenTriggerClass TrCmpTime = {
-    GI_visMoniker = "Vergleichen: Name + Groesse + Zeit";
+    GI_visMoniker = @K_CMPTIME, @M_CMP_TIME;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMP;
     ATTR_GEN_TRIGGER_ACTION_DATA = 2;
 }
 @object GenTriggerClass TrFilter = {
-    GI_visMoniker = "Filter setzen...";
+    GI_visMoniker = @K_FILTER, @M_FILTER;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SEL;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_SEL_FILTER;
 }
 
-/* ---- Menue Sortierung ---- */
+/* ---- Menue Ansicht: drei Namensarten ----
+ * 1. PC/GEOS-Langnamen (Standard, wie bisher), 2. DOS-Dateinamen
+ * (8.3), 3. lange Windows-Dateinamen. Die Auswahl ist eine echte
+ * GenItemGroup: Der aktive Modus ist markiert. Gespeichert wird
+ * in GEOS.INI [GeosCommander] namemode = 0, 1 oder 2; ohne
+ * Eintrag gilt 0 (PC/GEOS-Langnamen). */
 @object GenInteractionClass VCMenuView = {
-    GI_visMoniker = "Sortierung";
+    GI_visMoniker = @K_MENU_VIEW, @M_MENU_VIEW;
+    GI_comp = @VCNameGroup;
+    GII_visibility = GIV_POPUP;
+}
+@object GenItemGroupClass VCNameGroup = {
+    GI_comp = @VCNameGeos, @VCNameDos, @VCNameWin;
+    GIGI_selection = 0;
+    GIGI_applyMsg = MSG_VC_NAME_MODE;
+    GIGI_destination = process;
+    ATTR_GEN_ITEM_GROUP_SET_MODIFIED_ON_REDUNDANT_SELECTION;
+}
+@object GenItemClass VCNameGeos = {
+    GI_visMoniker = @K_NAME_GEOS, @M_NAME_GEOS;
+    GII_identifier = 0;
+}
+@object GenItemClass VCNameDos = {
+    GI_visMoniker = @K_NAME_DOS, @M_NAME_DOS;
+    GII_identifier = 1;
+}
+@object GenItemClass VCNameWin = {
+    GI_visMoniker = @K_NAME_WIN, @M_NAME_WIN;
+    GII_identifier = 2;
+}
+
+/* ---- Menue Sortierung ---- */
+@object GenInteractionClass VCMenuSort = {
+    GI_visMoniker = @K_MENU_SORT, @M_MENU_SORT;
     GI_comp = @TrSortName, @TrSortExt, @TrSortTime, @TrSortSize;
     GII_visibility = GIV_POPUP;
 }
 @object GenTriggerClass TrSortName = {
-    GI_visMoniker = "nach Name";
+    GI_visMoniker = @K_SORTNAME, @M_SORT_NAME;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
     ATTR_GEN_TRIGGER_ACTION_DATA = SORT_NAME;
 }
 @object GenTriggerClass TrSortExt = {
-    GI_visMoniker = "nach Erweiterung";
+    GI_visMoniker = @K_SORTEXT, @M_SORT_EXT;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
     ATTR_GEN_TRIGGER_ACTION_DATA = SORT_EXT;
 }
 @object GenTriggerClass TrSortTime = {
-    GI_visMoniker = "nach Datum/Zeit";
+    GI_visMoniker = @K_SORTDATE, @M_SORT_TIME;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
     ATTR_GEN_TRIGGER_ACTION_DATA = SORT_TIME;
 }
 @object GenTriggerClass TrSortSize = {
-    GI_visMoniker = "nach Groesse";
+    GI_visMoniker = @K_SORTSIZE, @M_SORT_SIZE;
     GTI_destination = process; GTI_actionMsg = MSG_VC_SORT;
     ATTR_GEN_TRIGGER_ACTION_DATA = SORT_SIZE;
 }
@@ -656,7 +1052,7 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
  * Leere Eintraege bleiben unsichtbar. "Auswahl hinzufuegen" nimmt das im aktiven Fenster
  * gewaehlte GEOS-Programm auf. */
 @object GenInteractionClass VCMenuProg = {
-    GI_visMoniker = "Programme";
+    GI_visMoniker = @K_MENU_PROGRAMS, @M_MENU_PROG;
     GI_comp = @VCProgItem0, @VCProgItem1, @VCProgItem2, @VCProgItem3, @VCProgItem4, @VCProgItem5, @VCProgItem6, @VCProgItem7, @VCProgItem8, @VCProgItem9,
               @VCProgAdd, @VCProgDel;
     GII_visibility = GIV_POPUP;
@@ -722,44 +1118,52 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     ATTR_GEN_TRIGGER_ACTION_DATA = 9;
 }
 @object GenTriggerClass VCProgAdd = {
-    GI_visMoniker = "Auswahl hinzufuegen";
+    GI_visMoniker = @K_PROGADD, @M_PROG_ADD;
     GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_ADD;
 }
 @object GenTriggerClass VCProgDel = {
-    GI_visMoniker = "Auswahl entfernen";
+    GI_visMoniker = @K_PROGDEL, @M_PROG_DEL;
     GTI_destination = process; GTI_actionMsg = MSG_VC_PROG_DEL;
 }
 
 /* ---- Menue Optionen ---- */
 @object GenInteractionClass VCMenuOpt = {
-    GI_visMoniker = "Optionen";
-    GI_comp = @TrFullscreen, @TrListColor;
+    GI_visMoniker = @K_MENU_OPTIONS, @M_MENU_OPT;
+    GI_comp = @TrFullscreen, @TrListColor, @TrShowHidden;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GII_visibility = GIV_POPUP;
 }
 @object GenTriggerClass TrFullscreen = {
-    GI_visMoniker = "Vollbild ein/aus";
+    GI_visMoniker = @K_FULL, @M_FULLSCREEN;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_FULLSCREEN;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI F11;
 }
 @object GenTriggerClass TrListColor = {
-    GI_visMoniker = "Listen blau/weiss";
+    GI_visMoniker = @K_COLOR, @M_LISTCOLOR;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_COLOR;
 }
-
-/* ---- Menue Info ---- */
-@object GenInteractionClass VCMenuInfo = {
-    GI_visMoniker = "Info";
-    GI_comp = @TrAbout;
-    GII_visibility = GIV_POPUP;
+/* Versteckte Dateien (DOS-Attribut "versteckt" und GEOS-Systemdateien
+ * wie "@Directory Information") sind standardmaessig ausgeblendet.
+ * Dieser Eintrag schaltet sie ein/aus; der Zustand steht in der
+ * GEOS.INI, Abschnitt [GeosCommander], Schluessel showhidden. */
+@object GenTriggerClass TrShowHidden = {
+    GI_visMoniker = @K_HIDDEN, @M_SHOWHIDDEN;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_HIDDEN;
 }
+
+/* Info steht wie in Johannes' anderen Programmen im Datei-Menue
+ * (letzter Eintrag); ein eigenes Info-Menue gibt es nicht mehr.
+ * Keine eigenen drei Punkte: Die Oberflaeche haengt sie selbst an,
+ * weil der Eintrag ein Fenster oeffnet (HINT_TRIGGER_BRINGS_UP_WINDOW). */
 @object GenTriggerClass TrAbout = {
-    GI_visMoniker = "Ueber GEOS Commander...";
+    GI_visMoniker = @K_ABOUT, @M_ABOUT_ITEM;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_ABOUT;
+    HINT_TRIGGER_BRINGS_UP_WINDOW;
 }
 
 /* ---- die zwei Fenster ---- */
@@ -861,7 +1265,7 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     HINT_MINIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 34, SST_LINES_OF_TEXT | 8, 8 };
 }
 @object GenGlyphClass VCStatus = {
-    GI_visMoniker = "Bereit";
+    GI_visMoniker = @M_READY;
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
 }
 
@@ -881,7 +1285,7 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_INFO;
 }
 @object GenTriggerClass BtnView = {
-    GI_visMoniker = "Anzeig";
+    GI_visMoniker = @M_BTN_VIEW;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_VIEW;
 }
@@ -891,19 +1295,19 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_EDIT;
 }
 @object GenTriggerClass BtnCopy = {
-    GI_visMoniker = "F5 Kopier";
+    GI_visMoniker = @M_BTN_COPY;
     GTI_destination = process; GTI_actionMsg = MSG_VC_COPY;
 }
 @object GenTriggerClass BtnMove = {
-    GI_visMoniker = "F6 Versch";
+    GI_visMoniker = @M_BTN_MOVE;
     GTI_destination = process; GTI_actionMsg = MSG_VC_MOVE;
 }
 @object GenTriggerClass BtnMkdir = {
-    GI_visMoniker = "F7 Ordner";
+    GI_visMoniker = @M_BTN_MKDIR;
     GTI_destination = process; GTI_actionMsg = MSG_VC_MKDIR;
 }
 @object GenTriggerClass BtnDelete = {
-    GI_visMoniker = "F8 Loesch";
+    GI_visMoniker = @M_BTN_DELETE;
     GTI_destination = process; GTI_actionMsg = MSG_VC_DELETE;
 }
 @object GenTriggerClass BtnRename = {
@@ -913,16 +1317,19 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 /* ---- Viewer (Text / Hex) ---- */
 @object GenInteractionClass ViewDlg = {
-    GI_visMoniker = "Anzeigen";
+    GI_visMoniker = @M_VIEW_TITLE;
     GI_comp = @ViewInfo, @ViewText, @ViewBtns;
     GII_visibility = GIV_DIALOG;
     GII_type = GIT_ORGANIZATIONAL;
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
     HINT_ORIENT_CHILDREN_VERTICALLY;
-    /* Der Viewer waechst mit dem Bildschirm, statt auf kleinen
-     * Bildschirmen mit fester 78x24-Groesse ueber den Rand zu laufen. */
+    /* Das Anzeigen-Fenster nutzt fast den ganzen Bildschirm (95 x 90
+     * Prozent), statt wie frueher klein und fest zu bleiben. Die
+     * Knopfzeile bleibt sichtbar, weil das Textobjekt darunter eine
+     * Hoechstgroesse hat (siehe ViewText) und der Dialog zentriert
+     * auf dem Bildschirm liegt; geprueft bei 640x480 und 800x600. */
     HINT_SIZE_WINDOW_AS_RATIO_OF_PARENT = {
-        SWSS_RATIO | PCT_90, SWSS_RATIO | PCT_75 };
+        SWSS_RATIO | PCT_95, SWSS_RATIO | PCT_90 };
     HINT_CENTER_WINDOW;
 }
 @object GenGlyphClass ViewInfo = {
@@ -936,8 +1343,10 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     HINT_MINIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 40, SST_LINES_OF_TEXT | 10, 10 };
     /* Ohne Hoechstgroesse wuenscht sich das Textobjekt die Hoehe der
      * ganzen Seite und die Knopfzeile rutscht auf kleinen Bildschirmen
-     * unter den Rand. 24 Zeilen passen auch bei 640x480. */
-    HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 100, SST_LINES_OF_TEXT | 24, 24 };
+     * unter den Rand. Die Hoechstwerte sind jetzt grosszuegig (das
+     * Fenster selbst begrenzt die sichtbare Flaeche), halten die
+     * Knopfzeile aber auch bei 640x480 im Fenster. */
+    HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 160, SST_LINES_OF_TEXT | 48, 48 };
 }
 @object GenInteractionClass ViewBtns = {
     GI_comp = @ViewBtnMode, @ViewBtnFirst, @ViewBtnPrev, @ViewBtnNext,
@@ -948,32 +1357,32 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     HINT_INCLUDE_ENDS_IN_CHILD_SPACING;
 }
 @object GenTriggerClass ViewBtnMode = {
-    GI_visMoniker = "Text/Hex";
+    GI_visMoniker = @K_VTEXT, "Text/Hex";
     GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_TOGGLE;
 }
 @object GenTriggerClass ViewBtnFirst = {
-    GI_visMoniker = "Anfang";
+    GI_visMoniker = @K_VFIRST, @M_FIRST;
     GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_FIRST;
 }
 @object GenTriggerClass ViewBtnPrev = {
-    GI_visMoniker = "<< Zurueck";
+    GI_visMoniker = @K_VPREV, @M_PREV;
     GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_PREV;
 }
 @object GenTriggerClass ViewBtnNext = {
-    GI_visMoniker = "Weiter >>";
+    GI_visMoniker = @K_VNEXT, @M_NEXT;
     GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_NEXT;
 }
 @object GenTriggerClass ViewBtnLast = {
-    GI_visMoniker = "Ende";
+    GI_visMoniker = @K_VLAST, @M_LAST;
     GTI_destination = process; GTI_actionMsg = MSG_VC_VIEW_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_VIEW_LAST;
 }
 @object GenTriggerClass ViewBtnClose = {
-    GI_visMoniker = "Schliessen";
+    GI_visMoniker = @K_CLOSE, @M_CLOSE;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI ESCAPE;
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
@@ -981,8 +1390,8 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 /* ---- Dateiinfo mit Notiz (FEA_USER_NOTES der GEOS-Datei) ---- */
 @object GenInteractionClass VCInfoDlg = {
-    GI_visMoniker = "Dateiinfo";
-    GI_comp = @VCInfoName, @VCInfoDos, @VCInfoSize, @VCInfoDate, @VCInfoAttr, @VCInfoNote, @VCInfoHint,
+    GI_visMoniker = @M_FILEINFO;
+    GI_comp = @VCInfoName, @VCInfoDos, @VCInfoWin, @VCInfoSize, @VCInfoDate, @VCInfoAttr, @VCInfoNote, @VCInfoHint,
               @VCInfoOK, @VCInfoCancel;
     GII_visibility = GIV_DIALOG;
     GII_type = GIT_COMMAND;
@@ -990,11 +1399,12 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 }
 @object GenGlyphClass VCInfoName = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
 @object GenGlyphClass VCInfoDos  = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
+@object GenGlyphClass VCInfoWin  = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
 @object GenGlyphClass VCInfoSize = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
 @object GenGlyphClass VCInfoDate = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
 @object GenGlyphClass VCInfoAttr = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
 @object GenTextClass VCInfoNote = {
-    GI_visMoniker = "Benutzernotiz:";
+    GI_visMoniker = @M_USERNOTE;
     GTXI_maxLength = 99;                         /* GEOS-Benutzernotiz: 99 Zeichen */
     HINT_PLACE_MONIKER_ABOVE;
     /* mehrzeilig wie im FreeGEOS-Dateimanager: 3 Zeilen */
@@ -1002,13 +1412,13 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 }
 @object GenGlyphClass VCInfoHint = { GI_visMoniker = "-"; HINT_EXPAND_WIDTH_TO_FIT_PARENT; }
 @object GenTriggerClass VCInfoOK = {
-    GI_visMoniker = "Aendern";
+    GI_visMoniker = @K_CHANGE, @M_CHANGE;
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
     GTI_destination = process; GTI_actionMsg = MSG_VC_DO_NOTE;
     HINT_SEEK_REPLY_BAR;
 }
 @object GenTriggerClass VCInfoCancel = {
-    GI_visMoniker = "Schliessen";
+    GI_visMoniker = @K_CLOSE, @M_CLOSE;
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI ESCAPE;
@@ -1017,26 +1427,28 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 /* ---- Dialog: Verzeichnis anlegen ---- */
 @object GenInteractionClass MkdirDlg = {
-    GI_visMoniker = "Verzeichnis anlegen";
+    GI_visMoniker = @M_MKDIR;
     GI_comp = @MkdirText, @MkdirOK, @MkdirCancel;
     GII_visibility = GIV_DIALOG;
     GII_type = GIT_COMMAND;
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
 }
 @object GenTextClass MkdirText = {
-    GI_visMoniker = "Name:";
+    GI_visMoniker = @M_NAME;
     GTXI_maxLength = 32;                       /* GEOS-Langname bis 32 Zeichen */
     GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
     HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 34, 0, 0 };
 }
 @object GenTriggerClass MkdirOK = {
-    GI_visMoniker = "OK";
+    GI_visMoniker = @K_OK, "OK";
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
     GTI_destination = process; GTI_actionMsg = MSG_VC_DO_MKDIR;
     HINT_SEEK_REPLY_BAR;
+    /* Eingabetaste im Eingabefeld bestaetigt wie ein Klick auf OK. */
+    HINT_DEFAULT_DEFAULT_ACTION;
 }
 @object GenTriggerClass MkdirCancel = {
-    GI_visMoniker = "Abbrechen";
+    GI_visMoniker = @K_CANCEL, @M_CANCEL;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI ESCAPE;
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
@@ -1045,7 +1457,7 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 /* ---- Dialog: Umbenennen (GEOS-Langnamen bis 32 Zeichen) ---- */
 @object GenInteractionClass RenameDlg = {
-    GI_visMoniker = "Umbenennen";
+    GI_visMoniker = @M_RENAME;
     GI_comp = @RenameCur, @RenameText, @RenameOK, @RenameCancel;
     GII_visibility = GIV_DIALOG;
     GII_type = GIT_COMMAND;
@@ -1056,19 +1468,21 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     HINT_NO_WIDER_THAN_CHILDREN_REQUIRE;
 }
 @object GenTextClass RenameText = {
-    GI_visMoniker = "Neuer Name:";
+    GI_visMoniker = @M_NEWNAME;
     GTXI_maxLength = 32;
     GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
     HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 34, 0, 0 };
 }
 @object GenTriggerClass RenameOK = {
-    GI_visMoniker = "OK";
+    GI_visMoniker = @K_OK, "OK";
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
     GTI_destination = process; GTI_actionMsg = MSG_VC_DO_RENAME;
     HINT_SEEK_REPLY_BAR;
+    /* Eingabetaste im Eingabefeld bestaetigt wie ein Klick auf OK. */
+    HINT_DEFAULT_DEFAULT_ACTION;
 }
 @object GenTriggerClass RenameCancel = {
-    GI_visMoniker = "Abbrechen";
+    GI_visMoniker = @K_CANCEL, @M_CANCEL;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI ESCAPE;
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
@@ -1077,25 +1491,27 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 /* ---- Dialog: Filter / Gruppe waehlen ---- */
 @object GenInteractionClass PatDlg = {
-    GI_visMoniker = "Dateimaske";
+    GI_visMoniker = @M_MASK_TITLE;
     GI_comp = @PatText, @PatOK, @PatCancel;
     GII_visibility = GIV_DIALOG;
     GII_type = GIT_COMMAND;
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
 }
 @object GenTextClass PatText = {
-    GI_visMoniker = "Maske (z.B. *.TXT):";
+    GI_visMoniker = @K_MASK, @M_MASK;
     GTXI_maxLength = 38;
     GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
 }
 @object GenTriggerClass PatOK = {
-    GI_visMoniker = "OK";
+    GI_visMoniker = @K_OK, "OK";
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
     GTI_destination = process; GTI_actionMsg = MSG_VC_DO_PATTERN;
     HINT_SEEK_REPLY_BAR;
+    /* Eingabetaste im Eingabefeld bestaetigt wie ein Klick auf OK. */
+    HINT_DEFAULT_DEFAULT_ACTION;
 }
 @object GenTriggerClass PatCancel = {
-    GI_visMoniker = "Abbrechen";
+    GI_visMoniker = @K_CANCEL, @M_CANCEL;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI ESCAPE;
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
@@ -1104,7 +1520,7 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
 
 /* ---- Dialog: Attribute ---- */
 @object GenInteractionClass AttrDlg = {
-    GI_visMoniker = "Attribute aendern";
+    GI_visMoniker = @M_ATTR_TITLE;
     GI_comp = @AttrGroup, @AttrOK, @AttrCancel;
     GII_visibility = GIV_DIALOG;
     GII_type = GIT_COMMAND;
@@ -1118,18 +1534,20 @@ static const char msgReadErr[] = "Datei nicht lesbar: \001";
     GBGI_destination = process;
     ATTR_GEN_BOOLEAN_GROUP_STATUS_MSG = MSG_VC_ATTR_STATUS;
 }
-@object GenBooleanClass AttrRO  = { GI_visMoniker = "Schreibgeschuetzt"; GBI_identifier = 1; }
-@object GenBooleanClass AttrHid = { GI_visMoniker = "Versteckt";         GBI_identifier = 2; }
-@object GenBooleanClass AttrSys = { GI_visMoniker = "System";            GBI_identifier = 4; }
-@object GenBooleanClass AttrArc = { GI_visMoniker = "Archiv";            GBI_identifier = 8; }
+@object GenBooleanClass AttrRO  = { GI_visMoniker = @K_ATTR_RO, @M_ATTR_RO; GBI_identifier = 1; }
+@object GenBooleanClass AttrHid = { GI_visMoniker = @K_ATTR_HIDDEN, @M_ATTR_HID;         GBI_identifier = 2; }
+@object GenBooleanClass AttrSys = { GI_visMoniker = @K_ATTR_SYSTEM, @M_ATTR_SYS;            GBI_identifier = 4; }
+@object GenBooleanClass AttrArc = { GI_visMoniker = @K_ATTR_ARCHIVE, @M_ATTR_ARC;            GBI_identifier = 8; }
 @object GenTriggerClass AttrOK = {
-    GI_visMoniker = "OK";
+    GI_visMoniker = @K_OK, "OK";
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
     GTI_destination = process; GTI_actionMsg = MSG_VC_DO_ATTR;
     HINT_SEEK_REPLY_BAR;
+    /* Eingabetaste im Eingabefeld bestaetigt wie ein Klick auf OK. */
+    HINT_DEFAULT_DEFAULT_ACTION;
 }
 @object GenTriggerClass AttrCancel = {
-    GI_visMoniker = "Abbrechen";
+    GI_visMoniker = @K_CANCEL, @M_CANCEL;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GI_kbdAccelerator = @specificUI ESCAPE;
     ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
@@ -1236,7 +1654,25 @@ static void JoinPath(char *out, const char *dir, const char *name)
 
 /* Eintrag als Listentext: "NAME.EXT   1234   26.11.26 14:03" */
 /* Eintrag in drei Texte zerlegen: Name, Groesse (oder <DIR>), Datum/Zeit */
-static void SplitEntry(FEDosInfo *e, char *name, char *size, char *date)
+/* Anzeigename je nach Ansicht (Menue Ansicht). Intern wird immer
+ * DFIS_name benutzt; nur Anzeige, Sortierung und Meldungen sehen
+ * den gewaehlten Namen. Fehlt er, gilt der GEOS-Langname. */
+static const char *DisplayName(VCEntry *e)
+{
+    if (nameMode == NAME_DOS && e->DFIS_dosName[0]) return e->DFIS_dosName;
+    if (nameMode == NAME_WIN && e->DFIS_winName[0]) return e->DFIS_winName;
+    return e->DFIS_name;
+}
+
+/* Filter/Gruppe trifft, wenn die Maske auf irgendeine Namensart passt */
+static Boolean MatchAnyName(const char *pattern, VCEntry *e)
+{
+    return MatchFilter(pattern, e->DFIS_name) ||
+           (e->DFIS_dosName[0] && MatchFilter(pattern, e->DFIS_dosName)) ||
+           (e->DFIS_winName[0] && MatchFilter(pattern, e->DFIS_winName));
+}
+
+static void SplitEntry(VCEntry *e, char *name, char *size, char *date)
 {
     dword dt = e->DFIS_modTimeDate;
     char *d;
@@ -1245,7 +1681,8 @@ static void SplitEntry(FEDosInfo *e, char *name, char *size, char *date)
 
     d = name;
     if (dir) *d++ = '[';
-    while (e->DFIS_name[i]) *d++ = e->DFIS_name[i++];
+    { const char *dn = DisplayName(e);
+      while (dn[i]) *d++ = dn[i++]; }
     if (dir) *d++ = ']';
     *d = 0;
 
@@ -1546,14 +1983,20 @@ static void Error(const char *msg, const char *arg)
     MsgRun(msg, arg, CDT_ERROR, GIT_NOTIFICATION);
 }
 
+/* Ja/Nein-Rueckfrage; Definition weiter unten bei Kopieren/Loeschen,
+ * hier nur die Deklaration, damit auch das Oeffnen von DOS-Programmen
+ * vorher fragen kann. */
+static Boolean AskWarn(const char *msg, const char *arg);
+
 static void UpdateStatus(word numSel)
 {
     char *d = txtBuf;
-    d = MyCpy(d, activePanel == 0 ? "Aktiv: links, " : "Aktiv: rechts, ");
+    d = MyCpy(d, activePanel == 0 ? T("Aktiv: links, ", "Active: left, ")
+                                  : T("Aktiv: rechts, ", "Active: right, "));
     d = PutNum(d, panels[activePanel].count);
-    MyCpy(d, " Eintraege, ");  d += 12;
+    d = MyCpy(d, T(" Eintr\212ge, ", " entries, "));
     d = PutNum(d, numSel);
-    MyCpy(d, " gewaehlt");
+    MyCpy(d, T(" gew\212hlt", " selected"));
     SetStatus(txtBuf);
 }
 
@@ -1571,6 +2014,43 @@ static Boolean DriveLabel(word dr, char *out)
     return TRUE;
 }
 
+/* Pfad in der gewaehlten Namensart anzeigen. Intern bleibt
+ * pn->path der GEOS-Pfad; hier wird jede Komponente einzeln
+ * beim Dateisystem erfragt (FEA_DOS_NAME mit 13 Byte = DOS-Name,
+ * mit 36 Byte = Windows-Langname). Klappt das nicht, steht die
+ * GEOS-Komponente da. Ergebnis in dispPath. */
+static char dispPath[PATHBUF];
+static void DisplayPath(Panel *pn)
+{
+    char *d = dispPath;
+    const char *p = pn->path;
+    if (nameMode == NAME_GEOS) { MyCpy(dispPath, pn->path); return; }
+    *d++ = '\\'; *d = 0;
+    while (*p == '\\') p++;
+    while (*p) {
+        char comp[FILE_LONGNAME_BUFFER_SIZE], cum[PATHBUF], got[36];
+        word n = 0;
+        while (p[n] && p[n] != '\\' && n < 35) { comp[n] = p[n]; n++; }
+        comp[n] = 0;
+        /* kumulativen GEOS-Pfad bis hierher bilden und erfragen */
+        MyCpy(cum, pn->path);
+        cum[(p - pn->path) + n] = 0;
+        got[0] = 0;
+        FilePushDir();
+        if (FileSetCurrentPath(pn->disk, "\\"))
+            FileGetPathExtAttributes(cum, FEA_DOS_NAME, got,
+                (nameMode == NAME_DOS) ? 13 : 36);
+        FilePopDir();
+        got[35] = 0;
+        if (got[0] && nameMode == NAME_DOS) LocalDosToGeos(got, MyLen(got), '_');
+        if (d > dispPath + 1) *d++ = '\\';
+        d = MyCpy(d, got[0] ? got : comp);
+        p += n;
+        while (*p == '\\') p++;
+    }
+    *d = 0;
+}
+
 static void UpdatePath(word p)
 {
     Panel *pn = &panels[p];
@@ -1578,7 +2058,8 @@ static void UpdatePath(word p)
     char lbl[16];
     DriveLabel((word) DiskGetDrive(pn->disk), lbl);
     d = MyCpy(d, lbl);
-    d = MyCpy(d, pn->path);
+    DisplayPath(pn);
+    d = MyCpy(d, dispPath);
     *d++ = ' '; *d++ = '[';
     d = MyCpy(d, pn->filter[0] ? pn->filter : "*.*");
     *d++ = ']'; *d = 0;
@@ -1588,7 +2069,7 @@ static void UpdatePath(word p)
     }
 }
 
-static int CmpEntries(FEDosInfo *a, FEDosInfo *b, word mode)
+static int CmpEntries(VCEntry *a, VCEntry *b, word mode)
 {
     Boolean da = (a->DFIS_attributes & FA_SUBDIR) != 0;
     Boolean db = (b->DFIS_attributes & FA_SUBDIR) != 0;
@@ -1596,7 +2077,7 @@ static int CmpEntries(FEDosInfo *a, FEDosInfo *b, word mode)
     if (da != db) return da ? -1 : 1;                  /* Verzeichnisse zuerst */
     switch (mode) {
     case SORT_EXT:
-        r = CmpNoCase(ExtOf(a->DFIS_name), ExtOf(b->DFIS_name));
+        r = CmpNoCase(ExtOf(DisplayName(a)), ExtOf(DisplayName(b)));
         break;
     case SORT_TIME:
         if (a->DFIS_modTimeDate != b->DFIS_modTimeDate)
@@ -1607,14 +2088,14 @@ static int CmpEntries(FEDosInfo *a, FEDosInfo *b, word mode)
             r = (a->DFIS_fileSize > b->DFIS_fileSize) ? -1 : 1;        /* groesste zuerst */
         break;
     }
-    if (r == 0) r = CmpNoCase(a->DFIS_name, b->DFIS_name);
+    if (r == 0) r = CmpNoCase(DisplayName(a), DisplayName(b));
     return r;
 }
 
-static void SortEntries(FEDosInfo *e, word n, word mode)
+static void SortEntries(VCEntry *e, word n, word mode)
 {
     word gap, i, j;
-    FEDosInfo tmp;
+    VCEntry tmp;
     for (gap = n / 2; gap > 0; gap /= 2) {
         for (i = gap; i < n; i++) {
             tmp = e[i];
@@ -1625,11 +2106,29 @@ static void SortEntries(FEDosInfo *e, word n, word mode)
     }
 }
 
+/* Rueckgabe-Attribute fuer VCEntry. FEA_DOS_NAME kommt zweimal:
+ * mit 13 Byte Puffer liefert der LFN-Treiber den 8.3-DOS-Namen
+ * (der Windows-Langname passt nicht hinein), mit 36 Byte den
+ * langen Windows-Namen. So macht es auch der GeoManager, nur
+ * dass er sich fuer eine der beiden Groessen entscheidet. */
+static FileExtAttrDesc vcEnumAttrs[] = {
+    { FEA_MODIFICATION, (void *) 0,  4, 0 },
+    { FEA_SIZE,         (void *) 4,  4, 0 },
+    { FEA_PATH_INFO,    (void *) 8,  2, 0 },
+    { FEA_FILE_ATTR,    (void *) 10, 1, 0 },
+    { FEA_DOS_NAME,     (void *) 11, 13, 0 },
+    { FEA_NAME,         (void *) 25, 36, 0 },
+    /* Kein zweites FEA_DOS_NAME hier: FileEnum dedupliziert
+     * gleiche Attribute (EC bricht sonst ab). Der Windows-
+     * Langname wird in LoadPanel einzeln nachgefragt. */
+    { FEA_END_OF_LIST,  0, 0, 0 }
+};
+
 static void InitFep(FileEnumParams *fep)
 {
     fep->FEP_searchFlags   = FILE_ENUM_ALL_FILE_DIR_TYPES;
-    fep->FEP_returnAttrs   = (FileExtAttrDesc *) FESRT_DOS_INFO;
-    fep->FEP_returnSize    = sizeof(FEDosInfo);
+    fep->FEP_returnAttrs   = vcEnumAttrs;
+    fep->FEP_returnSize    = sizeof(VCEntry);
     fep->FEP_matchAttrs    = 0;
     fep->FEP_bufSize       = MAX_SEL;
     fep->FEP_skipCount     = 0;
@@ -1647,7 +2146,7 @@ static void LoadPanel(word p)
     FileEnumParams fep;
     MemHandle buf = 0;
     word extra = 0, n, i, keep;
-    FEDosInfo *e;
+    VCEntry *e;
     optr l = ListOf(p);
 
     if (pn->mem) { MemFree(pn->mem); pn->mem = 0; }
@@ -1657,7 +2156,7 @@ static void LoadPanel(word p)
     FilePushDir();
     if (!FileSetCurrentPath(pn->disk, pn->path)) {
         FilePopDir();
-        Error("Verzeichnis nicht lesbar: \001", pn->path);
+        Error(T("Verzeichnis nicht lesbar: \001", "Directory cannot be read: \001"), pn->path);
         MyCpy(pn->path, "\\");
         FilePushDir();
         FileSetCurrentPath(pn->disk, pn->path);
@@ -1670,12 +2169,59 @@ static void LoadPanel(word p)
     FilePopDir();
 
     if (buf && n) {
-        e = (FEDosInfo *) MemLock(buf);
-        /* Filter nur auf Dateien anwenden */
+        e = (VCEntry *) MemLock(buf);
+        /* Sichtbarkeit entscheiden: Der Namensfilter gilt nur fuer
+         * Dateien, Verzeichnisse bleiben immer sichtbar. Versteckte
+         * Dateien sind standardmaessig ausgeblendet (Optionen-Menue,
+         * GEOS.INI [GeosCommander] showhidden): Das sind Dateien mit
+         * DOS-Attribut "versteckt" und die GEOS-Systemdatei
+         * "@Directory Information", die in jedem Verzeichnis liegt.
+         * "[..]" ist kein Dateieintrag und bleibt immer erhalten.
+         * Wichtig: Diese Ausblendung gilt nur fuer die Anzeige hier;
+         * EnumDir fuer rekursives Kopieren/Loeschen bleibt unveraendert,
+         * damit versteckte Inhalte nicht uebersprungen werden. */
+        /* Namen sauber abschliessen (der Treiber kopiert den ganzen
+         * Puffer, dahinter kann Muell stehen) und DOS-/Windows-Namen
+         * aus dem DOS-Zeichensatz in den GEOS-Zeichensatz holen. */
+        for (i = 0; i < n; i++) {
+            e[i].DFIS_dosName[13] = 0;
+            e[i].DFIS_name[35] = 0;
+            e[i].DFIS_winName[35] = 0;
+            if (e[i].DFIS_dosName[0])
+                LocalDosToGeos(e[i].DFIS_dosName, MyLen(e[i].DFIS_dosName), '_');
+            if (e[i].DFIS_winName[0])
+                LocalDosToGeos(e[i].DFIS_winName, MyLen(e[i].DFIS_winName), '_');
+        }
+        /* Windows-Langname einzeln nachfragen: FileEnum liefert
+         * FEA_DOS_NAME zweimal offenbar nur mit der ersten
+         * Puffergroesse (13 Byte = Kurzname), die zweite Angabe
+         * (36 Byte) kommt als derselbe Kurzname zurueck. Die
+         * Einzelabfrage mit 36 Byte gibt den langen Namen. */
+        FilePushDir();
+        if (FileSetCurrentPath(pn->disk, pn->path)) {
+            for (i = 0; i < n; i++) {
+                char tmp[36];
+                tmp[0] = 0;
+                if (!FileGetPathExtAttributes(e[i].DFIS_name, FEA_DOS_NAME,
+                                              tmp, sizeof(tmp)) && tmp[0]) {
+                    tmp[35] = 0;
+                    /* Nicht konvertieren: Lange Windows-Namen kommen
+                     * ueber Basebox bereits im GEOS-Zeichensatz;
+                     * LocalDosToGeos machte aus "Uebung" mit Umlaut
+                     * ein falsches Zeichen (im Test gesehen). Der
+                     * 8.3-DOS-Name oben wird dagegen konvertiert. */
+                    MyCpy(e[i].DFIS_winName, tmp);
+                }
+            }
+        }
+        FilePopDir();
         keep = 0;
         for (i = 0; i < n; i++) {
+            Boolean hidden = (e[i].DFIS_attributes & FA_HIDDEN) ||
+                CmpNoCase(e[i].DFIS_name, "@Directory Information") == 0;
+            if (!showHidden && hidden) continue;
             if ((e[i].DFIS_attributes & FA_SUBDIR) ||
-                MatchFilter(pn->filter, e[i].DFIS_name)) {
+                MatchAnyName(pn->filter, &e[i])) {
                 if (keep != i) e[keep] = e[i];
                 keep++;
             }
@@ -1700,7 +2246,7 @@ static void LoadPanel(word p)
 static void RefreshBoth(void) { LoadPanel(0); LoadPanel(1); }
 
 /* Eintrag fuer Listenzeile idx; NULL fuer ".." */
-static FEDosInfo *EntryAt(Panel *pn, FEDosInfo *base, word idx)
+static VCEntry *EntryAt(Panel *pn, VCEntry *base, word idx)
 {
     if (pn->hasParent) { if (idx == 0) return 0; idx--; }
     return &base[idx];
@@ -1709,16 +2255,16 @@ static FEDosInfo *EntryAt(Panel *pn, FEDosInfo *base, word idx)
 /***********************************************************************
  *       Dateiinfo: voller Name (GEOS erlaubt bis zu 32 Zeichen)
  ***********************************************************************/
-static FEDosInfo infoEntry;
+static VCEntry infoEntry;
 
 /* Kopie des Eintrags zur Listenzeile idx; FALSE bei ".." oder leerer Liste */
-static Boolean GetEntryCopy(word p, word idx, FEDosInfo *out)
+static Boolean GetEntryCopy(word p, word idx, VCEntry *out)
 {
     Panel *pn = &panels[p];
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
     if (!pn->mem) return FALSE;
     if (pn->hasParent && idx == 0) return FALSE;
-    base = (FEDosInfo *) MemLock(pn->mem);
+    base = (VCEntry *) MemLock(pn->mem);
     e = EntryAt(pn, base, idx);
     *out = *e;
     MemUnlock(pn->mem);
@@ -1727,7 +2273,8 @@ static Boolean GetEntryCopy(word p, word idx, FEDosInfo *out)
 
 static char      infoLine[4][80];
 static char      infoHint[64];
-static char      infoDosLine[40];
+static char      infoDosLine[48];
+static char      infoWinLine[48];
 static char      infoNote[GFH_USER_NOTES_BUFFER_SIZE + 4];
 static Boolean   infoNoteOk = FALSE;
 static DiskHandle infoDisk;
@@ -1739,6 +2286,7 @@ static void SetInfoTexts(void)
 {
     @call VCInfoName::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[0], VUM_NOW);
     @call VCInfoDos::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoDosLine, VUM_NOW);
+    @call VCInfoWin::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoWinLine, VUM_NOW);
     @call VCInfoSize::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[1], VUM_NOW);
     @call VCInfoDate::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[2], VUM_NOW);
     @call VCInfoAttr::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(infoLine[3], VUM_NOW);
@@ -1760,29 +2308,29 @@ static void ShowInfo(word p, word idx)
     attr = infoEntry.DFIS_attributes;
 
     d = infoLine[0];
-    MyCpy(d, "Name: ");   d += 6;
-    MyCpy(d, infoEntry.DFIS_name);
+    d = MyCpy(d, T("Name: ", "Name: "));
+    MyCpy(d, DisplayName(&infoEntry));
 
     d = infoLine[1];
     if (attr & FA_SUBDIR) {
-        MyCpy(d, "Verzeichnis");
+        MyCpy(d, T("Verzeichnis", "Directory"));
     } else {
-        MyCpy(d, "Groesse: "); d += 9;
+        d = MyCpy(d, T("Gr\232\247e: ", "Size: "));
         d = PutNum(d, infoEntry.DFIS_fileSize);
         MyCpy(d, " Bytes");
     }
 
     d = infoLine[2];
-    MyCpy(d, "Datum: ");   d += 7;
+    d = MyCpy(d, T("Datum: ", "Date: "));
     d = PutDateTime(d, dt, TRUE);
 
     d = infoLine[3];
-    MyCpy(d, "Attribute: "); d += 11;
-    if (attr & FA_RDONLY)  { MyCpy(d, "Nur-Lesen ");  d += 10; any = TRUE; }
-    if (attr & FA_HIDDEN)  { MyCpy(d, "Versteckt ");  d += 10; any = TRUE; }
-    if (attr & FA_SYSTEM)  { MyCpy(d, "System ");     d += 7; any = TRUE; }
-    if (attr & FA_ARCHIVE) { MyCpy(d, "Archiv ");     d += 7; any = TRUE; }
-    if (!any) MyCpy(d, "keine");
+    d = MyCpy(d, T("Attribute: ", "Attributes: "));
+    if (attr & FA_RDONLY)  { d = MyCpy(d, T("Nur-Lesen ", "Read-only ")); any = TRUE; }
+    if (attr & FA_HIDDEN)  { d = MyCpy(d, T("Versteckt ", "Hidden "));    any = TRUE; }
+    if (attr & FA_SYSTEM)  { d = MyCpy(d, "System ");                     any = TRUE; }
+    if (attr & FA_ARCHIVE) { d = MyCpy(d, T("Archiv ", "Archive "));     any = TRUE; }
+    if (!any) MyCpy(d, T("keine", "none"));
 
     /* Notiz der GEOS-Datei lesen (nur GEOS-Dateien haben eine) */
     infoDisk = panels[p].disk;
@@ -1795,12 +2343,19 @@ static void ShowInfo(word p, word idx)
     dosName[0] = 0;
     i = FileGetPathExtAttributes(infoFile, FEA_DOS_NAME, dosName, sizeof(dosName));   /* DOS-Name */
     FilePopDir();
-    MyCpy(infoDosLine, "DOS-Name: ");
-    if (!i && dosName[0]) MyCat(infoDosLine, dosName); else MyCat(infoDosLine, "-");
+    /* Alle drei Namensarten zeigen: DOS-Name aus dem Eintrag
+     * (13-Byte-Abfrage), Windows-Name ebenso; die alte Einzel-
+     * abfrage oben bleibt als Rueckfall, falls der Eintrag leer ist. */
+    MyCpy(infoDosLine, T("DOS-Name: ", "DOS name: "));
+    if (infoEntry.DFIS_dosName[0]) MyCat(infoDosLine, infoEntry.DFIS_dosName);
+    else if (!i && dosName[0]) { dosName[13] = 0; MyCat(infoDosLine, dosName); }
+    else MyCat(infoDosLine, "-");
+    MyCpy(infoWinLine, T("Windows-Name: ", "Windows name: "));
+    MyCat(infoWinLine, infoEntry.DFIS_winName[0] ? infoEntry.DFIS_winName : "-");
     infoNoteOk = (err == 0);
     if (!infoNoteOk) {
         infoNote[0] = 0;
-        MyCpy(infoHint, "Notizen nur bei GEOS-Dateien!");
+        MyCpy(infoHint, T("Notizen nur bei GEOS-Dateien!", "Notes only for GEOS files!"));
     } else {
         infoNote[GFH_USER_NOTES_BUFFER_SIZE - 1] = 0;
         MyCpy(infoHint, " ");
@@ -1821,9 +2376,9 @@ static void SelStatus(word p, word numSel, word first)
     char *d;
     if (numSel == 1 && GetEntryCopy(p, first, &infoEntry)) {
         d = txtBuf;
-        d = MyCpy(d, infoEntry.DFIS_name);
+        d = MyCpy(d, DisplayName(&infoEntry));
         if (!(infoEntry.DFIS_attributes & FA_SUBDIR)) {
-            MyCpy(d, "   ");            d += 3;
+            d = MyCpy(d, "   ");
             d = PutNum(d, infoEntry.DFIS_fileSize);
             MyCpy(d, " Bytes");
         }
@@ -1851,7 +2406,8 @@ static void SelStatus(word p, word numSel, word first)
 
 static DiskHandle viewDisk;
 static char       viewPath[PATHBUF];
-static char       viewName[FILE_LONGNAME_BUFFER_SIZE];
+static char       viewName[FILE_LONGNAME_BUFFER_SIZE];  /* intern (GEOS-Name) */
+static char       viewShown[FILE_LONGNAME_BUFFER_SIZE]; /* Anzeige-Name */
 static dword      viewSize = 0;
 static dword      viewPos = 0;
 static word       viewMode = 0;             /* 0 = Text, 1 = Hex */
@@ -1903,7 +2459,7 @@ static void RenderView(void)
     want = (left < page) ? (word) left : page;
     if (want) {
         fh = OpenInPath(viewDisk, viewPath, viewName);
-        if (!fh) { Error(msgReadErr, viewName); return; }
+        if (!fh) { Error(msgReadErr, viewShown); return; }
         FilePos(fh, viewPos, FILE_POS_START);
         got = FileRead(fh, rd, want, FALSE);
         FileClose(fh, FALSE);
@@ -1950,12 +2506,12 @@ static void RenderView(void)
 
     /* Kopfzeile: Name, Modus, Bereich */
     d = txtBuf;
-    d = MyCpy(d, viewName);
+    d = MyCpy(d, viewShown);
     d = MyCpy(d, viewMode ? "   [Hex]   " : "   [Text]   ");
     d = PutNum(d, viewPos);
-    MyCpy(d, " - ");                            d += 3;
+    d = MyCpy(d, " - ");
     d = PutNum(d, got ? viewPos + got - 1 : viewPos);
-    MyCpy(d, " von ");                          d += 5;
+    d = MyCpy(d, T(" von ", " of "));
     d = PutNum(d, viewSize);
     MyCpy(d, " Bytes");
     @call ViewInfo::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(txtBuf, VUM_NOW);
@@ -1966,15 +2522,17 @@ static void OpenViewer(word p, word idx)
     FileHandle fh;
     if (!GetEntryCopy(p, idx, &infoEntry)) return;
     if (infoEntry.DFIS_attributes & FA_SUBDIR) {
-        Notice1("Verzeichnisse koennen nicht angezeigt werden.");
+        Notice1(T("Verzeichnisse k\232nnen nicht angezeigt werden.",
+                  "Directories cannot be viewed."));
         return;
     }
     viewDisk = panels[p].disk;
     MyCpy(viewPath, panels[p].path);
     MyCpy(viewName, infoEntry.DFIS_name);
+    MyCpy(viewShown, DisplayName(&infoEntry));
 
     fh = OpenInPath(viewDisk, viewPath, viewName);
-    if (!fh) { Error(msgReadErr, viewName); return; }
+    if (!fh) { Error(msgReadErr, viewShown); return; }
     viewSize = FileSize(fh);
     FileClose(fh, FALSE);
 
@@ -2026,28 +2584,31 @@ static void OpenEditor(word p, word idx)
 
     if (!GetEntryCopy(p, idx, &infoEntry)) return;
     if (infoEntry.DFIS_attributes & FA_SUBDIR) {
-        Notice1("Verzeichnisse koennen nicht im Text-Editor geoeffnet werden.");
+        Notice1(T("Verzeichnisse k\232nnen nicht im Text-Editor ge\232ffnet werden.",
+                  "Directories cannot be opened in the text editor."));
         return;
     }
 
     check = CheckTextFile(panels[p].disk, panels[p].path, infoEntry.DFIS_name);
     if (check == 2) {
-        Error(msgReadErr, infoEntry.DFIS_name);
+        Error(msgReadErr, DisplayName(&infoEntry));
         return;
     }
     if (check == 1) {
-        Notice1("Binaerdatei (enthaelt Nullbytes): kann nicht im Text-Editor geoeffnet werden.");
+        Notice1(T("Bin\212rdatei (enth\212lt Nullbytes): kann nicht im Text-Editor ge\232ffnet werden.",
+                  "Binary file (contains null bytes): cannot be opened in the text editor."));
         return;
     }
 
-    MyCpy(txtBuf, "Oeffne in Text-Editor: ");
-    MyCat(txtBuf, infoEntry.DFIS_name);
+    MyCpy(txtBuf, T("Oeffne in Text-Editor: ", "Opening in text editor: "));
+    MyCat(txtBuf, DisplayName(&infoEntry));
     SetStatus(txtBuf);
 
     /* TEdit ueber seinen Token finden und die gewaehlte Datei uebergeben. */
     albBlock = IACPCreateDefaultLaunchBlock(MSG_GEN_PROCESS_OPEN_APPLICATION);
     if (!albBlock) {
-        Error("Text-Editor konnte nicht gestartet werden: \001", infoEntry.DFIS_name);
+        Error(T("Text-Editor konnte nicht gestartet werden: \001",
+                    "Text editor could not be started: \001"), DisplayName(&infoEntry));
         return;
     }
     alb = (AppLaunchBlock *) MemLock(albBlock);
@@ -2062,7 +2623,8 @@ static void OpenEditor(word p, word idx)
     if (conn != IACP_NO_CONNECTION)
         IACPShutdown(conn, NullOptr);
     else
-        Error("Text-Editor konnte nicht geoeffnet werden: \001", infoEntry.DFIS_name);
+        Error(T("Text-Editor konnte nicht ge\232ffnet werden: \001",
+                    "Text editor could not be opened: \001"), DisplayName(&infoEntry));
 }
 
 /***********************************************************************
@@ -2096,7 +2658,7 @@ static void LaunchAbs(DiskHandle disk, const char *abs, const char *shown)
 
     /* Statuszeile zeigt, was gestartet wird (zur Fehlersuche) */
     d = txtBuf;
-    MyCpy(d, "Starte ");  d += 7;
+    d = MyCpy(d, T("Starte ", "Starting "));
     MyCpy(d, abs);
     SetStatus(txtBuf);
 
@@ -2109,22 +2671,340 @@ static void LaunchAbs(DiskHandle disk, const char *abs, const char *shown)
     gh = UserLoadApplication(0, 0, hmem, (char *) abs, (StandardPath) disk, &ge);
     if (gh == 0xFFFF) {
         if (ge == GLE_NOT_MULTI_LAUNCHABLE)
-            Notice("Das Programm laeuft bereits: \001", shown);
+            Notice(T("Das Programm l\212uft bereits: \001", "The program is already running: \001"), shown);
         else {
             d = txtBuf;                              /* Name und Fehlercode anzeigen */
             d = MyCpy(d, shown);
-            MyCpy(d, " (Fehler ");  d += 9;
+            d = MyCpy(d, T(" (Fehler ", " (error "));
             d = PutNum(d, (word) ge);
             *d++ = ')'; *d = 0;
-            Error("Programm konnte nicht gestartet werden: \001", txtBuf);
+            Error(T("Programm konnte nicht gestartet werden: \001",
+                    "Program could not be started: \001"), txtBuf);
         }
     }
 }
 
-static void LaunchGeos(word p, const char *name)
+static void LaunchGeos(word p, const char *name, const char *shown)
 {
     JoinPath(srcBuf, panels[p].path, name);
-    LaunchAbs(panels[p].disk, srcBuf, name);
+    LaunchAbs(panels[p].disk, srcBuf, shown);
+}
+
+/* Erweiterung in irgendeiner Namensart? (GEOS-Langname kann ohne
+ * Erweiterung sein, der DOS-Name hat sie dann trotzdem.) */
+static Boolean ExtIs(VCEntry *e, const char *ext)
+{
+    return CmpNoCase(ExtOf(e->DFIS_name), ext) == 0 ||
+           (e->DFIS_dosName[0] && CmpNoCase(ExtOf(e->DFIS_dosName), ext) == 0) ||
+           (e->DFIS_winName[0] && CmpNoCase(ExtOf(e->DFIS_winName), ext) == 0);
+}
+
+/***********************************************************************
+ *       Oeffnen wie im GeoManager (Doppelklick / Eingabetaste)
+ *
+ * Reihenfolge wie im Dateimanager von FreeGEOS, mit zwei bewussten
+ * Ausnahmen fuer den Commander:
+ *   1. Verzeichnis            -> hineinwechseln (in OpenItem)
+ *   2. GEOS-Programm          -> starten
+ *   3. GEOS-Dokument          -> zugehoeriges Programm (Creator-Token
+ *                                aus dem Dateikopf) oeffnet das Dokument
+ *   4. BAT- und TXT-Dateien   -> Anzeigen-Fenster (Wunsch von Johannes;
+ *                                der GeoManager wuerde BAT ausfuehren
+ *                                und TXT im Text-Editor oeffnen)
+ *   5. DOS-Datei mit Creator in [fileManager] filenameTokens
+ *                             -> dieses GEOS-Programm oeffnet die Datei
+ *   6. DOS-Datei mit Eintrag in [fileManager] dosAssociations
+ *                             -> verknuepftes DOS-Programm startet
+ *   7. DOS-Programm EXE/COM   -> startet (mit Rueckfrage, siehe unten)
+ *   8. alles andere           -> Anzeigen-Fenster
+ *
+ * DOS-Programme koennen unter GEOS nicht in einem Fenster laufen:
+ * DosExec beendet GEOS, startet das DOS-Programm und startet GEOS
+ * danach neu. Deshalb fragt der Commander vorher nach.
+ ***********************************************************************/
+
+/* Dateiart und Token einer Datei im Panel p abfragen.
+ * Rueckgabe: GeosFileType (GFT_NOT_GEOS_FILE bei DOS-Dateien).
+ * token/creator werden gefuellt, soweit vorhanden (sonst Nullen). */
+static word FileKind(word p, const char *name, GeodeToken *token, GeodeToken *creator)
+{
+    word gft = GFT_NOT_GEOS_FILE, i;
+    for (i = 0; i < 4; i++) { token->GT_chars[i] = 0; creator->GT_chars[i] = 0; }
+    token->GT_manufID = 0;
+    creator->GT_manufID = 0;
+    FilePushDir();
+    if (FileSetCurrentPath(panels[p].disk, panels[p].path)) {
+        if (FileGetPathExtAttributes(name, FEA_FILE_TYPE, &gft, sizeof(gft)))
+            gft = GFT_NOT_GEOS_FILE;
+        FileGetPathExtAttributes(name, FEA_TOKEN, token, sizeof(*token));
+        FileGetPathExtAttributes(name, FEA_CREATOR, creator, sizeof(*creator));
+    }
+    FilePopDir();
+    return gft;
+}
+
+static Boolean TokenEmpty(GeodeToken *t)
+{
+    return t->GT_chars[0] == 0 && t->GT_chars[1] == 0 &&
+           t->GT_chars[2] == 0 && t->GT_chars[3] == 0;
+}
+
+/* Datei name im Panel p mit dem Programm zum Token oeffnen.
+ * Das ist derselbe Weg wie beim Text-Editor (OpenEditor), nur mit
+ * beliebigem Programm: IACP findet das Programm ueber seinen Token,
+ * startet es oder holt es nach vorne und uebergibt ihm die Datei. */
+static Boolean OpenWithToken(word p, const char *name, GeodeToken *token)
+{
+    MemHandle albBlock;
+    AppLaunchBlock *alb;
+    IACPConnection conn;
+    word serverCount;
+
+    albBlock = IACPCreateDefaultLaunchBlock(MSG_GEN_PROCESS_OPEN_APPLICATION);
+    if (!albBlock) return FALSE;
+    alb = (AppLaunchBlock *) MemLock(albBlock);
+    alb->ALB_diskHandle = panels[p].disk;
+    MyCpy(alb->ALB_path, panels[p].path);
+    MyCpy(alb->ALB_dataFile, name);
+    MemUnlock(albBlock);
+
+    conn = IACPConnect(token,
+                       IACPCF_OBEY_LAUNCH_MODEL | IACPCF_FIRST_ONLY | IACPSM_USER_INTERACTIBLE,
+                       albBlock, NullOptr, &serverCount);
+    if (conn == IACP_NO_CONNECTION) return FALSE;
+    IACPShutdown(conn, NullOptr);
+    return TRUE;
+}
+
+/* ---- Verknuepfungen aus der GEOS.INI lesen ([fileManager]) ----
+ * Die Eintraege sehen so aus (eine Maske je Zeile, erster Treffer gilt):
+ *     filenameTokens = {
+ *         *.TXT = "dTXT",0,"TeEd",0
+ *     }
+ *     dosAssociations = {
+ *         *.ZIP = C:\PKUNZIP.EXE
+ *     }
+ *     dosParameters = {
+ *         PKUNZIP.EXE = -o
+ *     }
+ * Es gibt dafuer keine Bibliotheksroutine (der GeoManager parst selbst),
+ * also liest der Commander die Liste bei jedem Oeffnen frisch ein;
+ * Aenderungen an der GEOS.INI wirken dadurch sofort. */
+#define MAPBUF 2048
+static char mapBuf[MAPBUF];
+
+/* Die Listen in der GEOS.INI stehen in geschweiften Klammern; eine
+ * solche Liste liest man nicht als einen String, sondern Zeile fuer
+ * Zeile mit InitFileEnumStringSection (so macht es auch der
+ * Dateimanager). Die Rueckruffunktion sammelt alle Zeilen in mapBuf,
+ * durch Zeilenenden getrennt, damit der Parser unten einfach bleibt.
+ * IFRF_READ_ALL nimmt auch Eintraege aus weiteren INI-Dateien mit. */
+static word mapLen;
+static Boolean _pascal CollectMapLine(const char *section, word num, void *data)
+{
+    word i;
+    num = num; data = data;              /* nicht gebraucht, nur Signatur */
+    for (i = 0; section[i] && mapLen + 2 < MAPBUF; i++)
+        mapBuf[mapLen++] = section[i];
+    if (mapLen + 2 < MAPBUF) { mapBuf[mapLen++] = '\r'; mapBuf[mapLen++] = '\n'; }
+    mapBuf[mapLen] = 0;
+    return FALSE;                        /* FALSE = weiter sammeln */
+}
+
+/* Liste key aus [fileManager] nach mapBuf lesen; FALSE, wenn es sie nicht gibt */
+static Boolean ReadMap(const char *key)
+{
+    mapLen = 0;
+    mapBuf[0] = 0;
+    InitFileEnumStringSection("fileManager", key, IFRF_READ_ALL,
+                              CollectMapLine, 0);
+    return mapLen > 0;
+}
+
+/* Naechste Zeile der Liste in line kopieren; Rueckgabe: Zeiger dahinter
+ * oder NULL am Ende. Leerzeichen am Anfang und Ende fallen weg. */
+static char *NextMapLine(char *p, char *line, word maxLen)
+{
+    word n = 0;
+    while (*p == '\r' || *p == '\n' || *p == ' ' || *p == '\t') p++;
+    if (!*p || *p == '}') return 0;
+    while (*p && *p != '\r' && *p != '\n') {
+        if (n + 1 < maxLen) line[n++] = *p;
+        p++;
+    }
+    while (n && (line[n - 1] == ' ' || line[n - 1] == '\t')) n--;
+    line[n] = 0;
+    return p;
+}
+
+/* Zeile "maske = wert" trennen; FALSE ohne Gleichheitszeichen.
+ * maske und wert zeigen in die Zeile (sie wird veraendert). */
+static Boolean SplitMapLine(char *line, char **mask, char **value)
+{
+    char *eq = line, *v;
+    while (*eq && *eq != '=') eq++;
+    if (*eq != '=') return FALSE;
+    v = eq + 1;
+    *eq = 0;
+    while (eq > line && (eq[-1] == ' ' || eq[-1] == '\t')) *--eq = 0;
+    while (*v == ' ' || *v == '\t') v++;
+    *mask = line;
+    *value = v;
+    return TRUE;
+}
+
+/* Wert zur Maske suchen, die auf name passt (z.B. "*.ZIP").
+ * Fangmasken "*" und "*.*" werden uebersprungen: Sie wuerden sonst
+ * jede DOS-Datei abfangen, bevor die eigentlichen Verknuepfungen
+ * an die Reihe kommen. Rueckgabe TRUE mit Wert in out. */
+static Boolean MapLookup(const char *key, const char *name, char *out, word outMax)
+{
+    char line[200], *p, *mask, *value;
+    word i;
+    out[0] = 0;
+    if (!ReadMap(key)) return FALSE;
+    p = mapBuf;
+    while ((p = NextMapLine(p, line, sizeof(line))) != 0) {
+        if (!SplitMapLine(line, &mask, &value)) continue;
+        if (CmpNoCase(mask, "*") == 0 || CmpNoCase(mask, "*.*") == 0) continue;
+        if (WildMatch(mask, name)) {
+            for (i = 0; value[i] && i + 1 < outMax; i++) out[i] = value[i];
+            out[i] = 0;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/* Creator-Token aus einem filenameTokens-Wert lesen.
+ * Form: "IconToken",Hersteller,"CreatorToken",Hersteller
+ * Nur der zweite Token ist das Programm, das die Datei oeffnet;
+ * fehlt er (z.B. *.EXE = "gDOS",0), gibt es keine Verknuepfung. */
+static Boolean ParseCreator(const char *value, GeodeToken *creator)
+{
+    word i, id;
+    const char *p = value;
+    /* ersten Token ueberspringen: "XXXX",zahl */
+    while (*p && *p != ',') p++;
+    if (*p != ',') return FALSE;
+    p++;
+    while (*p >= '0' && *p <= '9') p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != ',') return FALSE;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '"') return FALSE;
+    p++;
+    for (i = 0; i < 4; i++) {
+        if (!p[i] || p[i] == '"') return FALSE;
+        creator->GT_chars[i] = p[i];
+    }
+    p += 4;
+    if (*p != '"') return FALSE;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != ',') return FALSE;
+    p++;
+    id = 0;
+    while (*p >= '0' && *p <= '9') { id = id * 10 + (*p - '0'); p++; }
+    creator->GT_manufID = id;
+    return TRUE;
+}
+
+/* DOS-Programm starten. GEOS wird dabei beendet und danach neu
+ * gestartet, deshalb vorher fragen. progDisk 0 heisst: Programm
+ * ueber den DOS-Suchpfad finden (wie im GeoManager). */
+static void RunDos(word p, const char *prog, DiskHandle progDisk,
+                   const char *args, const char *shown)
+{
+    word err;
+    if (!AskWarn(T("DOS-Programm starten?\rGEOS wird beendet und danach neu gestartet: \001",
+                   "Start DOS program?\rGEOS will exit and restart afterwards: \001"),
+                 shown))
+        return;
+    err = DosExec(prog, progDisk, args, panels[p].path, panels[p].disk, DEF_PROMPT);
+    if (err && err != ERROR_DOS_EXEC_IN_PROGRESS)
+        Error(T("DOS-Programm konnte nicht gestartet werden: \001",
+                "DOS program could not be started: \001"), shown);
+}
+
+/* Verknuepfte DOS-Datei oeffnen: Das in dosAssociations eingetragene
+ * Programm bekommt Parameter aus dosParameters (falls vorhanden)
+ * und den Dateinamen; Ausfuehrungsverzeichnis ist der Ordner der Datei. */
+static void OpenDosAssoc(word p, const char *name, const char *prog)
+{
+    static char args[PATHBUF];
+    char params[80], *d;
+    d = args;
+    if (MapLookup("dosParameters", prog, params, sizeof(params)) &&
+        params[0] && CmpNoCase(params, "?") != 0) {
+        d = MyCpy(d, params);
+        *d++ = ' ';
+    }
+    MyCpy(d, name);
+    RunDos(p, prog, 0, args, prog);
+}
+
+/* Datei oeffnen (kein Verzeichnis): die Reihenfolge steht oben. */
+static void OpenFile(word p, word item, const char *name)
+{
+    GeodeToken token, creator;
+    word kind = FileKind(p, name, &token, &creator);
+    const char *shown = DisplayName(&infoEntry);
+    char value[160];
+
+    if (kind == GFT_EXECUTABLE) {
+        if (IsGeosApp(p, name)) { LaunchGeos(p, name, shown); return; }
+        Notice(msgNotGeosApp, shown);    /* Library/Treiber: nicht startbar */
+        return;
+    }
+    if (kind != GFT_NOT_GEOS_FILE) {     /* GEOS-Dokument */
+        if (!TokenEmpty(&creator) && OpenWithToken(p, name, &creator)) return;
+        Error(T("Kein Programm f\237r dieses Dokument gefunden: \001",
+                "No program found for this document: \001"), shown);
+        return;
+    }
+    /* DOS-Datei: BAT und TXT zeigt der Commander selbst an. */
+    if (ExtIs(&infoEntry, "BAT") || ExtIs(&infoEntry, "TXT")) {
+        OpenViewer(p, item);
+        return;
+    }
+    /* Creator-Verknuepfung aus filenameTokens? Masken koennen auf
+     * jede Namensart zielen, deshalb alle drei versuchen. */
+    if ((MapLookup("filenameTokens", name, value, sizeof(value)) ||
+         (infoEntry.DFIS_dosName[0] &&
+          MapLookup("filenameTokens", infoEntry.DFIS_dosName, value, sizeof(value))) ||
+         (infoEntry.DFIS_winName[0] &&
+          MapLookup("filenameTokens", infoEntry.DFIS_winName, value, sizeof(value)))) &&
+        ParseCreator(value, &creator)) {
+        if (OpenWithToken(p, name, &creator)) return;
+        Error(T("Kein Programm f\237r diese Datei gefunden: \001",
+                "No program found for this file: \001"), shown);
+        return;
+    }
+    /* DOS-Verknuepfung aus dosAssociations? Das DOS-Programm
+     * bekommt den DOS-Namen als Argument. */
+    if (MapLookup("dosAssociations", name, value, sizeof(value)) ||
+        (infoEntry.DFIS_dosName[0] &&
+         MapLookup("dosAssociations", infoEntry.DFIS_dosName, value, sizeof(value))) ||
+        (infoEntry.DFIS_winName[0] &&
+         MapLookup("dosAssociations", infoEntry.DFIS_winName, value, sizeof(value)))) {
+        OpenDosAssoc(p, infoEntry.DFIS_dosName[0] ? infoEntry.DFIS_dosName : name, value);
+        return;
+    }
+    /* DOS-Programm selbst starten */
+    if (ExtIs(&infoEntry, "EXE") || ExtIs(&infoEntry, "COM")) {
+        static char prog[PATHBUF], params[80];
+        JoinPath(prog, panels[p].path, name);
+        if ((!MapLookup("dosParameters", name, params, sizeof(params)) &&
+             !(infoEntry.DFIS_dosName[0] &&
+               MapLookup("dosParameters", infoEntry.DFIS_dosName, params, sizeof(params)))) ||
+            CmpNoCase(params, "?") == 0)
+            params[0] = 0;
+        RunDos(p, prog, panels[p].disk, params, shown);
+        return;
+    }
+    OpenViewer(p, item);
 }
 
 /***********************************************************************
@@ -2209,11 +3089,11 @@ static void RunProg(word i)
     path = SplitProg(progBuf, progLabel);            /* path = "C:\DIR\NAME" */
     colon = path;
     while (*colon && *colon != ':') colon++;
-    if (*colon != ':') { Error("Ungueltiger Eintrag im Menue: \001", progLabel); return; }
+    if (*colon != ':') { Error(T("Ung\237ltiger Eintrag im Men\237: \001", "Invalid menu entry: \001"), progLabel); return; }
     while (path + n <= colon && n < 15) { lbl[n] = path[n]; n++; }   /* "C:" mit Doppelpunkt */
     lbl[n] = 0;
     if (!FindDriveByLabel(lbl, &dr) || !(dh = DiskRegisterDiskSilently(dr))) {
-        Error("Laufwerk nicht bereit: \001", lbl);
+        Error(T("Laufwerk nicht bereit: \001", "Drive not ready: \001"), lbl);
         return;
     }
     LaunchAbs(dh, colon + 1, progLabel);
@@ -2248,13 +3128,13 @@ static word FindProg(const char *path, word *freeSlot)
 static void QueryItem(word p, optr list, word item)
 {
     Panel *pn = &panels[p];
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
 
     rowName[0] = rowSize[0] = rowDate[0] = 0;
     if (pn->hasParent && item == 0) {
         MyCpy(rowName, "[..]");
     } else if (pn->mem) {
-        base = (FEDosInfo *) MemLock(pn->mem);
+        base = (VCEntry *) MemLock(pn->mem);
         e = EntryAt(pn, base, item);
         SplitEntry(e, rowName, rowSize, rowDate);
         MemUnlock(pn->mem);
@@ -2266,7 +3146,7 @@ static void QueryItem(word p, optr list, word item)
 static void OpenItem(word p, word item)
 {
     Panel *pn = &panels[p];
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
     char *s;
 
     activePanel = p;
@@ -2279,7 +3159,7 @@ static void OpenItem(word p, word item)
         return;
     }
     if (!pn->mem) return;
-    base = (FEDosInfo *) MemLock(pn->mem);
+    base = (VCEntry *) MemLock(pn->mem);
     e = EntryAt(pn, base, item);
     if (e->DFIS_attributes & FA_SUBDIR) {
         JoinPath(srcBuf, pn->path, e->DFIS_name);
@@ -2289,10 +3169,7 @@ static void OpenItem(word p, word item)
     } else {
         infoEntry = *e;
         MemUnlock(pn->mem);
-        if (IsGeosApp(p, infoEntry.DFIS_name))
-            LaunchGeos(p, infoEntry.DFIS_name);
-        else
-            OpenViewer(p, item);
+        OpenFile(p, item, infoEntry.DFIS_name);
     }
 }
 
@@ -2385,7 +3262,7 @@ static void DriveChosen(word p, word sel)
     if (sel >= driveCount) return;
     dh = DiskRegisterDiskSilently(driveNums[sel]);
     if (!dh) {
-        Error("Laufwerk nicht bereit.", "");
+        Error(T("Laufwerk nicht bereit.", "Drive not ready."), "");
         SyncDriveSel(p);
         return;
     }
@@ -2460,6 +3337,13 @@ static void NormalizePanel(word p)
             MyCpy(panels[p].path, txtBuf);
         }
     }
+    if (!InitFileReadInteger(msgIniSect, "showhidden", &color) && color)
+        showHidden = 1;
+    /* Namensart der Ansicht: ohne INI-Eintrag PC/GEOS-Langnamen */
+    nameMode = NAME_GEOS;
+    if (!InitFileReadInteger(msgIniSect, "namemode", &color) && color <= NAME_WIN)
+        nameMode = color;
+    @call VCNameGroup::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(nameMode, FALSE);
     if (!InitFileReadInteger(msgIniSect, "listcolor", &color) && color) {
         listColorBlue = 1;
         @call LeftList::MSG_VC_SET_LIST_COLORS(1);
@@ -2500,15 +3384,10 @@ static void NormalizePanel(word p)
         n = NeedSel();
         if (n) OpenEditor(activePanel, selBuf[0]);
         break;
-    case VC_CMD_LAUNCH:
+    case VC_CMD_OPEN:
+        /* Menuepunkt "Oeffnen": genau wie Doppelklick/Eingabetaste */
         n = NeedSel();
-        if (!n) break;
-        if (!GetEntryCopy(activePanel, selBuf[0], &infoEntry)) break;
-        if (infoEntry.DFIS_attributes & FA_SUBDIR) break;
-        if (IsGeosApp(activePanel, infoEntry.DFIS_name))
-            LaunchGeos(activePanel, infoEntry.DFIS_name);
-        else
-            Notice(msgNotGeosApp, infoEntry.DFIS_name);
+        if (n) OpenItem(activePanel, selBuf[0]);
         break;
     case VC_CMD_VIEW:
         n = NeedSel();
@@ -2535,7 +3414,20 @@ static void NormalizePanel(word p)
         InitFileWriteInteger(msgIniSect, "listcolor", listColorBlue);
         InitFileCommit();
         RefreshBoth();
-        SetStatus(listColorBlue ? "Listenfarben: blau/weiss" : "Listenfarben: Standard");
+        SetStatus(listColorBlue ? T("Listenfarben: blau/wei\247", "List colors: blue/white")
+                                : T("Listenfarben: Standard", "List colors: standard"));
+        break;
+    case VC_CMD_HIDDEN:
+        /* Versteckte Dateien ein-/ausblenden und Zustand merken.
+         * Beide Listen werden neu eingelesen; die Auswahl faellt dabei
+         * weg, weil sich die Zeilennummern aendern koennen. */
+        showHidden = showHidden ? 0 : 1;
+        InitFileWriteInteger(msgIniSect, "showhidden", showHidden);
+        InitFileCommit();
+        RefreshBoth();
+        SetStatus(showHidden
+            ? T("Versteckte Dateien werden angezeigt", "Hidden files are shown")
+            : T("Versteckte Dateien sind ausgeblendet", "Hidden files are hidden"));
         break;
     case VC_CMD_ABOUT:
         @call VCAboutDlg::MSG_GEN_INTERACTION_INITIATE();
@@ -2749,7 +3641,8 @@ static Boolean ListKey(word panel, word character, word flags)
     @call VCInfoNote::MSG_VIS_TEXT_GET_ALL_PTR(buf);
     @call VCInfoDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
     if (!infoNoteOk) {
-        Notice1("Benutzernotizen sind nur bei GEOS-Dateien moeglich.");
+        Notice1(T("Benutzernotizen sind nur bei GEOS-Dateien m\232glich.",
+                  "User notes are only possible for GEOS files."));
         return;
     }
     len = MyLen(buf);
@@ -2758,8 +3651,9 @@ static Boolean ListKey(word panel, word character, word flags)
     FileSetCurrentPath(infoDisk, infoPath);
     err = FileSetPathExtAttributes(infoFile, FEA_USER_NOTES, buf, GFH_USER_NOTES_BUFFER_SIZE);
     FilePopDir();
-    if (err) Error("Benutzernotiz konnte nicht gespeichert werden (Schreibschutz?): \001", infoFile);
-    else     SetStatus("Benutzernotiz gespeichert");
+    if (err) Error(T("Benutzernotiz konnte nicht gespeichert werden (Schreibschutz?): \001",
+                    "User note could not be saved (write-protected?): \001"), DisplayName(&infoEntry));
+    else     SetStatus(T("Benutzernotiz gespeichert", "User note saved"));
 }
 
 @method VCProcessClass, MSG_VC_PROG_RUN { RunProg(slot); }
@@ -2771,31 +3665,33 @@ static Boolean ListKey(word panel, word character, word flags)
     char key[12];
 
     if (n == 0 || !GetEntryCopy(activePanel, selBuf[0], &infoEntry)) {
-        Notice1("Bitte zuerst ein GEOS-Programm in der Liste waehlen.");
+        Notice1(T("Bitte zuerst ein GEOS-Programm in der Liste w\212hlen.",
+                  "Please select a GEOS program in the list first."));
         return;
     }
     if ((infoEntry.DFIS_attributes & FA_SUBDIR) || !IsGeosApp(activePanel, infoEntry.DFIS_name)) {
-        Notice(msgNotGeosApp, infoEntry.DFIS_name);
+        Notice(msgNotGeosApp, DisplayName(&infoEntry));
         return;
     }
     BuildProgTarget(activePanel, infoEntry.DFIS_name);
     i = FindProg(dstBuf, &slot);
     if (i < PROG_SLOTS) {
-        Notice("Ist schon im Menue: \001", infoEntry.DFIS_name);
+        Notice(T("Ist schon im Men\237: \001", "Already in the menu: \001"), DisplayName(&infoEntry));
         return;
     }
     if (slot == PROG_SLOTS) {
-        Notice1("Das Menue ist voll (hoechstens 10 Eintraege).");
+        Notice1(T("Das Men\237 ist voll (h\232chstens 10 Eintr\212ge).",
+                  "The menu is full (at most 10 entries)."));
         return;
     }
-    MyCpy(progBuf, infoEntry.DFIS_name);
+    MyCpy(progBuf, DisplayName(&infoEntry));
     MyCat(progBuf, "|");
     MyCat(progBuf, dstBuf);
     ProgKey(slot, key);
     InitFileWriteString(msgIniSect, key, progBuf);
     InitFileCommit();
     RefreshProgMenu(VUM_NOW);
-    SetStatus("Zum Menue Programme hinzugefuegt");
+    SetStatus(T("Zum Men\237 Programme hinzugef\237gt", "Added to the Programs menu"));
 }
 
 /* Eintrag des gewaehlten Programms wieder aus dem Menue nehmen */
@@ -2805,7 +3701,8 @@ static Boolean ListKey(word panel, word character, word flags)
     char key[12];
 
     if (n == 0 || !GetEntryCopy(activePanel, selBuf[0], &infoEntry)) {
-        Notice1("Bitte das Programm in der Liste waehlen.");
+        Notice1(T("Bitte das Programm in der Liste w\212hlen.",
+                  "Please select the program in the list."));
         return;
     }
     BuildProgTarget(activePanel, infoEntry.DFIS_name);
@@ -2815,10 +3712,26 @@ static Boolean ListKey(word panel, word character, word flags)
         InitFileDeleteEntry(msgIniSect, key);
         InitFileCommit();
         RefreshProgMenu(VUM_NOW);
-        SetStatus("Aus dem Menue Programme entfernt");
+        SetStatus(T("Aus dem Men\237 Programme entfernt", "Removed from the Programs menu"));
         return;
     }
-    Notice("Ist nicht im Menue: \001", infoEntry.DFIS_name);
+    Notice(T("Ist nicht im Men\237: \001", "Not in the menu: \001"), DisplayName(&infoEntry));
+}
+
+/* Ansicht umschalten: Modus merken, beide Fenster neu einlesen
+ * (Sortierung und Anzeige folgen dann dem gewaehlten Namen). */
+@method VCProcessClass, MSG_VC_NAME_MODE
+{
+    if (selection > NAME_WIN) return;
+    nameMode = selection;
+    InitFileWriteInteger(msgIniSect, "namemode", nameMode);
+    InitFileCommit();
+    RefreshBoth();
+    SetStatus(nameMode == NAME_DOS
+        ? T("Ansicht: DOS-Dateinamen (8.3)", "View: DOS file names (8.3)")
+        : nameMode == NAME_WIN
+        ? T("Ansicht: Windows-Langnamen", "View: Windows long names")
+        : T("Ansicht: PC/GEOS-Langnamen", "View: PC/GEOS long names"));
 }
 
 @method VCProcessClass, MSG_VC_SORT
@@ -2834,17 +3747,17 @@ static Boolean ListKey(word panel, word character, word flags)
 static void DoCompare(word mode)
 {
     Panel *a = &panels[0], *b = &panels[1];
-    FEDosInfo *ea, *eb;
+    VCEntry *ea, *eb;
     word i, j, na = 0, nb = 0;
     Boolean found, diff;
     char *d;
 
     if (!a->mem || !b->mem || (!a->count && !b->count)) {
-        Notice1("Es gibt nichts zu vergleichen.");
+        Notice1(T("Es gibt nichts zu vergleichen.", "There is nothing to compare."));
         return;
     }
-    ea = (FEDosInfo *) MemLock(a->mem);
-    eb = (FEDosInfo *) MemLock(b->mem);
+    ea = (VCEntry *) MemLock(a->mem);
+    eb = (VCEntry *) MemLock(b->mem);
 
     for (j = 0; j < b->count; j++) selFlag[j] = 0;       /* 0 = noch nicht gefunden */
 
@@ -2854,7 +3767,11 @@ static void DoCompare(word mode)
         found = FALSE; diff = FALSE;
         for (j = 0; j < b->count; j++) {
             if (eb[j].DFIS_attributes & FA_SUBDIR) continue;
-            if (CmpNoCase(ea[i].DFIS_name, eb[j].DFIS_name) != 0) continue;
+            if (CmpNoCase(ea[i].DFIS_name, eb[j].DFIS_name) != 0 &&
+                !(ea[i].DFIS_dosName[0] && eb[j].DFIS_dosName[0] &&
+                  CmpNoCase(ea[i].DFIS_dosName, eb[j].DFIS_dosName) == 0) &&
+                !(ea[i].DFIS_winName[0] && eb[j].DFIS_winName[0] &&
+                  CmpNoCase(ea[i].DFIS_winName, eb[j].DFIS_winName) == 0)) continue;
             found = TRUE;
             if (mode >= 1 && ea[i].DFIS_fileSize != eb[j].DFIS_fileSize) diff = TRUE;
             if (mode >= 2 && ea[i].DFIS_modTimeDate != eb[j].DFIS_modTimeDate) diff = TRUE;
@@ -2875,12 +3792,14 @@ static void DoCompare(word mode)
     SetSel(1, nb);
 
     d = txtBuf;
-    MyCpy(d, "Vergleich: links ");  d += 17;
+    d = MyCpy(d, T("Vergleich: links ", "Compare: left "));
     d = PutNum(d, na);
-    MyCpy(d, ", rechts ");          d += 9;
+    d = MyCpy(d, T(", rechts ", ", right "));
     d = PutNum(d, nb);
-    MyCpy(d, na || nb ? " markiert (fehlt auf der anderen Seite oder ist anders)"
-                      : " markiert: die Verzeichnisse sind gleich");
+    MyCpy(d, na || nb ? T(" markiert (fehlt auf der anderen Seite oder ist anders)",
+                          " marked (missing on the other side or different)")
+                      : T(" markiert: die Verzeichnisse sind gleich",
+                          " marked: the directories are equal"));
     SetStatus(txtBuf);
 }
 
@@ -2930,7 +3849,7 @@ static void DoCompare(word mode)
 {
     Panel *pn = &panels[activePanel];
     char pat[40];
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
     word i, n = 0;
 
     @call PatText::MSG_VIS_TEXT_GET_ALL_PTR(pat);
@@ -2939,10 +3858,10 @@ static void DoCompare(word mode)
         MyCpy(pn->filter, pat);
         LoadPanel(activePanel);
     } else if (pn->mem) {
-        base = (FEDosInfo *) MemLock(pn->mem);
+        base = (VCEntry *) MemLock(pn->mem);
         for (i = 0; i < pn->count; i++) {
             e = &base[i];
-            if (!(e->DFIS_attributes & FA_SUBDIR) && MatchFilter(pat, e->DFIS_name))
+            if (!(e->DFIS_attributes & FA_SUBDIR) && MatchAnyName(pat, e))
                 selBuf[n++] = i + pn->hasParent;
         }
         MemUnlock(pn->mem);
@@ -2988,11 +3907,12 @@ static Boolean NameOk(const char *name)
     for (i = 0; name[i]; i++)
         for (k = 0; bad[k]; k++)
             if (name[i] == bad[k]) {
-                Error("Ungueltiges Zeichen im Namen: \001", name);
+                Error(T("Ung\237ltiges Zeichen im Namen: \001", "Invalid character in the name: \001"), name);
                 return FALSE;
             }
     if (name[0] == ' ' || name[MyLen(name) - 1] == ' ') {
-        Error("Der Name darf nicht mit einem Leerzeichen beginnen oder enden.", "");
+        Error(T("Der Name darf nicht mit einem Leerzeichen beginnen oder enden.",
+                    "The name must not begin or end with a space."), "");
         return FALSE;
     }
     return TRUE;
@@ -3019,7 +3939,7 @@ static word CopyTree(DiskHandle sd, DiskHandle dd, word depth)
 {
     MemHandle h;
     word n, i, sl, dl, err = 0;
-    FEDosInfo *e;
+    VCEntry *e;
     Boolean isDir;
 
     if (depth > TREE_MAX_DEPTH) return 1;
@@ -3036,7 +3956,7 @@ static word CopyTree(DiskHandle sd, DiskHandle dd, word depth)
 
     n = EnumDir(sd, srcBuf, &h);
     for (i = 0; i < n && !err; i++) {
-        e = ((FEDosInfo *) MemLock(h)) + i;
+        e = ((VCEntry *) MemLock(h)) + i;
         AppendName(srcBuf, e->DFIS_name);
         AppendName(dstBuf, e->DFIS_name);
         isDir = (e->DFIS_attributes & FA_SUBDIR) != 0;
@@ -3074,14 +3994,14 @@ static word DeleteTree(DiskHandle disk, word depth)
 {
     MemHandle h;
     word n, i, sl, err = 0;
-    FEDosInfo *e;
+    VCEntry *e;
     Boolean isDir;
 
     if (depth > TREE_MAX_DEPTH) return 1;
     sl = MyLen(srcBuf);
     n = EnumDir(disk, srcBuf, &h);
     for (i = 0; i < n && !err; i++) {
-        e = ((FEDosInfo *) MemLock(h)) + i;
+        e = ((VCEntry *) MemLock(h)) + i;
         AppendName(srcBuf, e->DFIS_name);
         isDir = (e->DFIS_attributes & FA_SUBDIR) != 0;
         MemUnlock(h);
@@ -3094,15 +4014,50 @@ static word DeleteTree(DiskHandle disk, word depth)
     return err;
 }
 
-static void DoTransfer(Boolean move)
+/* Kopieren (move = FALSE) oder Verschieben (move = TRUE) der Auswahl
+ * ins andere Fenster. Vorher wird immer nachgefragt, mit Anzahl und
+ * Zielverzeichnis, damit F5/F6 nicht versehentlich loslaufen.
+ * Rueckgabe TRUE heisst: F6 bei gleichem Verzeichnis links und rechts,
+ * der Aufrufer oeffnet dann den Umbenennen-Dialog (Verschieben auf
+ * sich selbst waere sinnlos, Umbenennen ist das Gewuenschte). */
+static Boolean DoTransfer(Boolean move)
 {
+    static char askBuf[PATHBUF + 48];
     word s = activePanel, d = 1 - activePanel;
     Panel *sp = &panels[s], *dp = &panels[d];
     word n = GetSel(s), i, done = 0, err = 0;
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
+    char *t, lbl[16];
+    Boolean sameDir;
 
-    if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
-    base = (FEDosInfo *) MemLock(sp->mem);
+    if (n == 0 || !sp->mem) { Notice1(msgNoSel); return FALSE; }
+
+    sameDir = (sp->disk == dp->disk && CmpNoCase(sp->path, dp->path) == 0);
+    if (sameDir && move) {
+        if (n != 1) {
+            Notice1(T("Umbenennen geht nur mit genau einem Eintrag.",
+                      "Renaming works with exactly one entry."));
+            return FALSE;
+        }
+        return TRUE;                             /* Umbenennen-Dialog oeffnen */
+    }
+    if (sameDir && !move) {
+        Notice1(T("Quelle und Ziel sind dasselbe Verzeichnis.",
+                  "Source and destination are the same directory."));
+        return FALSE;
+    }
+
+    /* Rueckfrage: "3 Eintraege nach C:\ZIEL kopieren?" */
+    t = PutNum(askBuf, n);
+    t = MyCpy(t, T(" Eintr\212ge nach ", " entries to "));
+    DriveLabel((word) DiskGetDrive(dp->disk), lbl);
+    t = MyCpy(t, lbl);
+    DisplayPath(dp);
+    MyCpy(t, dispPath);
+    if (!AskWarn(move ? T("Verschieben?\r\001", "Move?\r\001")
+                      : T("Kopieren?\r\001", "Copy?\r\001"), askBuf))
+        return FALSE;
+    base = (VCEntry *) MemLock(sp->mem);
     for (i = 0; i < n; i++) {
         e = EntryAt(sp, base, selBuf[i]);
         if (!e) continue;
@@ -3110,7 +4065,8 @@ static void DoTransfer(Boolean move)
         JoinPath(dstBuf, dp->path, e->DFIS_name);
         if ((e->DFIS_attributes & FA_SUBDIR) && !move) {
             if (sp->disk == dp->disk && PathInside(dstBuf, srcBuf)) {
-                Error("Ein Verzeichnis kann nicht in sich selbst kopiert werden: \001", e->DFIS_name);
+                Error(T("Ein Verzeichnis kann nicht in sich selbst kopiert werden: \001",
+                        "A directory cannot be copied into itself: \001"), DisplayName(e));
                 break;
             }
             err = CopyTree(sp->disk, dp->disk, 0);
@@ -3119,7 +4075,8 @@ static void DoTransfer(Boolean move)
                        : FileCopy(srcBuf, dstBuf, sp->disk, dp->disk);
         }
         if (err) {
-            Error(move ? "Verschieben fehlgeschlagen: \001" : "Kopieren fehlgeschlagen: \001", e->DFIS_name);
+            Error(move ? T("Verschieben fehlgeschlagen: \001", "Move failed: \001")
+                       : T("Kopieren fehlgeschlagen: \001", "Copy failed: \001"), DisplayName(e));
             break;
         }
         done++;
@@ -3127,33 +4084,39 @@ static void DoTransfer(Boolean move)
     MemUnlock(sp->mem);
     LoadPanel(d);
     if (move) LoadPanel(s);
-    CountStatus(done, move ? " verschoben" : " kopiert");
+    CountStatus(done, move ? T(" verschoben", " moved") : T(" kopiert", " copied"));
+    return FALSE;
 }
 
 @method VCProcessClass, MSG_VC_COPY { DoTransfer(FALSE); }
-@method VCProcessClass, MSG_VC_MOVE { DoTransfer(TRUE); }
+@method VCProcessClass, MSG_VC_MOVE
+{
+    /* TRUE = gleiches Verzeichnis links/rechts: umbenennen statt verschieben */
+    if (DoTransfer(TRUE)) @send process::MSG_VC_RENAME();
+}
 
 /* ---------- Loeschen ---------- */
 @method VCProcessClass, MSG_VC_DELETE
 {
     Panel *sp = &panels[activePanel];
     word n = GetSel(activePanel), i, done = 0, err = 0, dirs = 0;
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
     char num[12];
 
     if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
     PutNum(num, n);
-    base = (FEDosInfo *) MemLock(sp->mem);
+    base = (VCEntry *) MemLock(sp->mem);
     for (i = 0; i < n; i++) {
         e = EntryAt(sp, base, selBuf[i]);
         if (e && (e->DFIS_attributes & FA_SUBDIR)) dirs++;
     }
     MemUnlock(sp->mem);
-    if (!AskWarn(dirs ? "\001 Eintraege loeschen?\rVerzeichnisse werden mit ALLEM Inhalt geloescht!"
-                      : "\001 Eintraege loeschen?", num))
+    if (!AskWarn(dirs ? T("\001 Eintr\212ge l\232schen?\rVerzeichnisse werden mit ALLEM Inhalt gel\232scht!",
+                          "\001 entries: delete?\rDirectories will be deleted with ALL their contents!")
+                      : T("\001 Eintr\212ge l\232schen?", "\001 entries: delete?"), num))
         return;
 
-    base = (FEDosInfo *) MemLock(sp->mem);
+    base = (VCEntry *) MemLock(sp->mem);
     FilePushDir();
     FileSetCurrentPath(sp->disk, sp->path);
     for (i = 0; i < n; i++) {
@@ -3170,7 +4133,7 @@ static void DoTransfer(Boolean move)
             }
         }
         if (err) {
-            Error("Loeschen fehlgeschlagen: \001", e->DFIS_name);
+            Error(T("L\232schen fehlgeschlagen: \001", "Delete failed: \001"), DisplayName(e));
             break;
         }
         done++;
@@ -3178,23 +4141,24 @@ static void DoTransfer(Boolean move)
     FilePopDir();
     MemUnlock(sp->mem);
     LoadPanel(activePanel);
-    CountStatus(done, " geloescht");
+    CountStatus(done, T(" gel\232scht", " deleted"));
 }
 
 /* ---------- Verzeichnis anlegen ---------- */
 /* ---------- Umbenennen ---------- */
 static word renamePanel = 0;
-static char renameOld[FILE_LONGNAME_BUFFER_SIZE];
+static char renameOld[FILE_LONGNAME_BUFFER_SIZE];   /* intern: GEOS-Name */
+static char renameShown[FILE_LONGNAME_BUFFER_SIZE]; /* angezeigt (Ansicht) */
 
 /* Zeile "Aktueller Name: ..." und Eingabefeld mit dem aktuellen Namen belegen */
 static char renameLabel[FILE_LONGNAME_BUFFER_SIZE + 24];
 
 static void SetRenameTexts(void)
 {
-    MyCpy(renameLabel, "Aktueller Name: ");
-    MyCat(renameLabel, renameOld);
+    MyCpy(renameLabel, T("Aktueller Name: ", "Current name: "));
+    MyCat(renameLabel, renameShown);
     @call RenameCur::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(renameLabel, VUM_NOW);
-    @call RenameText::MSG_VIS_TEXT_REPLACE_ALL_PTR(renameOld, 0);
+    @call RenameText::MSG_VIS_TEXT_REPLACE_ALL_PTR(renameShown, 0);
 }
 
 @method VCProcessClass, MSG_VC_RENAME
@@ -3202,12 +4166,14 @@ static void SetRenameTexts(void)
     word n = GetSel(activePanel), i;
     char scratch[FILE_LONGNAME_BUFFER_SIZE + 4];
     if (n != 1) {
-        Notice1(n == 0 ? msgNoSel : "Bitte genau einen Eintrag waehlen.");
+        Notice1(n == 0 ? msgNoSel : T("Bitte genau einen Eintrag w\212hlen.",
+                                          "Please select exactly one entry."));
         return;
     }
     if (!GetEntryCopy(activePanel, selBuf[0], &infoEntry)) return;   /* ".." */
     renamePanel = activePanel;
     MyCpy(renameOld, infoEntry.DFIS_name);
+    MyCpy(renameShown, DisplayName(&infoEntry));
     SetRenameTexts();                       /* schon vor dem Oeffnen (spaetere Oeffnungen) */
     @call RenameDlg::MSG_GEN_INTERACTION_INITIATE();
     /* Beim ersten Oeffnen wird der Dialog erst aufgebaut: ein paar synchrone Aufrufe
@@ -3226,16 +4192,25 @@ static void SetRenameTexts(void)
     @call RenameText::MSG_VIS_TEXT_GET_ALL_PTR(newName);
     @call RenameDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
 
-    if (!newName[0] || CmpCase(newName, renameOld) == 0)
-        return;                                      /* leer oder unveraendert */
+    /* Leer oder unveraendert: nichts tun. Wichtig in DOS-/Windows-
+     * Ansicht: Bestaetigen des angezeigten Namens darf den
+     * GEOS-Langnamen nicht durch den Kurznamen ersetzen. */
+    if (!newName[0] || CmpCase(newName, renameShown) == 0 ||
+        CmpCase(newName, renameOld) == 0)
+        return;
     if (!NameOk(newName)) return;
 
     FilePushDir();
     FileSetCurrentPath(pn->disk, pn->path);
     err = FileRename(renameOld, newName);
     FilePopDir();
-    if (err) Error("Umbenennen fehlgeschlagen: \001", renameOld);
+    if (err) Error(T("Umbenennen fehlgeschlagen: \001", "Rename failed: \001"), renameShown);
     LoadPanel(renamePanel);
+    /* Zeigt das andere Fenster dasselbe Verzeichnis (F6-Umbenennen),
+     * muss es den neuen Namen auch gleich sehen. */
+    if (panels[1 - renamePanel].disk == panels[renamePanel].disk &&
+        CmpNoCase(panels[1 - renamePanel].path, panels[renamePanel].path) == 0)
+        LoadPanel(1 - renamePanel);
 }
 
 @method VCProcessClass, MSG_VC_MKDIR
@@ -3255,7 +4230,8 @@ static void SetRenameTexts(void)
     FilePushDir();
     FileSetCurrentPath(pn->disk, pn->path);
     if (FileCreateDir(name))
-        Error("Verzeichnis konnte nicht angelegt werden: \001", name);
+        Error(T("Verzeichnis konnte nicht angelegt werden: \001",
+                        "Directory could not be created: \001"), name);
     FilePopDir();
     LoadPanel(activePanel);
 }
@@ -3269,10 +4245,10 @@ static void SetRenameTexts(void)
 {
     Panel *sp = &panels[activePanel];
     word n = GetSel(activePanel), bits = 0;
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
 
     if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
-    base = (FEDosInfo *) MemLock(sp->mem);
+    base = (VCEntry *) MemLock(sp->mem);
     e = EntryAt(sp, base, selBuf[0]);
     if (e) {
         if (e->DFIS_attributes & FA_RDONLY)  bits |= 1;
@@ -3295,7 +4271,7 @@ static void SetRenameTexts(void)
 {
     Panel *sp = &panels[activePanel];
     word n, i, err = 0, bits, mask;
-    FEDosInfo *base, *e;
+    VCEntry *base, *e;
     FileAttrs na;
 
     bits = attrCurrent;                          /* Stand laut Status-Nachrichten */
@@ -3304,7 +4280,7 @@ static void SetRenameTexts(void)
     n = GetSel(activePanel);
     if (mask == 0 || n == 0 || !sp->mem) return;
 
-    base = (FEDosInfo *) MemLock(sp->mem);
+    base = (VCEntry *) MemLock(sp->mem);
     FilePushDir();
     FileSetCurrentPath(sp->disk, sp->path);
     for (i = 0; i < n; i++) {
@@ -3316,7 +4292,7 @@ static void SetRenameTexts(void)
         if (mask & 4) { if (bits & 4) na |= FA_SYSTEM;  else na &= ~FA_SYSTEM; }
         if (mask & 8) { if (bits & 8) na |= FA_ARCHIVE; else na &= ~FA_ARCHIVE; }
         err = FileSetAttributes(e->DFIS_name, na);
-        if (err) { Error("Attribute nicht aenderbar: \001", e->DFIS_name); break; }
+        if (err) { Error(T("Attribute nicht \212nderbar: \001", "Attributes cannot be changed: \001"), DisplayName(e)); break; }
     }
     FilePopDir();
     MemUnlock(sp->mem);
