@@ -1,0 +1,82 @@
+GEOS Commander 1.2 - Help text proposal
+=======================================
+
+NOTE: This is only a text proposal for real GEOS help. It is not
+a GEOS help file. The help file "vcgeos" with context "TOC"
+registered in the program was not part of Nico Schu's original
+package and is still missing.
+
+Contents (proposed help topics)
+-------------------------------
+TOC        Overview
+PANELS     The two file panels
+KEYS       Keys and function bar
+COPYING    Copy, move, rename, delete
+OPENING    Opening files and GEOS.INI associations
+HIDDEN     Hidden files
+OPTIONS    Options and GEOS.INI settings
+ERRORS     Errors and hints
+
+TOC - Overview
+--------------
+GEOS Commander is a two-panel file manager for PC/GEOS modelled
+on Volkov Commander. Original program by Nico Schu, further
+development by Johannes Moeller. The window starts full screen;
+F11 toggles between full screen and window.
+
+PANELS - The two file panels
+----------------------------
+Each side shows one directory. Tab switches the active panel.
+[..] goes up one level; double-click or Enter enters a folder.
+The drive buttons above each list change the drive. Sorting,
+filter, group selection and directory comparison are in the Sort
+and Selection menus.
+
+KEYS - Keys and function bar
+----------------------------
+F2 file info, Ctrl+F3 view (text/hex), F4 open with text editor,
+F5 copy, F6 move, F7 create directory, F8 delete, F9 rename,
+F11 full screen on/off, Tab switch panel, Enter open like
+double-click, ESC close dialog. In input fields, Enter confirms
+like the OK button.
+
+COPYING - Copy, move, rename, delete
+------------------------------------
+F5 and F6 copy or move the selection of the active panel into
+the other panel's directory and ask first, naming count and
+destination. If both panels show the same directory, F6 opens
+Rename instead. F8 deletes after a warning, directories with
+all their contents. F9 renames a single entry.
+
+OPENING - Opening files and GEOS.INI associations
+-------------------------------------------------
+Double-click, Enter and File/Open act alike: folders are
+entered, GEOS programs start, GEOS documents start their program
+and open the document. BAT and TXT files appear in the viewer.
+Other DOS files follow the GEOS.INI associations: [fileManager]
+filenameTokens (creator token of a GEOS program) before
+[fileManager] dosAssociations (DOS program). DOS programs start
+only after confirmation because GEOS exits and restarts for them.
+
+HIDDEN - Hidden files
+---------------------
+Files with the DOS hidden attribute and GEOS system files such
+as "@Directory Information" are hidden by default. Options/
+"Show hidden files" toggles them; the state is stored as
+showhidden in [GeosCommander] of GEOS.INI.
+
+OPTIONS - Options and GEOS.INI settings
+---------------------------------------
+Options: full screen on/off (F11), lists blue/white, show hidden
+files. In [GeosCommander] of GEOS.INI: fontsize (9, 10 or 12),
+showhidden, listcolor and prog1 to prog10 for the user program
+menu (format Label|Path).
+
+ERRORS - Errors and hints
+-------------------------
+"No program found for this document": the document's creator is
+not assigned to any installed program. "Source and destination
+are the same directory": copying onto itself is not possible;
+F6 renames there. If an association does not work, check that
+the entries are in the INI file actually in use (see [paths]
+ini in GEOS.INI).

@@ -1,0 +1,84 @@
+GEOS Commander 1.2 - Hilfe-Text-Vorschlag
+=========================================
+
+ACHTUNG: Dies ist nur ein Textvorschlag fÅr eine echte GEOS-Hilfe.
+Es ist keine GEOS-Hilfedatei. Die im Programm eingetragene
+Hilfedatei "vcgeos" mit Kontext "TOC" lag dem Ausgangspaket von
+Nico Schu nicht bei und fehlt weiterhin.
+
+Inhalt (Vorschlag fÅr die Hilfethemen)
+--------------------------------------
+TOC        öbersicht
+FENSTER    Die zwei Dateifenster
+TASTEN     Tasten und Funktionsleiste
+KOPIEREN   Kopieren, Verschieben, Umbenennen, Lîschen
+OEFFNEN    ôffnen und GEOS.INI-VerknÅpfungen
+VERSTECKT  Versteckte Dateien
+OPTIONEN   Optionen und GEOS.INI-Einstellungen
+FEHLER     Fehler und Hinweise
+
+TOC - öbersicht
+---------------
+GEOS Commander ist ein Zwei-Fenster-Dateimanager fÅr PC/GEOS nach
+dem Vorbild von Volkov Commander. Originalprogramm von Nico Schu,
+Weiterentwicklung von Johannes Mîller. Das Fenster startet
+bildschirmfÅllend; F11 schaltet zwischen Vollbild und Fenster um.
+
+FENSTER - Die zwei Dateifenster
+-------------------------------
+Links und rechts steht je ein Verzeichnis. Tab wechselt das aktive
+Fenster. [..] geht eine Ebene hîher, ein Doppelklick oder Enter auf
+einen Ordner betritt ihn. Die Laufwerksknîpfe Åber jeder Liste
+wechseln das Laufwerk. Sortierung, Filter, Gruppenauswahl und
+Verzeichnisvergleich stehen in den MenÅs Sortierung und Auswahl.
+
+TASTEN - Tasten und Funktionsleiste
+-----------------------------------
+F2 Dateiinfo, Strg+F3 Anzeigen (Text/Hex), F4 mit Texteditor
+îffnen, F5 Kopieren, F6 Verschieben, F7 Verzeichnis anlegen,
+F8 Lîschen, F9 Umbenennen, F11 Vollbild ein/aus, Tab Fenster
+wechseln, Enter îffnen wie Doppelklick, ESC Dialog schlie·en.
+In Eingabefeldern bestÑtigt Enter wie der OK-Knopf.
+
+KOPIEREN - Kopieren, Verschieben, Umbenennen, Lîschen
+-----------------------------------------------------
+F5 und F6 kopieren beziehungsweise verschieben die Auswahl des
+aktiven Fensters in das Verzeichnis des anderen Fensters und
+fragen vorher mit Anzahl und Ziel zurÅck. Zeigen beide Fenster
+dasselbe Verzeichnis, îffnet F6 stattdessen Umbenennen. F8 lîscht
+nach Warnung, Verzeichnisse mit allem Inhalt. F9 benennt einen
+einzelnen Eintrag um.
+
+OEFFNEN - ôffnen und GEOS.INI-VerknÅpfungen
+-------------------------------------------
+Doppelklick, Enter und Datei/ôffnen wirken gleich: Ordner werden
+betreten, GEOS-Programme starten, GEOS-Dokumente starten ihr
+Programm und îffnen das Dokument. BAT- und TXT-Dateien erscheinen
+im Anzeigen-Fenster. Andere DOS-Dateien folgen den VerknÅpfungen
+der GEOS.INI: [fileManager] filenameTokens (Creator-Token eines
+GEOS-Programms) vor [fileManager] dosAssociations (DOS-Programm).
+DOS-Programme starten erst nach RÅckfrage, weil GEOS dafÅr beendet
+und danach neu gestartet wird.
+
+VERSTECKT - Versteckte Dateien
+------------------------------
+Dateien mit DOS-Hidden-Attribut und GEOS-Systemdateien wie
+"@Directory Information" sind standardmÑ·ig ausgeblendet.
+Optionen/"Versteckte Dateien anzeigen" schaltet sie ein oder aus;
+der Zustand steht als showhidden in [GeosCommander] der GEOS.INI.
+
+OPTIONEN - Optionen und GEOS.INI-Einstellungen
+----------------------------------------------
+Optionen: Vollbild ein/aus (F11), Listen blau/wei·, versteckte
+Dateien anzeigen. In [GeosCommander] der GEOS.INI: fontsize
+(9, 10 oder 12), showhidden, listcolor und prog1 bis prog10 fÅr
+das eigene ProgrammmenÅ (Format Anzeige|Pfad).
+
+FEHLER - Fehler und Hinweise
+----------------------------
+"Kein Programm fÅr dieses Dokument gefunden": Der Creator des
+Dokuments ist keinem installierten Programm zugeordnet.
+"Quelle und Ziel sind dasselbe Verzeichnis": Kopieren auf sich
+selbst geht nicht; F6 benennt dort um. Fehlt eine VerknÅpfung,
+prÅfen, ob die EintrÑge in der tatsÑchlich verwendeten INI-Datei
+stehen ([paths] ini in der GEOS.INI beachten).

@@ -1,42 +1,76 @@
-GEOS Commander 1.1 fÅr FreeGEOS
+GEOS Commander 1.2 fÅr FreeGEOS
 ==============================
 
 Originalprogramm von Nico Schu, Weiterentwicklung von Johannes Mîller.
+Nico erlaubt die ôffentlichmachung und die Weiterentwicklung; eine
+konkrete Lizenz ist noch nicht benannt (siehe LIZENZ.TXT).
 
 Installation
 ------------
-Die Datei vcgeos.geo aus dem Ordner fertig in den Ordner WORLD der
+Deutsch: vcgeos.geo aus dem Ordner fertig in den Ordner WORLD der
 FreeGEOS-Installation kopieren und eine Ñltere vcgeos.geo ersetzen.
+Englisch: vcgeosen.geo ebenfalls nach WORLD kopieren; sie erscheint
+als "GEOS Commander EN" und kann neben der deutschen Fassung liegen
+(eigener Token GCME statt GCMD, gleiche Hersteller-ID 16457).
 Danach GEOS Commander aus dem World-Ordner starten.
 
-vcgeosec.geo ist nur die EC-Testfassung. FÅr den normalen Einsatz
-vcgeos.geo verwenden und nicht beide Fassungen gleichzeitig starten.
+vcgeosec.geo und vcgeoenc.geo sind nur die EC-Testfassungen
+(deutsch/englisch). FÅr den normalen Einsatz vcgeos.geo beziehungsweise
+vcgeosen.geo verwenden.
 
-Neu in 1.1
+Neu in 1.2
 ----------
-- Fenster startet bildschirmfÅllend maximiert.
-- F11 oder Optionen/Vollbild schaltet zwischen Vollbild und Fenster um.
-- Wiederhergestellt nimmt das Fenster 90 Prozent des Desktops ein.
-- Beide Listen wachsen gleichmÑ·ig mit; Namensspalte, Grî·e und Datum
-  passen sich der Breite an.
-- Auf kleinen Bildschirmen (hîchstens 720 Pixel breit oder 480 Pixel
-  hoch) verwenden Listen und Viewer automatisch Berkeley/Esquire 9 pt.
-- Bei 800x600 bleibt die eingestellte Schriftgrî·e, bei grî·eren
-  Bildschirmen auch 12 pt.
-- Der Viewer bleibt auch bei 640x480 vollstÑndig sichtbar.
+- F5 Kopieren und F6 Verschieben fragen vorher zurÅck (Anzahl und
+  Ziel). "Nein" kopiert/verschiebt nichts.
+- F6 bei gleichem Verzeichnis links und rechts îffnet Umbenennen.
+  Danach zeigen beide Fenster den neuen Namen.
+- F7 Ordner anlegen: Enter im Eingabefeld bestÑtigt. Ebenso bei
+  Umbenennen, Muster und Attribute.
+- Doppelklick und Enter îffnen wie im GeoManager: GEOS-Programm
+  startet, GEOS-Dokument startet sein Programm und îffnet das
+  Dokument, BAT/TXT erscheinen im Anzeigen-Fenster, andere
+  DOS-Dateien folgen den GEOS.INI-VerknÅpfungen [fileManager]
+  filenameTokens und dosAssociations. DOS-Programme starten erst
+  nach RÅckfrage, weil GEOS dafÅr beendet und neu gestartet wird.
+- Anzeigen-Fenster deutlich grî·er (95 % Breite, 90 % Hîhe),
+  Knîpfe auch bei 640x480 sichtbar.
+- Versteckte Dateien (DOS-Hidden und "@Directory Information")
+  sind standardmÑ·ig ausgeblendet. Optionen/"Versteckte Dateien
+  anzeigen" schaltet sie ein/aus; Zustand in GEOS.INI
+  [GeosCommander] showhidden.
+- Info im Datei-MenÅ, mit Nicos Logo Åber Johannes' Logo,
+  OK-Knopf und ESC. Kein eigenes Info-MenÅ mehr.
+- Deutsche und englische Fassung aus einer Quelle.
+- HILFE.TXT und HELP.TXT sind Hilfe-Text-VorschlÑge, keine
+  echte GEOS-Hilfedatei. Die Hilfedatei vcgeos (Kontext TOC)
+  fehlt weiterhin im Ausgangspaket.
 
-Feste Schriftgrî·e
-------------------
-Normalerweise ist nichts einzustellen. In der GEOS.INI kann die Wahl
-Åberstimmt werden:
+Aus 1.1 bleibt: Vollbildstart, F11, 90-%-Fenster, gleich breite
+Listen, automatische Systemschrift Berkeley/Esquire 9 pt auf
+kleinen Bildschirmen (hîchstens 720 Pixel breit oder 480 hoch).
 
+Einstellungen in der GEOS.INI
+-----------------------------
 [GeosCommander]
-fontsize = 9
+fontsize = 9        ; erlaubt 9, 10, 12; Åberstimmt die Automatik
+showhidden = 0      ; 1 = versteckte Dateien anzeigen
+listcolor = 1       ; blaue Listen
+prog1 = Anzeige|C:\GEOWORKS\APPL\PROGRAMM
 
-Erlaubt sind 9, 10 und 12.
+DOS-VerknÅpfungen wie beim GeoManager, zum Beispiel:
+[fileManager]
+filenameTokens = {
+    *.GIF = "dGIF",0,"GrVr",16431
+}
+dosAssociations = {
+    *.ABC = C:\DOS\PROGRAMM.EXE
+}
+Verweist die GEOS.INI per [paths] ini auf eine andere Datei,
+gehîren die EintrÑge in diese tatsÑchlich verwendete INI-Datei.
 
 Hinweis
 -------
 Die Spalten sind exakt auf Vollbild und auf das 90-Prozent-Fenster
-abgestimmt. Nach starkem Ziehen am Fensterrand stellt F11 die exakte
-Spaltenbreite wieder her.
+abgestimmt. Nach starkem Ziehen am Fensterrand stellt F11 die
+exakte Spaltenbreite wieder her. Das öberschreib-Verhalten beim
+Kopieren/Verschieben ist unverÑndert.

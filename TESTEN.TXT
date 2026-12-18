@@ -1,33 +1,40 @@
-GEOS Commander 1.1 - Testanleitung
+GEOS Commander 1.2 - Testanleitung
 ==================================
 
-Bitte zuerst vcgeos.geo nach WORLD kopieren und die alte Datei ersetzen.
+Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
+WORLD kopieren und alte Dateien ersetzen. EC-Fassungen nur zum
+Testen: vcgeosec.geo und vcgeoenc.geo.
 
-1. Start
-   - Startet GEOS Commander bildschirmfllend?
-   - Sind beide Listen gleich breit?
-   - Sind Name, Gr”áe und Datum vollst„ndig lesbar?
+1. Start und Fenster
+   - Startet GEOS Commander bildschirmfllend, beide Listen gleich
+     breit, Name/Gr”áe/Datum vollst„ndig lesbar?
+   - F11: Fenster 90 %, Auswahl bleibt? F11 erneut: Vollbild?
+   - Bei 640x480: Schrift kleiner, alle Kn”pfe sichtbar?
 
-2. F11
-   - Eine Datei ausw„hlen.
-   - F11 drcken: Fenster wird kleiner, Auswahl bleibt erhalten?
-   - F11 erneut drcken: wieder Vollbild, Spalten wieder exakt?
+2. Rckfragen (nur mit Testdateien)
+   - Links Testordner, rechts Zielordner. F5: Rckfrage mit Ziel?
+     Nein kopiert nichts, Ja kopiert?
+   - F6 ebenso. F8 L”schen fragt weiterhin zurck?
+   - Links und rechts gleicher Ordner, F6: Umbenennen statt
+     Verschieben? Enter best„tigt, beide Fenster neuer Name?
+   - F7: Namen tippen, Enter legt den Ordner an?
 
-3. Kleine Bildschirmumgebung
-   - Bei 640x480 oder kleiner H”he: Listen- und Viewerschrift kleiner
-     als Menschrift, aber gut lesbar?
-   - Passen alle acht Kn”pfe der unteren Leiste ins Fenster?
+3. ™ffnen mit Doppelklick und Enter
+   - GEOS-Programm startet?
+   - GEOS-Dokument startet sein Programm mit dem Dokument?
+   - TXT und BAT erscheinen im groáen Anzeigen-Fenster?
+   - DOS-Datei mit Verknpfung (z. B. GIF) ”ffnet das verknpfte
+     Programm? DOS-Programm fragt vor dem Start zurck?
+     Achtung: Ja beendet GEOS und startet es danach neu.
 
-4. Viewer und Info
-   - Textdatei ausw„hlen, Strg+F3: Viewer vollst„ndig mit Kn”pfen?
-   - F2: Dateiinfo vollst„ndig?
-   - Info/šber GEOS Commander: Version 1.1, Nico Schu und Johannes
-     M”ller werden angezeigt?
+4. Versteckte Dateien und Info
+   - "@Directory Information" ist zun„chst unsichtbar?
+   - Optionen/"Versteckte Dateien anzeigen" blendet sie ein,
+     erneutes W„hlen wieder aus? [..] geht immer?
+   - Datei/"Info ber GEOS Commander": beide Logos, ESC schlieát?
+   - Englische Fassung: Mens, Statuszeile, Info englisch?
 
-5. Dateioperationen nur mit Testdateien
-   - Links Testordner, rechts Zielordner ”ffnen.
-   - F5 kopieren, F9 umbenennen, F7 Ordner anlegen, F8 l”schen.
-   - Bitte keine echten Daten fr den ersten Test verwenden.
-
-Bitte bei Fehlern Bildschirmgr”áe, Systemschrift und -gr”áe, UI-Stil
-und wenn m”glich einen Screenshot mitschicken.
+Bitte bei Fehlern Bildschirmgr”áe, Systemschrift und -gr”áe,
+UI-Stil und wenn m”glich einen Screenshot mitschicken. Fr
+Verknpfungsfehler bitte den [fileManager]-Ausschnitt der
+tats„chlich verwendeten INI-Datei beilegen.
