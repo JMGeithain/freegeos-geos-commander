@@ -2,9 +2,9 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.2.1 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.2.2 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
 
-![GEOS Commander 1.2.1 bei 800×600](bilder/geos-commander-800x600-vollbild.png)
+![GEOS Commander 1.2.2 bei 800×600](bilder/geos-commander-800x600-vollbild.png)
 
 ## Installation
 
@@ -17,6 +17,10 @@ Deutsche Fassung:
 Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie erscheint dort als **GEOS Commander EN** und kann neben der deutschen Fassung liegen. Dafür hat sie einen eigenen Token (`GCME`, Hersteller-ID 16457) statt des deutschen Tokens (`GCMD`, Hersteller-ID 16457); mit gleichem Token würden sich beide Fassungen in der Token-Datenbank gegenseitig ersetzen.
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
+
+## Neu in Version 1.2.2
+
+- **Nicos Logo im Info-Fenster ist jetzt blau/weiß** statt gelb/braun. Ursache waren falsche Farb Indizes in der Logo-Bitmap (4 = Rot, 6 = Braun, 12 = Hellrot, 14 = Gelb); jetzt werden die echten GEOS-Farben C_BLUE, C_LIGHT_BLUE und C_LIGHT_CYAN verwendet, innen weiterhin weiß, außen transparent.
 
 ## Neu in Version 1.2.1
 
@@ -102,7 +106,7 @@ Auf Systemen, deren `GEOS.INI` per `[paths] ini = ...` auf eine andere INI-Datei
 
 ## Getestet
 
-Version 1.2.1 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
+Version 1.2.2 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 
 - 800×600 und 640×480, deutsche und englische Fassung, Vollbildstart und F11
 - F5-/F6-Rückfrage: „Nein“ kopiert/verschiebt nichts, „Ja“ kopiert/verschiebt
@@ -114,6 +118,7 @@ Version 1.2.1 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 - Verknüpfungen: `*.GIF` öffnet den Graphics Viewer, ein eigener `filenameTokens`-Eintrag öffnet den Texteditor, ein `dosAssociations`-Eintrag fragt vor dem DOS-Start zurück; der bestätigte DOS-Start lief in Basebox bis zur DOS-Meldung „Press ENTER to return to PC/GEOS“
 - versteckte Dateien aus/ein einschließlich `@Directory Information`, Zustand in der `GEOS.INI`
 - Info aus dem Datei-Menü mit beiden Logos, ESC schließt; alle Menüs auf doppelte Punkte geprüft
+- Info-Fenster deutsch und englisch mit blau/weißem Nico-Logo (1.2.2); Achtung: Die Basebox-Screenshot-Aufnahme vertauscht Rot und Blau, die Bilder im Ordner `bilder` sind deshalb farbkorrigiert abgelegt
 - EC-Fassungen deutsch und englisch gestartet
 - Ansicht in allen drei Modi mit echten langen Windows-Dateinamen im Testverzeichnis („Langer Windows Dateiname.txt“): GEOS-Langname, DOS-Kurzname `LANGER~1.TXT` und Windows-Langname; Umschalten per Menü und per Tastatur (Alt+i, dann d/w/p), Modus bleibt nach Neustart erhalten (`namemode` in der `GEOS.INI`)
 - Dateioperationen in den Ansichten: Kopieren mit Rückfrage, Umbenennen-Dialog zeigt den DOS-Namen und unverändertes Bestätigen erhält den Langnamen, F7 mit Enter, F8 mit Rückfrage, versteckte Dateien ein/aus, Info mit beiden Logos und ESC

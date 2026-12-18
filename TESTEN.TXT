@@ -1,4 +1,4 @@
-GEOS Commander 1.2.1 - Testanleitung
+GEOS Commander 1.2.2 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
@@ -21,6 +21,8 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
      tippen, Enter legt den Ordner an? ESC bricht ab?
    - F9: Cursor sofort im Textfeld? Ohne Klicken „ndern,
      Enter benennt um? Filter/Gruppe ebenso?
+   - Datei - Info: Nicos Logo blau/weiss (nicht gelb/braun),
+     Version 1.2.2, ESC schliesst?
 
 3. ™ffnen mit Doppelklick und Enter
    - GEOS-Programm startet?

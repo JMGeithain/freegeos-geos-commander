@@ -1,4 +1,4 @@
-GEOS Commander 1.2.1 fÅr FreeGEOS
+GEOS Commander 1.2.2 fÅr FreeGEOS
 ==============================
 
 Originalprogramm von Nico Schu, Weiterentwicklung von Johannes Mîller.
@@ -17,6 +17,11 @@ Danach GEOS Commander aus dem World-Ordner starten.
 vcgeosec.geo und vcgeoenc.geo sind nur die EC-Testfassungen
 (deutsch/englisch). FÅr den normalen Einsatz vcgeos.geo beziehungsweise
 vcgeosen.geo verwenden.
+
+Neu in 1.2.2
+------------
+- Nicos Logo im Info-Fenster ist jetzt blau/weiss statt
+  gelb/braun (falsche Farb Indizes korrigiert).
 
 Neu in 1.2.1
 ------------
