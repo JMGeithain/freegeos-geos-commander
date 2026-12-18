@@ -20,6 +20,11 @@
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
  *
+ * Version 1.2.1: Eingabedialoge (Verzeichnis anlegen, Umbenennen,
+ *              Muster/Filter und Benutzernotiz) setzen den
+ *              Tastaturfokus beim Oeffnen sofort ins Eingabefeld,
+ *              damit man ohne Mausklick tippen kann.
+ *
  * Funktionen: zwei Verzeichnisfenster, Laufwerkswechsel, Sortierung,
  *             Filter, Mehrfachauswahl (inkl. Gruppen), Kopieren,
  *             Verschieben, Verzeichnis anlegen, Loeschen, Attribute.
@@ -57,7 +62,7 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2  -  December 2026"
+@define M_ABOUT_VER   "Version 1.2.1  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -185,7 +190,7 @@
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.2.1  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -1438,6 +1443,8 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     GTXI_maxLength = 32;                       /* GEOS-Langname bis 32 Zeichen */
     GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
     HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 34, 0, 0 };
+    /* Beim Oeffnen des Dialogs steht der Cursor sofort hier. */
+    HINT_DEFAULT_FOCUS;
 }
 @object GenTriggerClass MkdirOK = {
     GI_visMoniker = @K_OK, "OK";
@@ -1472,6 +1479,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     GTXI_maxLength = 32;
     GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
     HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 34, 0, 0 };
+    HINT_DEFAULT_FOCUS;
 }
 @object GenTriggerClass RenameOK = {
     GI_visMoniker = @K_OK, "OK";
@@ -1501,6 +1509,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     GI_visMoniker = @K_MASK, @M_MASK;
     GTXI_maxLength = 38;
     GTXI_attrs = @default | GTA_SINGLE_LINE_TEXT;
+    HINT_DEFAULT_FOCUS;
 }
 @object GenTriggerClass PatOK = {
     GI_visMoniker = @K_OK, "OK";
@@ -2368,6 +2377,10 @@ static void ShowInfo(word p, word idx)
     for (i = 0; i < 3; i++)
         @call VCInfoNote::MSG_VIS_TEXT_GET_ALL_PTR(scratch);
     SetInfoTexts();
+    /* Cursor gleich in die Notiz, aber nur wenn sie speicherbar ist
+       (GEOS-Datei); sonst bliebe der Fokus irrefuehrend im Feld. */
+    if (infoNoteOk)
+        @call VCInfoNote::MSG_META_GRAB_FOCUS_EXCL();
 }
 
 /* Statuszeile: bei genau einer Auswahl der volle Name, sonst die Anzahl */
@@ -3833,12 +3846,14 @@ static void DoCompare(word mode)
         patternMode = 1;
         @call PatText::MSG_VIS_TEXT_REPLACE_ALL_PTR("*.*", 0);
         @call PatDlg::MSG_GEN_INTERACTION_INITIATE();
+        @call PatText::MSG_META_GRAB_FOCUS_EXCL();
         break;
     case VC_SEL_FILTER:
         patternMode = 0;
         @call PatText::MSG_VIS_TEXT_REPLACE_ALL_PTR(
             panels[activePanel].filter[0] ? panels[activePanel].filter : "*.*", 0);
         @call PatDlg::MSG_GEN_INTERACTION_INITIATE();
+        @call PatText::MSG_META_GRAB_FOCUS_EXCL();
         break;
     }
 }
@@ -4181,6 +4196,9 @@ static void SetRenameTexts(void)
     for (i = 0; i < 3; i++)
         @call RenameText::MSG_VIS_TEXT_GET_ALL_PTR(scratch);
     SetRenameTexts();
+    /* Erst nach dem Oeffnen und Textsetzen den Fokus holen, sonst
+       bleibt er auf der Dateiliste und man muss erst klicken. */
+    @call RenameText::MSG_META_GRAB_FOCUS_EXCL();
 }
 
 @method VCProcessClass, MSG_VC_DO_RENAME
@@ -4217,6 +4235,8 @@ static void SetRenameTexts(void)
 {
     @call MkdirText::MSG_VIS_TEXT_REPLACE_ALL_PTR("", 0);
     @call MkdirDlg::MSG_GEN_INTERACTION_INITIATE();
+    /* Dialog ist jetzt offen: Cursor sofort ins Namensfeld. */
+    @call MkdirText::MSG_META_GRAB_FOCUS_EXCL();
 }
 
 @method VCProcessClass, MSG_VC_DO_MKDIR
