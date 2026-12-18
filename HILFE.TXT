@@ -14,6 +14,7 @@ TASTEN     Tasten und Funktionsleiste
 KOPIEREN   Kopieren, Verschieben, Umbenennen, Lîschen
 OEFFNEN    ôffnen und GEOS.INI-VerknÅpfungen
 VERSTECKT  Versteckte Dateien
+ANSICHT    Ansicht: drei Namensarten
 OPTIONEN   Optionen und GEOS.INI-Einstellungen
 FEHLER     Fehler und Hinweise
 
@@ -66,6 +67,18 @@ Dateien mit DOS-Hidden-Attribut und GEOS-Systemdateien wie
 "@Directory Information" sind standardmÑ·ig ausgeblendet.
 Optionen/"Versteckte Dateien anzeigen" schaltet sie ein oder aus;
 der Zustand steht als showhidden in [GeosCommander] der GEOS.INI.
+
+ANSICHT - Ansicht: drei Namensarten
+-----------------------------------
+Das MenÅ Ansicht schaltet die Dateinamen um: PC/GEOS-Langnamen
+(Standard), DOS-Dateinamen (8.3) und lange Windows-Dateinamen.
+Der aktive Modus ist markiert und wird als namemode in der
+GEOS.INI [GeosCommander] gespeichert (0, 1 oder 2; ohne Eintrag
+PC/GEOS-Langnamen). Listen, Pfadzeile, Statuszeile, Dateiinfo
+und Umbenennen zeigen die gewÑhlte Namensart; die Dateiinfo
+zeigt alle drei Namen. Intern wird immer mit dem GEOS-Namen
+gearbeitet. Alle MenÅs haben unterstrichene Hotkey-Buchstaben,
+zum Beispiel Alt+i fÅr Ansicht, dann d, w oder p.
 
 OPTIONEN - Optionen und GEOS.INI-Einstellungen
 ----------------------------------------------

@@ -41,6 +41,17 @@ Neu in 1.2
 - Info im Datei-Men, mit Nicos Logo ber Johannes' Logo,
   OK-Knopf und ESC. Kein eigenes Info-Men mehr.
 - Deutsche und englische Fassung aus einer Quelle.
+- Ansicht-Men mit drei Namensarten: PC/GEOS-Langnamen
+  (Standard), DOS-Dateinamen (8.3) und lange Windows-
+  Dateinamen. Aktiver Modus ist markiert; gespeichert als
+  namemode in GEOS.INI [GeosCommander] (0/1/2, ohne Eintrag
+  PC/GEOS-Langnamen). Listen, Pfad, Status, Info (alle drei
+  Namen), Umbenennen und Meldungen folgen der Ansicht;
+  intern wird immer mit dem GEOS-Namen gearbeitet.
+- Unterstrichene Hotkey-Buchstaben in allen Mens (deutsch
+  und englisch), z. B. Alt+i Ansicht, dann d/w/p.
+- Deutsche Fassung mit richtigen Umlauten (™ffnen, L”schen,
+  Gr”áe, fr, M”ller) statt ae/oe/ue.
 - HILFE.TXT und HELP.TXT sind Hilfe-Text-Vorschl„ge, keine
   echte GEOS-Hilfedatei. Die Hilfedatei vcgeos (Kontext TOC)
   fehlt weiterhin im Ausgangspaket.

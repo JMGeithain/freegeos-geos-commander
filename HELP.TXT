@@ -14,6 +14,7 @@ KEYS       Keys and function bar
 COPYING    Copy, move, rename, delete
 OPENING    Opening files and GEOS.INI associations
 HIDDEN     Hidden files
+VIEW       View: three kinds of names
 OPTIONS    Options and GEOS.INI settings
 ERRORS     Errors and hints
 
@@ -21,7 +22,7 @@ TOC - Overview
 --------------
 GEOS Commander is a two-panel file manager for PC/GEOS modelled
 on Volkov Commander. Original program by Nico Schu, further
-development by Johannes Moeller. The window starts full screen;
+development by Johannes M”ller. The window starts full screen;
 F11 toggles between full screen and window.
 
 PANELS - The two file panels
@@ -64,6 +65,18 @@ Files with the DOS hidden attribute and GEOS system files such
 as "@Directory Information" are hidden by default. Options/
 "Show hidden files" toggles them; the state is stored as
 showhidden in [GeosCommander] of GEOS.INI.
+
+VIEW - View: three kinds of names
+---------------------------------
+The View menu switches the file names: PC/GEOS long names
+(default), DOS file names (8.3) and Windows long names. The
+active mode is marked and stored as namemode in GEOS.INI
+[GeosCommander] (0, 1 or 2; no entry means PC/GEOS long
+names). Panels, path line, status line, file info and rename
+show the chosen kind of name; file info shows all three
+names. Internally everything keeps working with the GEOS
+name. All menus have underlined hotkey letters, for example
+Alt+v for View, then d, w or p.
 
 OPTIONS - Options and GEOS.INI settings
 ---------------------------------------

@@ -37,6 +37,9 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
 - **Versteckte Dateien sind standardmäßig ausgeblendet**, darunter Dateien mit DOS-Hidden-Attribut und GEOS-Systemdateien wie `@Directory Information`. **Optionen → Versteckte Dateien anzeigen** schaltet sie ein oder aus; der Zustand wird als `showhidden` in `[GeosCommander]` der `GEOS.INI` gespeichert. `[..]` bleibt immer verfügbar. Rekursives Kopieren und Löschen überspringt versteckte Inhalte nicht.
 - **Info-Fenster im Layout von Johannes' anderen Programmen:** Datei → Info über GEOS Commander, mit Nicos Logo über Johannes' Logo, echtem OK-Knopf und ESC zum Schließen. Das eigene Info-Menü ist entfallen. Menüeinträge tragen keine eigenen drei Punkte mehr; die Oberfläche hängt sie selbst an.
 - **Deutsche und englische Fassung aus einer Quelle:** `VCGeos/vcgeos.goc` enthält alle sichtbaren Texte zweisprachig. Ohne Zusatz entsteht die deutsche Fassung, mit dem Sprachschalter `VC_LANG_EN` (siehe `VCGeosEN/local.mk`) die englische. Menüs, Dialoge, Statuszeilen, Fehler und die F-Tastenleiste sind übersetzt.
+- **Ansicht mit drei Namensarten:** Das neue Menü **Ansicht** (englisch **View**) schaltet zwischen **PC/GEOS-Langnamen** (Standard, wie bisher), **DOS-Dateinamen (8.3)** und **langen Windows-Dateinamen** um, wie es die neue FreeGEOS-Version bietet. Der aktive Modus ist mit gefüllter Raute markiert und wird als `namemode` in `[GeosCommander]` der `GEOS.INI` gespeichert; ohne Eintrag gelten die PC/GEOS-Langnamen. Listen, Pfadzeile, Statuszeile, Dateiinfo (zeigt alle drei Namen), Umbenennen, Viewer-Titel und Fehlermeldungen folgen der gewählten Ansicht; Sortierung, Filter und Gruppenauswahl arbeiten mit den angezeigten beziehungsweise allen drei Namen. Intern arbeiten alle Dateioperationen weiterhin mit dem PC/GEOS-Namen, damit die Anzeige nichts brechen kann. Bestätigt man im Umbenennen-Dialog den unveränderten DOS-Kurznamen, bleibt der Langname erhalten. Technisch: `FEA_NAME` ist der GEOS-Langname, `FEA_DOS_NAME` mit 13 Byte Puffer liefert den 8.3-Kurznamen und mit 36 Byte den Windows-Langnamen (bis zur GEOS-Grenze von 32 Zeichen); die Einzelabfrage für den Windows-Namen ist nötig, weil `FileEnum` denselben Attributtyp zweimal nur mit der ersten Puffergröße liefert.
+- **Unterstrichene Hotkey-Buchstaben (Mnemonics)** in allen Menütiteln und Menüeinträgen, deutsch und englisch, dazu in Dialog-Knöpfen, wo es üblich ist. Beispiel: Alt+i öffnet „Ansicht“, dann d/w/p wählt DOS-/Windows-/PC/GEOS-Namen; Alt+d, k kopiert. Keine doppelten Ellipsen.
+- **Richtige deutsche Umlaute** in allen sichtbaren deutschen Texten (Öffnen, Löschen, Größe, Einträge, gewählt, „Info über“, „für“, Johannes Möller, ©) statt ae/oe/ue. Die Quelle bleibt ASCII; Umlaute stehen als Oktal-Escapes im GEOS-Zeichensatz (obere Hälfte wie Mac Roman, z. B. `\232` = ö, `\237` = ü, `\247` = ß), damit beide Sprachfassungen aus einer Datei bauen.
 - **Hilfe-Text-Vorschläge** liegen als `HILFE.TXT` und `HELP.TXT` bei (CP850, CR+LF). Das ist bewusst nur ein Textvorschlag für eine echte GEOS-Hilfe und keine Hilfedatei.
 
 Aus Version 1.1 bleiben erhalten: Start bildschirmfüllend maximiert, **F11**/Optionen → Vollbild ein/aus, wiederhergestellt 90 Prozent des Desktops, gleich breite und mitwachsende Listen, mitwachsende Namensspalte mit Größe und Datum am rechten Rand und automatische Systemschrift Berkeley/Esquire 9 pt auf kleinen Bildschirmen (höchstens 720 Pixel breit oder höchstens 480 Pixel hoch). Die Spaltenbreiten sind exakt auf „maximiert“ und „wiederhergestellt mit 90 Prozent“ abgestimmt; nach starkem Ziehen am Fensterrand stellt F11 die exakte Spaltenbreite wieder her.
@@ -49,12 +52,14 @@ Aus Version 1.1 bleiben erhalten: Start bildschirmfüllend maximiert, **F11**/Op
 [GeosCommander]
 fontsize = 9
 showhidden = 0
+namemode = 0
 listcolor = 1
 prog1 = Anzeige|C:\GEOWORKS\APPL\PROGRAMM
 ```
 
 - `fontsize`: erlaubt sind `9`, `10` und `12`. Ein ausdrücklicher Wert überstimmt die Automatik auch auf kleinen Bildschirmen. Ohne Eintrag gilt die Systemschriftgröße, auf kleinen Bildschirmen höchstens 9 pt.
 - `showhidden`: `1` zeigt versteckte Dateien, `0` oder kein Eintrag blendet sie aus. Der Menüpunkt schreibt diesen Wert selbst.
+- `namemode`: `0` = PC/GEOS-Langnamen (Standard ohne Eintrag), `1` = DOS-Dateinamen (8.3), `2` = lange Windows-Dateinamen. Das Menü Ansicht/View schreibt den Wert selbst.
 - `listcolor`: blaue Listen mit weißer Schrift; der Menüpunkt Optionen → Listen blau/weiß schreibt den Wert selbst.
 - `prog1` bis `prog10`: eigenes Programmmenü im Format `Anzeige|Pfad`.
 
@@ -103,8 +108,11 @@ Version 1.2 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 - versteckte Dateien aus/ein einschließlich `@Directory Information`, Zustand in der `GEOS.INI`
 - Info aus dem Datei-Menü mit beiden Logos, ESC schließt; alle Menüs auf doppelte Punkte geprüft
 - EC-Fassungen deutsch und englisch gestartet
+- Ansicht in allen drei Modi mit echten langen Windows-Dateinamen im Testverzeichnis („Langer Windows Dateiname.txt“): GEOS-Langname, DOS-Kurzname `LANGER~1.TXT` und Windows-Langname; Umschalten per Menü und per Tastatur (Alt+i, dann d/w/p), Modus bleibt nach Neustart erhalten (`namemode` in der `GEOS.INI`)
+- Dateioperationen in den Ansichten: Kopieren mit Rückfrage, Umbenennen-Dialog zeigt den DOS-Namen und unverändertes Bestätigen erhält den Langnamen, F7 mit Enter, F8 mit Rückfrage, versteckte Dateien ein/aus, Info mit beiden Logos und ESC
+- alle Menüs deutsch und englisch mit Unterstrichen fotografiert; Hotkeys per Tastatur geprüft (Alt+d/k kopiert, Alt+i/d/w/p schaltet die Ansicht, Alt+o/s versteckte Dateien, Alt+d/i Info); deutsche Umlaute in Menüs, Dialogen, Status und Info („Öffnen“, „Löschen“, „Größe“, „Einträge“, „gewählt“, „für“, „Möller“)
 
-Alle vier Fassungen (DE/EN, normal/EC) bauen ohne Compilerwarnungen und Fehler; der Linker meldet nur die schon bei 1.1 bekannten Segmentgrößen-Hinweise. Was Basebox nicht beweisen kann: das Verhalten auf Johannes' GlobalPC-System, das DOS-Hidden-Attribut auf einer echten DOS-Partition und Verknüpfungen seiner konkreten `GEOS.INI`.
+Alle vier Fassungen (DE/EN, normal/EC) bauen ohne Compilerwarnungen und Fehler; der Linker meldet nur die schon bei 1.1 bekannten Segmentgrößen-Hinweise. Im Basebox-Testverzeichnis legte das Kopieren einer Datei mit langem Windows-Namen die Zieldatei zwar an, meldete aber einen Fehler (Verhalten des Testlaufwerks/Treibers, in allen drei Ansichten gleich); auf einer echten DOS-Partition mit LFN muss Johannes das auf seinem System gegenprüfen. Was Basebox außerdem nicht beweisen kann: das Verhalten auf Johannes' GlobalPC-System, das DOS-Hidden-Attribut auf einer echten DOS-Partition und Verknüpfungen seiner konkreten `GEOS.INI`.
 
 ## Quellcode bauen
 

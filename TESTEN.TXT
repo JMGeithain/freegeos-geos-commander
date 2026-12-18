@@ -34,6 +34,21 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - Datei/"Info ber GEOS Commander": beide Logos, ESC schlieát?
    - Englische Fassung: Mens, Statuszeile, Info englisch?
 
+5. Ansicht und Hotkeys
+   - Men Ansicht: PC/GEOS-Langnamen, DOS-Dateinamen (8.3),
+     Windows-Langnamen umschalten. Zeigen beide Fenster,
+     Pfadzeile und Status die gew„hlten Namen? Aktiver Modus
+     markiert? Nach Neustart noch derselbe Modus?
+   - Datei mit langem Windows-Namen: F2 zeigt alle drei
+     Namen? F9 in DOS-Ansicht zeigt den Kurznamen, und
+     unver„ndertes Enter erh„lt den Langnamen?
+   - Kopieren/Verschieben/L”schen/™ffnen in jeder Ansicht
+     mit Testdateien?
+   - Hotkeys: Alt+i dann d/w/p schaltet die Ansicht?
+     Alt+d dann k kopiert (mit Rckfrage)? Unterstriche in
+     allen Mens sichtbar, Umlaute richtig (™ffnen, L”schen,
+     Gr”áe, Eintr„ge, gew„hlt, Info: fr, M”ller)?
+
 Bitte bei Fehlern Bildschirmgr”áe, Systemschrift und -gr”áe,
 UI-Stil und wenn m”glich einen Screenshot mitschicken. Fr
 Verknpfungsfehler bitte den [fileManager]-Ausschnitt der
