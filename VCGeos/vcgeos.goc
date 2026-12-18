@@ -20,6 +20,10 @@
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
  *
+ * Version 1.2.2: Nicos Logo im Info-Fenster blau/weiss statt
+ *              gelb/braun (Farb Indizes in vcnicologo.goh
+ *              korrigiert, siehe werkzeuge/logo-konvertieren.py).
+ *
  * Version 1.2.1: Eingabedialoge (Verzeichnis anlegen, Umbenennen,
  *              Muster/Filter und Benutzernotiz) setzen den
  *              Tastaturfokus beim Oeffnen sofort ins Eingabefeld,
@@ -62,7 +66,7 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.1  -  December 2026"
+@define M_ABOUT_VER   "Version 1.2.2  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -190,7 +194,7 @@
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.1  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.2.2  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
