@@ -20,6 +20,11 @@
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
  *
+ * Version 1.2.3: Johannes' rundes JME-Logo aus dem Info-Fenster
+ *              entfernt (beide Logos waren auf kleinen Bild-
+ *              schirmen zu hoch); nur Nicos Logo bleibt, das
+ *              Fenster ist dadurch deutlich niedriger.
+ *
  * Version 1.2.2: Nicos Logo im Info-Fenster blau/weiss statt
  *              gelb/braun (Farb Indizes in vcnicologo.goh
  *              korrigiert, siehe werkzeuge/logo-konvertieren.py).
@@ -66,7 +71,7 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.2  -  December 2026"
+@define M_ABOUT_VER   "Version 1.2.3  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -194,7 +199,7 @@
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.2  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.2.3  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -796,17 +801,19 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 }
 
 /* ---- Info-Fenster (liegt in AppResource, damit es Logo und Icon benutzen kann) ----
- * Aufbau wie in Johannes' anderen Programmen (z.B. FreeGEOS Test):
- * Name, Version, Nicos Logo, darunter Johannes' JME-Spirallogo,
- * Herkunfts- und Copyright-Zeilen und ein echter OK-Knopf.
- * Nico bleibt als Originalautor genannt. Die Logos stehen als
- * Moniker in vcnicologo.goh (Oval innen weiss, aussen transparent)
- * und vcaboutlogo.goh. */
-@include "vcaboutlogo.goh"
+ * Aufbau: Name, Version, nur Nicos Logo, Herkunfts- und
+ * Copyright-Zeilen und ein echter OK-Knopf. Johannes' rundes
+ * JME-Logo wurde in 1.2.3 entfernt, weil beide Logos zusammen
+ * auf kleinen Bildschirmen zu hoch fuer das Fenster waren; so
+ * bleibt das Info-Fenster kompakt und passt auch bei 640x480.
+ * Nico bleibt als Originalautor genannt, Johannes als
+ * Weiterentwickler in den Textzeilen. Das Logo steht als
+ * Moniker in vcnicologo.goh (Oval innen weiss, aussen
+ * transparent). */
 @object GenInteractionClass VCAboutDlg = {
     GI_visMoniker = @M_ABOUT_TITLE;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;   /* damit ESC am OK-Knopf gefunden wird */
-    GI_comp = @VCAboutT1, @VCAboutT2, @VCNicoLogoGlyph, @VCAboutLogoGlyph,
+    GI_comp = @VCAboutT1, @VCAboutT2, @VCNicoLogoGlyph,
               @VCAboutT3, @VCAboutT4, @VCAboutT5, @VCAboutT6,
               @VCAboutT7, @VCAboutT8, @VCAboutOK;
     GII_visibility = GIV_DIALOG;
@@ -817,9 +824,6 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 @object GenGlyphClass VCAboutT2 = { GI_visMoniker = @M_ABOUT_VER; }
 @object GenGlyphClass VCNicoLogoGlyph = {
     GI_visMoniker = list { @VCNicoLogo };
-}
-@object GenGlyphClass VCAboutLogoGlyph = {
-    GI_visMoniker = list { @VCAboutLogo };
 }
 @object GenGlyphClass VCAboutT3 = { GI_visMoniker = @M_ABOUT_SUB; }
 @object GenGlyphClass VCAboutT4 = { GI_visMoniker = @M_ABOUT_MODEL; }
