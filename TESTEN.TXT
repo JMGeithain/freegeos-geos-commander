@@ -1,4 +1,4 @@
-GEOS Commander 1.2.4 - Testanleitung
+GEOS Commander 1.3 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
@@ -22,7 +22,7 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - F9: Cursor sofort im Textfeld? Ohne Klicken „ndern,
      Enter benennt um? Filter/Gruppe ebenso?
    - Datei - Info: nur Nicos Logo blau/weiss (nicht
-     gelb/braun), kein rundes JME-Logo mehr, Version 1.2.4,
+     gelb/braun), kein rundes JME-Logo mehr, Version 1.3,
      Fenster auch bei 640x480 vollst„ndig sichtbar,
      ESC schliesst?
 
@@ -64,3 +64,20 @@ Bitte bei Fehlern Bildschirmgr”áe, Systemschrift und -gr”áe,
 UI-Stil und wenn m”glich einen Screenshot mitschicken. Fr
 Verknpfungsfehler bitte den [fileManager]-Ausschnitt der
 tats„chlich verwendeten INI-Datei beilegen.
+
+Neu in 1.3 bitte pruefen:
+- Optionen -> Norton-Farben an/aus, Neustart: bleibt erhalten?
+  Auswahl schwarz auf cyan, Verzeichnisse weiss, Dateien
+  hellcyan, Ueberschriften gelb?
+- Links/Rechts getrennt: Kurz, Voll, Breit, Status,
+  Baumdiagramm (Enter wechselt), Quick View (Auswahl im
+  anderen Fenster wechseln, Vorschau folgt?).
+- Status in einem Ordner mit DIRINFO (z. B. "GlobalPC 3.0")
+  und ohne (Meldung "Keine dirinfo-Datei ...").
+- Datei -> Verzeichnisinfo bearbeiten: fehlende dirinfo
+  anlegen, mehrzeilig, Umlaute; danach im Status sichtbar?
+  Auch im Norton Commander lesbar?
+- Benutzermenue: PC/GEOS-Programm waehlen, aufnehmen,
+  aus dem Menue starten, wieder entfernen.
+- F5 in Status/Quick/Baum: Erklaerung statt Kopieren?
+  F5 mit Ziel in Status-Ansicht und "Nein": nichts kopiert?

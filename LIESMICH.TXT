@@ -1,4 +1,4 @@
-GEOS Commander 1.2.4 fÅr FreeGEOS
+GEOS Commander 1.3 fÅr FreeGEOS
 ==============================
 
 Originalprogramm von Nico Schu, Weiterentwicklung von Johannes Mîller.
@@ -17,6 +17,24 @@ Danach GEOS Commander aus dem World-Ordner starten.
 vcgeosec.geo und vcgeoenc.geo sind nur die EC-Testfassungen
 (deutsch/englisch). FÅr den normalen Einsatz vcgeos.geo beziehungsweise
 vcgeosen.geo verwenden.
+
+Neu in 1.3
+----------
+- Norton-Farben: Optionen -> Norton-Farben (tiefblau, hellcyan,
+  Verzeichnisse weiss, Ueberschriften gelb, Auswahl cyan mit
+  schwarzer Schrift). Menues/Knoepfe bleiben Systemoberflaeche.
+- Menues Links und Rechts mit Ansichten je Fenster: Kurz (nur
+  Namen), Voll (Name/Groesse/Datum), Breit (Name/Groesse),
+  Status (Laufwerk, Ordnerzahlen, dirinfo), Baumdiagramm
+  (Enter wechselt), Quick View (Vorschau der Auswahl im
+  anderen Fenster). Einstellungen bleiben gespeichert.
+- dirinfo: Datei DIRINFO im Verzeichnis wird im Status gezeigt;
+  Datei -> Verzeichnisinfo bearbeiten legt sie an/bearbeitet
+  sie (CP850, CR+LF, auch fuer den Norton Commander lesbar).
+- Benutzermenue: Programm waehlen, "Gewaehltes Programm
+  aufnehmen", danach aus dem Menue starten; Entfernen mit
+  derselben Auswahl.
+- Nicht enthalten: Komprimierte Datei, Verbinden, Dateisuche.
 
 Neu in 1.2.4
 ------------
@@ -95,7 +113,8 @@ Einstellungen in der GEOS.INI
 [GeosCommander]
 fontsize = 9        ; erlaubt 9, 10, 12; Åberstimmt die Automatik
 showhidden = 0      ; 1 = versteckte Dateien anzeigen
-listcolor = 1       ; blaue Listen
+nortoncolors = 1    ; Norton-Farben (listcolor wird gelesen)
+leftview/rightview  ; 0 Voll 1 Kurz 2 Breit 3 Status 4 Baum 5 Quick
 prog1 = Anzeige|C:\GEOWORKS\APPL\PROGRAMM
 
 DOS-VerknÅpfungen wie beim GeoManager, zum Beispiel:
