@@ -439,7 +439,7 @@
 #define AUTO_TAB_SWITCH          1
 
 #define COL_GAP        9                 /* Abstand zwischen den Spalten (Pixel) */
-#define PATHBUF       (PATH_BUFFER_SIZE + 40)
+#define PATHBUF       (PATH_BUFFER_SIZE + 80)
 
 /* Ein Verzeichniseintrag mit allen drei Namensarten:
  * DFIS_name    = PC/GEOS-Langname (FEA_NAME, intern fuer alle
