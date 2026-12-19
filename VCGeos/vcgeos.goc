@@ -1491,7 +1491,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
      * Tippen, Ruecktaste und Entf veraendern den Text nicht mehr;
      * Markieren, Rollen und Blaettern gehen weiterhin. Bearbeiten
      * bleibt Aufgabe von F4 (Texteditor). */
-    GI_attrs = @default | GA_READ_ONLY;
+    GI_attrs = GA_READ_ONLY;
     ATTR_GEN_TEXT_SELECTABLE;
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
     HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
@@ -2370,6 +2370,14 @@ static void InitFep(FileEnumParams *fep)
     fep->FEP_headerSize    = 0;
 }
 
+/* Die Hilfsansichten (Status, Baumdiagramm, Quick View, dirinfo)
+ * liegen in einem eigenen Code-Segment. Sonst ueberschreitet
+ * VCGEOS_CORE die 10-KByte-Grenze, ab der Glue "very large" meldet. */
+#ifdef __WATCOMC__
+#pragma code_seg("VCGEOS_AUX")
+#else
+#pragma codeseg VCGEOS_AUX
+#endif
 /***********************************************************************
  *     Ansichten Status/Baumdiagramm/Quick View und dirinfo (1.3)
  *
@@ -2810,6 +2818,12 @@ static void BuildAux(word p)
     else if (panelView[p] == PV_TREE) BuildTree(p);
     else if (panelView[p] == PV_QUICK) BuildQuick(p);
 }
+
+#ifdef __WATCOMC__
+#pragma code_seg("VCGEOS_CORE")
+#else
+#pragma codeseg VCGEOS_CORE
+#endif
 
 /* Verzeichnis einlesen, filtern, sortieren und Liste aktualisieren */
 static void LoadPanel(word p)
