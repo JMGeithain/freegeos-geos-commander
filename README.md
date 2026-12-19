@@ -2,9 +2,9 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.2.2 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.2.3 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
 
-![GEOS Commander 1.2.2 bei 800×600](bilder/geos-commander-800x600-vollbild.png)
+![GEOS Commander 1.2.3 bei 800×600](bilder/geos-commander-800x600-vollbild.png)
 
 ## Installation
 
@@ -17,6 +17,10 @@ Deutsche Fassung:
 Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie erscheint dort als **GEOS Commander EN** und kann neben der deutschen Fassung liegen. Dafür hat sie einen eigenen Token (`GCME`, Hersteller-ID 16457) statt des deutschen Tokens (`GCMD`, Hersteller-ID 16457); mit gleichem Token würden sich beide Fassungen in der Token-Datenbank gegenseitig ersetzen.
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
+
+## Neu in Version 1.2.3
+
+- **Info-Fenster kompakter:** Johannes' rundes JME-Logo ist entfernt, weil beide Logos zusammen auf kleinen Bildschirmen zu hoch für das Fenster waren. Nur Nicos blau-weißes Logo bleibt; Info-Text mit Herkunfts- und Copyright-Zeilen, OK-Knopf und ESC unverändert. Die ungenutzte Logo-Datei `vcaboutlogo.goh` ist entfallen.
 
 ## Neu in Version 1.2.2
 
@@ -106,7 +110,7 @@ Auf Systemen, deren `GEOS.INI` per `[paths] ini = ...` auf eine andere INI-Datei
 
 ## Getestet
 
-Version 1.2.2 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
+Version 1.2.3 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 
 - 800×600 und 640×480, deutsche und englische Fassung, Vollbildstart und F11
 - F5-/F6-Rückfrage: „Nein“ kopiert/verschiebt nichts, „Ja“ kopiert/verschiebt
@@ -117,11 +121,11 @@ Version 1.2.2 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 - Enter/Doppelklick: GEOS-Programm startet, GeoWrite-Dokument öffnet GeoWrite mit dem Dokument, `TXT`/`BAT` im großen Anzeigen-Fenster
 - Verknüpfungen: `*.GIF` öffnet den Graphics Viewer, ein eigener `filenameTokens`-Eintrag öffnet den Texteditor, ein `dosAssociations`-Eintrag fragt vor dem DOS-Start zurück; der bestätigte DOS-Start lief in Basebox bis zur DOS-Meldung „Press ENTER to return to PC/GEOS“
 - versteckte Dateien aus/ein einschließlich `@Directory Information`, Zustand in der `GEOS.INI`
-- Info aus dem Datei-Menü mit beiden Logos, ESC schließt; alle Menüs auf doppelte Punkte geprüft
-- Info-Fenster deutsch und englisch mit blau/weißem Nico-Logo (1.2.2); Achtung: Die Basebox-Screenshot-Aufnahme vertauscht Rot und Blau, die Bilder im Ordner `bilder` sind deshalb farbkorrigiert abgelegt
+- Info aus dem Datei-Menü nur mit Nicos Logo, bei 640×480 vollständig sichtbar und deutlich niedriger, ESC schließt; alle Menüs auf doppelte Punkte geprüft
+- Info-Fenster deutsch und englisch nur mit blau/weißem Nico-Logo, ohne JME-Logo (1.2.3); Achtung: Die Basebox-Screenshot-Aufnahme vertauscht Rot und Blau, die Bilder im Ordner `bilder` sind deshalb farbkorrigiert abgelegt
 - EC-Fassungen deutsch und englisch gestartet
 - Ansicht in allen drei Modi mit echten langen Windows-Dateinamen im Testverzeichnis („Langer Windows Dateiname.txt“): GEOS-Langname, DOS-Kurzname `LANGER~1.TXT` und Windows-Langname; Umschalten per Menü und per Tastatur (Alt+i, dann d/w/p), Modus bleibt nach Neustart erhalten (`namemode` in der `GEOS.INI`)
-- Dateioperationen in den Ansichten: Kopieren mit Rückfrage, Umbenennen-Dialog zeigt den DOS-Namen und unverändertes Bestätigen erhält den Langnamen, F7 mit Enter, F8 mit Rückfrage, versteckte Dateien ein/aus, Info mit beiden Logos und ESC
+- Dateioperationen in den Ansichten: Kopieren mit Rückfrage, Umbenennen-Dialog zeigt den DOS-Namen und unverändertes Bestätigen erhält den Langnamen, F7 mit Enter, F8 mit Rückfrage, versteckte Dateien ein/aus, Info nur mit Nicos Logo und ESC
 - alle Menüs deutsch und englisch mit Unterstrichen fotografiert; Hotkeys per Tastatur geprüft (Alt+d/k kopiert, Alt+i/d/w/p schaltet die Ansicht, Alt+o/s versteckte Dateien, Alt+d/i Info); deutsche Umlaute in Menüs, Dialogen, Status und Info („Öffnen“, „Löschen“, „Größe“, „Einträge“, „gewählt“, „für“, „Möller“)
 
 Alle vier Fassungen (DE/EN, normal/EC) bauen ohne Compilerwarnungen und Fehler; der Linker meldet nur die schon bei 1.1 bekannten Segmentgrößen-Hinweise. Im Basebox-Testverzeichnis legte das Kopieren einer Datei mit langem Windows-Namen die Zieldatei zwar an, meldete aber einen Fehler (Verhalten des Testlaufwerks/Treibers, in allen drei Ansichten gleich); auf einer echten DOS-Partition mit LFN muss Johannes das auf seinem System gegenprüfen. Was Basebox außerdem nicht beweisen kann: das Verhalten auf Johannes' GlobalPC-System, das DOS-Hidden-Attribut auf einer echten DOS-Partition und Verknüpfungen seiner konkreten `GEOS.INI`.
@@ -139,7 +143,7 @@ pmake
 
 `pmake` ohne Ziel baut zusätzlich die EC-Fassung `vcgeosec.geo`.
 
-Englische Fassung: `VCGeosEN/` als `Local/Appl/VCGeosEN` ablegen, zusätzlich `vcgeos.goc`, `vcaboutlogo.goh` und `vcnicologo.goh` aus `VCGeos/` dorthin kopieren und bauen:
+Englische Fassung: `VCGeosEN/` als `Local/Appl/VCGeosEN` ablegen, zusätzlich `vcgeos.goc` und `vcnicologo.goh` aus `VCGeos/` dorthin kopieren und bauen:
 
 ```sh
 mkmf

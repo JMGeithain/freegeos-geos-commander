@@ -1,4 +1,4 @@
-GEOS Commander 1.2.2 - Testanleitung
+GEOS Commander 1.2.3 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
@@ -21,8 +21,10 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
      tippen, Enter legt den Ordner an? ESC bricht ab?
    - F9: Cursor sofort im Textfeld? Ohne Klicken Ñndern,
      Enter benennt um? Filter/Gruppe ebenso?
-   - Datei - Info: Nicos Logo blau/weiss (nicht gelb/braun),
-     Version 1.2.2, ESC schliesst?
+   - Datei - Info: nur Nicos Logo blau/weiss (nicht
+     gelb/braun), kein rundes JME-Logo mehr, Version 1.2.3,
+     Fenster auch bei 640x480 vollstÑndig sichtbar,
+     ESC schliesst?
 
 3. ôffnen mit Doppelklick und Enter
    - GEOS-Programm startet?
@@ -39,7 +41,8 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - "@Directory Information" ist zunÑchst unsichtbar?
    - Optionen/"Versteckte Dateien anzeigen" blendet sie ein,
      erneutes WÑhlen wieder aus? [..] geht immer?
-   - Datei/"Info Åber GEOS Commander": beide Logos, ESC schlie·t?
+   - Datei/"Info Åber GEOS Commander": nur Nicos Logo,
+     kompaktes Fenster, ESC schlie·t?
    - Englische Fassung: MenÅs, Statuszeile, Info englisch?
 
 5. Ansicht und Hotkeys
