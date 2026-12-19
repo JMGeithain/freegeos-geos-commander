@@ -1203,11 +1203,13 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 }
 @object GenGlyphClass LeftPath = {
     GI_visMoniker = "-";
-    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    /*verhindert dass die Liste bei zu langem Pfad breiter wird*/
+    HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 46, SST_LINES_OF_TEXT | 1, 1 };
 }
 @object GenGlyphClass RightPath = {
     GI_visMoniker = "-";
-    HINT_EXPAND_WIDTH_TO_FIT_PARENT;
+    /*verhindert dass die Liste bei zu langem Pfad breiter wird*/
+    HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 46, SST_LINES_OF_TEXT | 1, 1 };
 }
 @object GenItemGroupClass LeftDrives = {
     GI_comp = @LDrv0, @LDrv1, @LDrv2, @LDrv3, @LDrv4, @LDrv5, @LDrv6, @LDrv7, @LDrv8, @LDrv9;
@@ -1342,7 +1344,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
      * Bildschirmhoehe, damit Textflaeche und Knopfzeile den Dialog
      * fuellen und unten kein grauer Leerbereich bleibt. */
     HINT_SIZE_WINDOW_AS_RATIO_OF_PARENT = {
-        SWSS_RATIO | PCT_95, SWSS_RATIO | PCT_90 };
+        SWSS_RATIO | PCT_80, SWSS_RATIO | PCT_80 };
     HINT_CENTER_WINDOW;
 }
 @object GenGlyphClass ViewInfo = {
@@ -1350,6 +1352,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
 }
 @object GenTextClass ViewText = {
+GI_attrs = @default | GA_READ_ONLY; /*Schreibschutz im Viewer*/
     ATTR_GEN_TEXT_SELECTABLE;
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
     HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
@@ -1359,7 +1362,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
      * Hoechsthoehe vor jedem Oeffnen durch eine Pixelhoehe: Eine feste
      * Zeilenzahl liess auf grossen Bildschirmen unten grauen Leerraum,
      * ohne Hoechstgrenze rutschte dagegen die Knopfzeile heraus. */
-    HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 160, SST_LINES_OF_TEXT | 48, 48 };
+    HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 100, SST_LINES_OF_TEXT | 30, 30 };
 }
 @object GenInteractionClass ViewBtns = {
     GI_comp = @ViewBtnMode, @ViewBtnFirst, @ViewBtnPrev, @ViewBtnNext,
