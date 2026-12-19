@@ -1,4 +1,4 @@
-GEOS Commander 1.2.3 - Help text proposal
+GEOS Commander 1.2.4 - Help text proposal
 =======================================
 
 NOTE: This is only a text proposal for real GEOS help. It is not

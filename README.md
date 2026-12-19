@@ -2,9 +2,9 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.2.3 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.2.4 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
 
-![GEOS Commander 1.2.3 bei 800×600](bilder/geos-commander-800x600-vollbild.png)
+![GEOS Commander 1.2.4 bei 800×600](bilder/geos-commander-800x600-vollbild.png)
 
 ## Installation
 
@@ -17,6 +17,12 @@ Deutsche Fassung:
 Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie erscheint dort als **GEOS Commander EN** und kann neben der deutschen Fassung liegen. Dafür hat sie einen eigenen Token (`GCME`, Hersteller-ID 16457) statt des deutschen Tokens (`GCMD`, Hersteller-ID 16457); mit gleichem Token würden sich beide Fassungen in der Token-Datenbank gegenseitig ersetzen.
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
+
+## Neu in Version 1.2.4
+
+- **Nicos Pull Request Nr. 1 geprüft und angepasst übernommen – Dankeschön an Nico!** Das Anzeigen-Fenster ist jetzt **schreibgeschützt**: Tippen, Rücktaste und Entf verändern den angezeigten Text nicht mehr; Markieren, Rollen und Blättern gehen weiterhin, Bearbeiten bleibt Aufgabe von F4.
+- **Anzeigen-Fenster etwas kleiner:** 90 × 85 Prozent statt 95 × 90 Prozent (Nico schlug 80 × 80 vor; als Mittelweg bleibt bei 640×480 die Hex-Ansicht ohne Umbruch und mehr Text pro Seite sichtbar). Kein grauer Leerbereich, alle Knöpfe sichtbar.
+- **Lange Pfade werden in der Pfadzeile in der Mitte gekürzt** (`C:\...\Rest [*.*]`), damit sie die Listen nicht verbreitern. Nicos feste Begrenzung auf 46 Zeichen schnitt dagegen das Pfadende samt Filterangabe ab, obwohl im Panel noch Platz war; jetzt richtet sich die Länge nach der sichtbaren Panelbreite.
 
 ## Neu in Version 1.2.3
 
@@ -46,7 +52,7 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
   - Alles Übrige zeigt das Anzeigen-Fenster.
   - Die pauschalen Einträge `*` und `*.*` in `filenameTokens` werden übersprungen, damit sie nicht jede DOS-Datei vor den spezielleren Verknüpfungen abfangen.
   - Datei → Öffnen wirkt wie Doppelklick/Enter.
-- **Anzeigen-Fenster deutlich größer:** Es nimmt 95 Prozent der Breite und 90 Prozent der Höhe ein; alle Knöpfe bleiben auch bei 640×480 sichtbar.
+- **Anzeigen-Fenster deutlich größer:** Es nahm 95 Prozent der Breite und 90 Prozent der Höhe ein (seit 1.2.4: 90 × 85 Prozent); alle Knöpfe bleiben auch bei 640×480 sichtbar.
 - **Versteckte Dateien sind standardmäßig ausgeblendet**, darunter Dateien mit DOS-Hidden-Attribut und GEOS-Systemdateien wie `@Directory Information`. **Optionen → Versteckte Dateien anzeigen** schaltet sie ein oder aus; der Zustand wird als `showhidden` in `[GeosCommander]` der `GEOS.INI` gespeichert. `[..]` bleibt immer verfügbar. Rekursives Kopieren und Löschen überspringt versteckte Inhalte nicht.
 - **Info-Fenster im Layout von Johannes' anderen Programmen:** Datei → Info über GEOS Commander, mit Nicos Logo über Johannes' Logo, echtem OK-Knopf und ESC zum Schließen. Das eigene Info-Menü ist entfallen. Menüeinträge tragen keine eigenen drei Punkte mehr; die Oberfläche hängt sie selbst an.
 - **Deutsche und englische Fassung aus einer Quelle:** `VCGeos/vcgeos.goc` enthält alle sichtbaren Texte zweisprachig. Ohne Zusatz entsteht die deutsche Fassung, mit dem Sprachschalter `VC_LANG_EN` (siehe `VCGeosEN/local.mk`) die englische. Menüs, Dialoge, Statuszeilen, Fehler und die F-Tastenleiste sind übersetzt.
@@ -110,7 +116,7 @@ Auf Systemen, deren `GEOS.INI` per `[paths] ini = ...` auf eine andere INI-Datei
 
 ## Getestet
 
-Version 1.2.3 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
+Version 1.2.4 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 
 - 800×600 und 640×480, deutsche und englische Fassung, Vollbildstart und F11
 - F5-/F6-Rückfrage: „Nein“ kopiert/verschiebt nichts, „Ja“ kopiert/verschiebt
@@ -122,7 +128,8 @@ Version 1.2.3 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 - Verknüpfungen: `*.GIF` öffnet den Graphics Viewer, ein eigener `filenameTokens`-Eintrag öffnet den Texteditor, ein `dosAssociations`-Eintrag fragt vor dem DOS-Start zurück; der bestätigte DOS-Start lief in Basebox bis zur DOS-Meldung „Press ENTER to return to PC/GEOS“
 - versteckte Dateien aus/ein einschließlich `@Directory Information`, Zustand in der `GEOS.INI`
 - Info aus dem Datei-Menü nur mit Nicos Logo, bei 640×480 vollständig sichtbar und deutlich niedriger, ESC schließt; alle Menüs auf doppelte Punkte geprüft
-- Info-Fenster deutsch und englisch nur mit blau/weißem Nico-Logo, ohne JME-Logo (1.2.3); Achtung: Die Basebox-Screenshot-Aufnahme vertauscht Rot und Blau, die Bilder im Ordner `bilder` sind deshalb farbkorrigiert abgelegt
+- Info-Fenster deutsch und englisch nur mit blau/weißem Nico-Logo, ohne JME-Logo (1.2.3), Version 1.2.4
+- Nicos PR Nr. 1 unverändert in einer Kopie geprüft: Schreibschutz wirkt, feste Pfadbreite 46 schnitt das Pfadende ab, 80-%-Viewer ließ die Hex-Ansicht bei 640×480 umbrechen; angepasst übernommen und danach deutsch/englisch erneut geprüft: langer Pfad bei 800×600 und 640×480, Viewer lang/kurz/Hex, Schreibschutz, F7-Fokus, Info, F5-Rückfrage „Nein“ (1.2.4); Achtung: Die Basebox-Screenshot-Aufnahme vertauscht Rot und Blau, die Bilder im Ordner `bilder` sind deshalb farbkorrigiert abgelegt
 - EC-Fassungen deutsch und englisch gestartet
 - Ansicht in allen drei Modi mit echten langen Windows-Dateinamen im Testverzeichnis („Langer Windows Dateiname.txt“): GEOS-Langname, DOS-Kurzname `LANGER~1.TXT` und Windows-Langname; Umschalten per Menü und per Tastatur (Alt+i, dann d/w/p), Modus bleibt nach Neustart erhalten (`namemode` in der `GEOS.INI`)
 - Dateioperationen in den Ansichten: Kopieren mit Rückfrage, Umbenennen-Dialog zeigt den DOS-Namen und unverändertes Bestätigen erhält den Langnamen, F7 mit Enter, F8 mit Rückfrage, versteckte Dateien ein/aus, Info nur mit Nicos Logo und ESC

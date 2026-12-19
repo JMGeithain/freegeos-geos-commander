@@ -1,4 +1,4 @@
-GEOS Commander 1.2.3 - Hilfe-Text-Vorschlag
+GEOS Commander 1.2.4 - Hilfe-Text-Vorschlag
 =========================================
 
 ACHTUNG: Dies ist nur ein Textvorschlag fÅr eine echte GEOS-Hilfe.
