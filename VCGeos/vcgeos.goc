@@ -20,6 +20,15 @@
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
  *
+ * Version 1.2.4: Nicos Pull Request Nr. 1 geprueft und angepasst
+ *              uebernommen (Dank an Nico!): Anzeigen-Fenster ist
+ *              schreibgeschuetzt (GA_READ_ONLY) und etwas kleiner
+ *              (90 x 85 statt 95 x 90 Prozent); lange Pfade werden
+ *              in der Pfadzeile in der Mitte gekuerzt (...), damit
+ *              sie die Listen nicht verbreitern, statt die Zeile
+ *              fest auf 46 Zeichen zu begrenzen und den Pfad
+ *              hinten abzuschneiden.
+ *
  * Version 1.2.3: Johannes' rundes JME-Logo aus dem Info-Fenster
  *              entfernt (beide Logos waren auf kleinen Bild-
  *              schirmen zu hoch); nur Nicos Logo bleibt, das
@@ -71,7 +80,7 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.3  -  December 2026"
+@define M_ABOUT_VER   "Version 1.2.4  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -199,7 +208,7 @@
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.3  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.2.4  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -1201,6 +1210,11 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
     HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
 }
+/* Die Pfadzeile fuellt die Panelbreite. Lange Pfade kuerzt
+ * UpdatePath in der Mitte (mit ...), damit der Text die Panels
+ * nicht verbreitert; eine feste Breite von 46 Zeichen (Nicos
+ * Vorschlag in PR Nr. 1) schnitt dagegen das Pfadende samt
+ * Filterangabe ab, obwohl im Panel noch Platz war. */
 @object GenGlyphClass LeftPath = {
     GI_visMoniker = "-";
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
@@ -1336,13 +1350,17 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     GII_type = GIT_ORGANIZATIONAL;
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
     HINT_ORIENT_CHILDREN_VERTICALLY;
-    /* Das Anzeigen-Fenster nutzt fast den ganzen Bildschirm (95 x 90
-     * Prozent), statt wie frueher klein und fest zu bleiben. Vor dem
-     * Oeffnen setzt SizeViewerText die Texthoehe passend zur
-     * Bildschirmhoehe, damit Textflaeche und Knopfzeile den Dialog
-     * fuellen und unten kein grauer Leerbereich bleibt. */
+    /* Das Anzeigen-Fenster nutzt fast den ganzen Bildschirm.
+     * Nico schlug in PR Nr. 1 80 x 80 Prozent vor; uebernommen
+     * sind 90 x 85 Prozent als Mittelweg: etwas kleiner und
+     * ruhiger als die bisherigen 95 x 90, aber bei 640x480
+     * bricht die Hex-Ansicht noch nicht um und es bleibt mehr
+     * Text pro Seite sichtbar. Vor dem Oeffnen setzt
+     * SizeViewerText die Texthoehe passend zur Bildschirmhoehe,
+     * damit Textflaeche und Knopfzeile den Dialog fuellen und
+     * unten kein grauer Leerbereich bleibt. */
     HINT_SIZE_WINDOW_AS_RATIO_OF_PARENT = {
-        SWSS_RATIO | PCT_95, SWSS_RATIO | PCT_90 };
+        SWSS_RATIO | PCT_90, SWSS_RATIO | PCT_85 };
     HINT_CENTER_WINDOW;
 }
 @object GenGlyphClass ViewInfo = {
@@ -1350,6 +1368,11 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
 }
 @object GenTextClass ViewText = {
+    /* Schreibschutz (Nicos PR Nr. 1): Anzeigen heisst nur lesen.
+     * Tippen, Ruecktaste und Entf veraendern den Text nicht mehr;
+     * Markieren, Rollen und Blaettern gehen weiterhin. Bearbeiten
+     * bleibt Aufgabe von F4 (Texteditor). */
+    GI_attrs = @default | GA_READ_ONLY;
     ATTR_GEN_TEXT_SELECTABLE;
     HINT_EXPAND_WIDTH_TO_FIT_PARENT;
     HINT_EXPAND_HEIGHT_TO_FIT_PARENT;
@@ -1359,7 +1382,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
      * Hoechsthoehe vor jedem Oeffnen durch eine Pixelhoehe: Eine feste
      * Zeilenzahl liess auf grossen Bildschirmen unten grauen Leerraum,
      * ohne Hoechstgrenze rutschte dagegen die Knopfzeile heraus. */
-    HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 160, SST_LINES_OF_TEXT | 48, 48 };
+    HINT_MAXIMUM_SIZE = { SST_AVG_CHAR_WIDTHS | 100, SST_LINES_OF_TEXT | 30, 30 };
 }
 @object GenInteractionClass ViewBtns = {
     GI_comp = @ViewBtnMode, @ViewBtnFirst, @ViewBtnPrev, @ViewBtnNext,
@@ -2073,6 +2096,7 @@ static void UpdatePath(word p)
     Panel *pn = &panels[p];
     char *d = txtBuf;
     char lbl[16];
+    word maxChars, len;
     DriveLabel((word) DiskGetDrive(pn->disk), lbl);
     d = MyCpy(d, lbl);
     DisplayPath(pn);
@@ -2080,6 +2104,31 @@ static void UpdatePath(word p)
     *d++ = ' '; *d++ = '[';
     d = MyCpy(d, pn->filter[0] ? pn->filter : "*.*");
     *d++ = ']'; *d = 0;
+
+    /* Lange Pfade in der Mitte kuerzen (angepasst aus Nicos
+     * PR Nr. 1): Die Zeile darf das Panel nicht verbreitern,
+     * aber Pfadende und Filterangabe sollen sichtbar bleiben.
+     * Erlaubt sind so viele Zeichen, wie in die sichtbare
+     * Listenbreite passen (etwa 7 Pixel je Zeichen der
+     * Pfadschrift); ohne bekannte Bildschirmbreite gelten
+     * Nicos 46 Zeichen. Gekuerzt wird als "C:\\...\\Rest". */
+    maxChars = VisibleListWidth(p);
+    maxChars = maxChars ? (word)(maxChars / 7) : 46;
+    if (maxChars < 24) maxChars = 24;
+    len = MyLen(txtBuf);
+    if (len > maxChars && maxChars > 10) {
+        word tail = (word)(maxChars - 6);   /* Platz fuer Kopf + "..." */
+        const char *src = txtBuf + (len - tail);
+        char *o = srcBuf;
+        word i;
+        /* Am naechsten Trennstrich ausrichten, damit kein
+         * halber Verzeichnisname stehen bleibt. */
+        while (*src && *src != '\\') src++;
+        for (i = 0; i < 3 && txtBuf[i]; i++) *o++ = txtBuf[i];
+        o = MyCpy(o, "...");
+        MyCpy(o, src);
+        MyCpy(txtBuf, srcBuf);
+    }
     {
         optr g = PathOf(p);
         @call g::MSG_GEN_REPLACE_VIS_MONIKER_TEXT(txtBuf, VUM_NOW);
@@ -2539,8 +2588,8 @@ static void RenderView(void)
 }
 
 /* Texthoehe des Anzeigen-Fensters an den Bildschirm anpassen.
- * Der Dialog ist 90 Prozent des Hauptfensters hoch (maximiert also
- * 90 Prozent des Bildschirms, wiederhergestellt 90 Prozent von dessen
+ * Der Dialog ist 85 Prozent des Hauptfensters hoch (maximiert also
+ * 85 Prozent des Bildschirms, wiederhergestellt 85 Prozent von dessen
  * 90 Prozent). Titel, Kopfzeile, Knopfzeile, Abstaende und Raender
  * brauchen zusammen etwa 76 Pixel; der Rest gehoert dem Text. Die
  * Hoechsthoehe wird auf diesen Wert gesetzt; HINT_EXPAND_HEIGHT sorgt
@@ -2553,7 +2602,7 @@ static void SizeViewerText(void)
     if (!screenH) return;
     parentH = @call VCPrimary::MSG_GEN_DISPLAY_GET_MAXIMIZED()
               ? screenH : (word)((screenH * 9) / 10);
-    textH = (word)((parentH * 9) / 10);
+    textH = (word)((parentH * 85) / 100);
     textH = (textH > 196) ? (word)(textH - 76) : 120;
     @call ViewText::MSG_GEN_SET_MAXIMUM_SIZE(VUM_NOW, 0,
         SST_PIXELS | textH, SST_AVG_CHAR_WIDTHS | 160);
