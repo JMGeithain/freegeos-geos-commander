@@ -20,6 +20,14 @@
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
  *
+ * Version 1.3: Norton-Farben wie im Norton Commander (Optionen,
+ *              in der GEOS.INI gespeichert), Menues Links/Rechts
+ *              mit Ansichten je Fenster (Kurz, Voll, Breit, Status
+ *              mit dirinfo, Baumdiagramm, Quick View), dirinfo
+ *              anzeigen und bearbeiten, Menue Programme heisst
+ *              jetzt Benutzermenue. Nicht uebernommen: Komprimierte
+ *              Datei und Verbinden aus dem NC-Menue (keine Attrappen).
+ *
  * Version 1.2.4: Nicos Pull Request Nr. 1 geprueft und angepasst
  *              uebernommen (Dank an Nico!): Anzeigen-Fenster ist
  *              schreibgeschuetzt (GA_READ_ONLY) und etwas kleiner
@@ -80,7 +88,7 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.4  -  December 2026"
+@define M_ABOUT_VER   "Version 1.3  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -114,9 +122,9 @@
 @define M_SORT_EXT    "by extension"
 @define M_SORT_TIME   "by date/time"
 @define M_SORT_SIZE   "by size"
-@define M_MENU_PROG   "Programs"
-@define M_PROG_ADD    "Add selection"
-@define M_PROG_DEL    "Remove selection"
+@define M_MENU_PROG   "User menu"
+@define M_PROG_ADD    "Add selected program"
+@define M_PROG_DEL    "Remove selected program"
 @define M_MENU_OPT    "Options"
 @define M_MENU_VIEW      "View"
 @define M_NAME_GEOS      "PC/GEOS long names"
@@ -125,8 +133,8 @@
 @define K_MENU_FILE 'F'
 @define K_MENU_SELECT 'S'
 @define K_MENU_VIEW 'V'
-@define K_MENU_SORT 'r'
-@define K_MENU_PROGRAMS 'P'
+@define K_MENU_SORT 't'
+@define K_MENU_PROGRAMS 'U'
 @define K_MENU_OPTIONS 'O'
 @define K_OPEN 'O'
 @define K_VIEW 'V'
@@ -160,7 +168,7 @@
 @define K_PROGADD 'A'
 @define K_PROGDEL 'R'
 @define K_FULL 'F'
-@define K_COLOR 'L'
+@define K_COLOR 'N'
 @define K_HIDDEN 'S'
 @define K_VTEXT 'T'
 @define K_VHEX 'H'
@@ -178,7 +186,7 @@
 @define K_ATTR_ARCHIVE 'A'
 @define K_MASK 'M' 
 @define M_FULLSCREEN  "Full screen on/off"
-@define M_LISTCOLOR   "Lists blue/white"
+@define M_LISTCOLOR   "Norton colors"
 @define M_SHOWHIDDEN  "Show hidden files"
 @define M_READY       "Ready"
 @define M_BTN_VIEW    "View"
@@ -204,11 +212,31 @@
 @define M_ATTR_HID    "Hidden"
 @define M_ATTR_SYS    "System"
 @define M_ATTR_ARC    "Archive"
+@define M_MENU_LEFT   "Left"
+@define M_MENU_RIGHT  "Right"
+@define M_PV_BRIEF    "Brief"
+@define M_PV_FULL     "Full"
+@define M_PV_WIDE     "Wide"
+@define M_PV_STATUS   "Info"
+@define M_PV_TREE     "Tree"
+@define M_PV_QUICK    "Quick View"
+@define M_DIRINFO     "Edit directory info (dirinfo)"
+@define M_SAVE        "Save"
+@define K_SAVE 'S'
+@define K_MENU_LEFT 'L'
+@define K_MENU_RIGHT 'i'
+@define K_PV_BRIEF 'B'
+@define K_PV_FULL 'F'
+@define K_PV_WIDE 'W'
+@define K_PV_STATUS 'I'
+@define K_PV_TREE 'T'
+@define K_PV_QUICK 'Q'
+@define K_DIRINFO 'y'
 @else
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.2.4  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.3  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -242,9 +270,9 @@
 @define M_SORT_EXT    "nach Erweiterung"
 @define M_SORT_TIME   "nach Datum/Zeit"
 @define M_SORT_SIZE   "nach Gr\232\247e"
-@define M_MENU_PROG   "Programme"
-@define M_PROG_ADD    "Auswahl hinzuf\237gen"
-@define M_PROG_DEL    "Auswahl entfernen"
+@define M_MENU_PROG   "Benutzermen\x9f"
+@define M_PROG_ADD    "Gew\212hltes Programm aufnehmen"
+@define M_PROG_DEL    "Gew\212hltes Programm entfernen"
 @define M_MENU_OPT    "Optionen"
 @define M_MENU_VIEW      "Ansicht"
 @define M_NAME_GEOS      "PC/GEOS-Langnamen"
@@ -254,7 +282,7 @@
 @define K_MENU_SELECT 'A'
 @define K_MENU_VIEW 'i'
 @define K_MENU_SORT 'S'
-@define K_MENU_PROGRAMS 'P'
+@define K_MENU_PROGRAMS 'B'
 @define K_MENU_OPTIONS 'O'
 @define K_OPEN 'f'
 @define K_VIEW 'A'
@@ -288,7 +316,7 @@
 @define K_PROGADD 'h'
 @define K_PROGDEL 'e'
 @define K_FULL 'V'
-@define K_COLOR 'L'
+@define K_COLOR 'N'
 @define K_HIDDEN 's'
 @define K_VTEXT 'T'
 @define K_VHEX 'H'
@@ -306,7 +334,7 @@
 @define K_ATTR_ARCHIVE 'A'
 @define K_MASK 'M' 
 @define M_FULLSCREEN  "Vollbild ein/aus"
-@define M_LISTCOLOR   "Listen blau/wei\247"
+@define M_LISTCOLOR   "Norton-Farben"
 @define M_SHOWHIDDEN  "Versteckte Dateien anzeigen"
 @define M_READY       "Bereit"
 @define M_BTN_VIEW    "Anzeigen"
@@ -332,6 +360,26 @@
 @define M_ATTR_HID    "Versteckt"
 @define M_ATTR_SYS    "System"
 @define M_ATTR_ARC    "Archiv"
+@define M_MENU_LEFT   "Links"
+@define M_MENU_RIGHT  "Rechts"
+@define M_PV_BRIEF    "Kurz"
+@define M_PV_FULL     "Voll"
+@define M_PV_WIDE     "Breit"
+@define M_PV_STATUS   "Status"
+@define M_PV_TREE     "Baumdiagramm"
+@define M_PV_QUICK    "Quick View"
+@define M_DIRINFO     "Verzeichnisinfo bearbeiten (dirinfo)"
+@define M_SAVE        "Speichern"
+@define K_SAVE 'S'
+@define K_MENU_LEFT 'L'
+@define K_MENU_RIGHT 'e'
+@define K_PV_BRIEF 'K'
+@define K_PV_FULL 'V'
+@define K_PV_WIDE 'B'
+@define K_PV_STATUS 'S'
+@define K_PV_TREE 'a'
+@define K_PV_QUICK 'Q'
+@define K_DIRINFO 'z'
 @endif
 
 /* C-Texte: T(deutsch, english) waehlt zur Uebersetzungszeit. */
@@ -357,6 +405,7 @@
 #define SORT_TIME     2
 #define SORT_SIZE     3
 #define MAX_DRVSLOT   10          /* max. angezeigte Laufwerke pro Fenster */
+#define AUX_LEN       72          /* Laenge einer Status-/Baum-/Quick-Zeile */
 /* ---- Spaltenansicht der Dateilisten ----
  * Jede Zeile wird als Grafik-Moniker gezeichnet: Name, Groesse
  * (rechtsbuendig) und Datum stehen in Pixelspalten. Die Mindestbreiten
@@ -428,6 +477,25 @@ typedef struct {
 
 static Panel  panels[2];
 static word   activePanel = 0;
+/* Ansicht je Fenster (Menues Links/Rechts), getrennt gespeichert
+ * (GEOS.INI leftview/rightview). Kurz/Voll/Breit sind Dateilisten
+ * mit verschiedener Spaltenwahl; Status, Baumdiagramm und Quick
+ * View zeigen Textzeilen in derselben Liste, damit Rollbalken,
+ * Auswahl und Tastatur wie gewohnt arbeiten. Dateioperationen
+ * wirken nur in den drei Datei-Ansichten (siehe IsFileView). */
+#define PV_FULL   0
+#define PV_BRIEF  1
+#define PV_WIDE   2
+#define PV_STATUS 3
+#define PV_TREE   4
+#define PV_QUICK  5
+static word   panelView[2] = { PV_FULL, PV_FULL };
+static word   rowFormat = 0;  /* 0 Voll, 1 Kurz, 2 Breit, 3 Textzeile */
+static byte   rowColor = 0;   /* 0 Datei, 1 Verzeichnis, 2 Ueberschrift,
+                                 3 Auswahl (schwarz), 4 markiert (gelb) */
+static word   cursorRow[2] = { 0xffff, 0xffff };
+static word   markedRows[2][64];
+static word   markedNum[2] = { 0, 0 };
 static word   patternMode = 0;            /* 0 = Filter, 1 = Gruppe waehlen */
 static word   selBuf[MAX_SEL];
 static byte   selFlag[MAX_SEL + 1];
@@ -439,7 +507,7 @@ static char   driveText[26][28];        /* Listentext "C: NAME" */
 static word   driveCount = 0;
 static word   attrInitial = 0;          /* Attribut-Bits beim Oeffnen des Dialogs */
 static word   attrCurrent = 0;          /* aktueller Stand der Haekchen (Status-Nachricht) */
-static word   listColorBlue = 0;        /* 1 = Listen blau/weiss, 0 = Standard */
+static word   listColorBlue = 0;        /* 1 = Norton-Farben, 0 = Standard */
 static word   showHidden = 0;           /* 1 = versteckte Dateien anzeigen (Optionen) */
 static word   lastSel[2] = { 0xffff, 0xffff }; /* zuletzt gezeichnete Zeile */
 static word   lastNum[2];                   /* Anzahl Auswahlen davor */
@@ -463,6 +531,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 #define VC_CMD_FULLSCREEN 9
 #define VC_CMD_OPEN      10
 #define VC_CMD_HIDDEN    11
+#define VC_CMD_DIRINFO   12
 #define VC_SEL_ALL       0
 #define VC_SEL_NONE      1
 #define VC_SEL_INVERT    2
@@ -490,6 +559,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 @message void MSG_VC_PROG_ADD();
 @message void MSG_VC_PROG_DEL();
 @message void MSG_VC_DO_NOTE();
+@message void MSG_VC_DO_DIRINFO();
 @message void MSG_VC_ENTER(word panel = cx);
 @message void MSG_VC_TAB(word panel = cx);
 @message void MSG_VC_LIST_RESIZED(word panel = cx);
@@ -507,6 +577,8 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 @message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_LEFT_DRIVE;
 @message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_RIGHT_DRIVE;
 @message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_NAME_MODE;
+@message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_LEFT_VIEW;
+@message (GEN_ITEM_GROUP_APPLY_MSG)   MSG_VC_RIGHT_VIEW;
 @message void MSG_VC_ATTR();
 @message void MSG_VC_DO_ATTR();
 @message (GEN_BOOLEAN_GROUP_STATUS_MSG) MSG_VC_ATTR_STATUS;
@@ -858,10 +930,10 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 @start Interface;
 
 @object GenPrimaryClass VCPrimary = {
-    GI_comp = @VCMenuFile, @VCMenuSel, @VCMenuView, @VCMenuSort, @VCMenuProg, @VCMenuOpt, @VCPanels, @VCStatus,
+    GI_comp = @VCMenuFile, @VCMenuLeft, @VCMenuRight, @VCMenuSel, @VCMenuView, @VCMenuSort, @VCMenuProg, @VCMenuOpt, @VCPanels, @VCStatus,
               @BottemBox,
               /* Dialoge (nur vom Programm zu oeffnen, daher ohne eigenen Knopf) */
-              @MkdirDlg, @RenameDlg, @PatDlg, @AttrDlg, @ViewDlg, @VCAboutDlg, @VCInfoDlg;
+              @MkdirDlg, @RenameDlg, @PatDlg, @AttrDlg, @ViewDlg, @VCAboutDlg, @VCInfoDlg, @DirInfoDlg;
     /* Wie ein Commander startet das Fenster bildschirmfuellend. Nach dem
      * Wiederherstellen nimmt es 90 Prozent des Desktops ein und kann frei
      * vergroessert/verkleinert werden; die Listen wachsen in beiden
@@ -878,7 +950,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 @object GenInteractionClass VCMenuFile = {
     GI_visMoniker = @K_MENU_FILE, @M_MENU_FILE;
     GI_comp = @TrOpen, @TrView, @TrEditText, @TrInfo, @TrCopy, @TrMove, @TrRename, @TrMkdir, @TrDelete, @TrAttr,
-              @TrDrive, @TrSwap, @TrRefresh, @TrAbout;
+              @TrDirInfo, @TrDrive, @TrSwap, @TrRefresh, @TrAbout;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GII_visibility = GIV_POPUP;
     ATTR_GEN_INTERACTION_GROUP_TYPE = (GIGT_FILE_MENU);
@@ -963,6 +1035,53 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 }
 
 /* ---- Menue Auswahl ---- */
+/* ---- Menues Links/Rechts: Ansicht je Fenster wie im Norton Commander ----
+ * Jede Seite hat ihre eigene GenItemGroup, die aktive Ansicht ist
+ * markiert. Nicht uebernommen aus dem NC-Menue: Komprimierte Datei
+ * und Verbinden (dafuer gibt es hier keine ehrliche Funktion). */
+@object GenInteractionClass VCMenuLeft = {
+    GI_visMoniker = @K_MENU_LEFT, @M_MENU_LEFT;
+    GI_comp = @VCLeftViewGroup;
+    GII_visibility = GIV_POPUP;
+}
+@object GenItemGroupClass VCLeftViewGroup = {
+    GI_comp = @VCLBrief, @VCLFull, @VCLWide, @VCLStatus, @VCLTree, @VCLQuick;
+    GIGI_selection = 0;
+    GIGI_applyMsg = MSG_VC_LEFT_VIEW;
+    GIGI_destination = process;
+    ATTR_GEN_ITEM_GROUP_SET_MODIFIED_ON_REDUNDANT_SELECTION;
+}
+@object GenItemClass VCLBrief = { GI_visMoniker = @K_PV_BRIEF, @M_PV_BRIEF; GII_identifier = 1; }
+@object GenItemClass VCLFull = { GI_visMoniker = @K_PV_FULL, @M_PV_FULL; GII_identifier = 0; }
+@object GenItemClass VCLWide = { GI_visMoniker = @K_PV_WIDE, @M_PV_WIDE; GII_identifier = 2; }
+@object GenItemClass VCLStatus = { GI_visMoniker = @K_PV_STATUS, @M_PV_STATUS; GII_identifier = 3; }
+@object GenItemClass VCLTree = { GI_visMoniker = @K_PV_TREE, @M_PV_TREE; GII_identifier = 4; }
+@object GenItemClass VCLQuick = { GI_visMoniker = @K_PV_QUICK, @M_PV_QUICK; GII_identifier = 5; }
+@object GenInteractionClass VCMenuRight = {
+    GI_visMoniker = @K_MENU_RIGHT, @M_MENU_RIGHT;
+    GI_comp = @VCRightViewGroup;
+    GII_visibility = GIV_POPUP;
+}
+@object GenItemGroupClass VCRightViewGroup = {
+    GI_comp = @VCRBrief, @VCRFull, @VCRWide, @VCRStatus, @VCRTree, @VCRQuick;
+    GIGI_selection = 0;
+    GIGI_applyMsg = MSG_VC_RIGHT_VIEW;
+    GIGI_destination = process;
+    ATTR_GEN_ITEM_GROUP_SET_MODIFIED_ON_REDUNDANT_SELECTION;
+}
+@object GenItemClass VCRBrief = { GI_visMoniker = @K_PV_BRIEF, @M_PV_BRIEF; GII_identifier = 1; }
+@object GenItemClass VCRFull = { GI_visMoniker = @K_PV_FULL, @M_PV_FULL; GII_identifier = 0; }
+@object GenItemClass VCRWide = { GI_visMoniker = @K_PV_WIDE, @M_PV_WIDE; GII_identifier = 2; }
+@object GenItemClass VCRStatus = { GI_visMoniker = @K_PV_STATUS, @M_PV_STATUS; GII_identifier = 3; }
+@object GenItemClass VCRTree = { GI_visMoniker = @K_PV_TREE, @M_PV_TREE; GII_identifier = 4; }
+@object GenItemClass VCRQuick = { GI_visMoniker = @K_PV_QUICK, @M_PV_QUICK; GII_identifier = 5; }
+/* dirinfo des aktiven Fensters anlegen/bearbeiten (Datei-Menue) */
+@object GenTriggerClass TrDirInfo = {
+    GI_visMoniker = @K_DIRINFO, @M_DIRINFO;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_DIRINFO;
+}
+
 @object GenInteractionClass VCMenuSel = {
     GI_visMoniker = @K_MENU_SELECT, @M_MENU_SEL;
     GI_comp = @TrSelAll, @TrSelNone, @TrSelInv, @TrSelGrp, @TrFilter,
@@ -1461,6 +1580,37 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     HINT_SEEK_REPLY_BAR;
 }
 
+/* ---- Dialog: Verzeichnisinfo (dirinfo) anlegen/bearbeiten ----
+ * Mehrzeiliges Textfeld wie die Benutzernotiz, nur groesser.
+ * Gespeichert wird als Datei DIRINFO im Verzeichnis des aktiven
+ * Fensters, in CP850 mit CR+LF (Norton-Commander-Format). */
+@object GenInteractionClass DirInfoDlg = {
+    GI_visMoniker = @M_DIRINFO;
+    GI_comp = @DirInfoText, @DirInfoOK, @DirInfoCancel;
+    GII_visibility = GIV_DIALOG;
+    GII_type = GIT_COMMAND;
+    GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
+    HINT_CENTER_WINDOW;
+}
+@object GenTextClass DirInfoText = {
+    GTXI_maxLength = 1900;
+    HINT_FIXED_SIZE = { SST_AVG_CHAR_WIDTHS | 52, SST_LINES_OF_TEXT | 10, 10 };
+    HINT_DEFAULT_FOCUS;
+}
+@object GenTriggerClass DirInfoOK = {
+    GI_visMoniker = @K_SAVE, @M_SAVE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_OK;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_DO_DIRINFO;
+    HINT_SEEK_REPLY_BAR;
+}
+@object GenTriggerClass DirInfoCancel = {
+    GI_visMoniker = @K_CANCEL, @M_CANCEL;
+    GI_attrs = @default | GA_KBD_SEARCH_PATH;
+    GI_kbdAccelerator = @specificUI ESCAPE;
+    ATTR_GEN_TRIGGER_INTERACTION_COMMAND = IC_DISMISS;
+    HINT_SEEK_REPLY_BAR;
+}
+
 /* ---- Dialog: Verzeichnis anlegen ---- */
 @object GenInteractionClass MkdirDlg = {
     GI_visMoniker = @M_MKDIR;
@@ -1855,7 +2005,7 @@ static word AddText(word n, word x, const char *t, word len)
     return n;
 }
 
-static char rowName[40], rowSize[16], rowDate[20];
+static char rowName[AUX_LEN], rowSize[16], rowDate[20];
 static optr FindListView(optr list);
 
 /* Sichtbare Breite einer Liste. Objekt-, Fenster- und Ansichtsgrenzen
@@ -1906,7 +2056,16 @@ static void SetRowMoniker(word panel, optr list, word item)
     /* Sehr schmale Liste: lieber Datum/Groesse auslassen als den Namen
      * auf wenige Zeichen zu quetschen. In normaler Panelbreite greift
      * das nicht; dort waechst die Namensspalte mit dem Fenster. */
-    if (nameW < 72) {
+    if (rowFormat == 1 || rowFormat == 3) {
+        /* Kurz: nur der Name, dafuer die ganze Panelbreite.
+         * Textzeile (Status/Baum/Quick): ebenfalls nur Text. */
+        showSize = FALSE; showDate = FALSE; nameW = avail;
+    } else if (rowFormat == 2) {
+        /* Breit: Name und Groesse, kein Datum, mehr Platz fuer Namen */
+        showDate = FALSE;
+        sizeX = (avail > colSizeW) ? (word)(avail - colSizeW) : 0;
+        nameW = (sizeX > COL_GAP) ? (word)(sizeX - COL_GAP) : avail;
+    } else if (nameW < 72) {
         showDate = FALSE;
         sizeX = (avail > colSizeW) ? (word)(avail - colSizeW) : 0;
         nameW = (sizeX > COL_GAP) ? (word)(sizeX - COL_GAP) : avail;
@@ -1927,9 +2086,15 @@ static void SetRowMoniker(word panel, optr list, word item)
     gsBuf[n++] = (byte)(uiPt >> 8);
     gsBuf[n++] = (byte)(rowFont & 0xff);            /* FontID               */
     gsBuf[n++] = (byte)(rowFont >> 8);
-    if (listColorBlue) {                            /* Textfarbe Weiss      */
+    if (listColorBlue) {
+        /* Norton-Farben: Dateien hellcyan, Verzeichnisse weiss,
+         * Ueberschriften gelb, alles auf tiefblauem Grund. Die
+         * Indizes sind die echten GEOS-Farben (color.h):
+         * C_BLUE=1, C_CYAN=3, C_LIGHT_CYAN=11, C_YELLOW=14. */
         gsBuf[n++] = GR_SET_TEXT_COLOR_INDEX;
-        gsBuf[n++] = C_WHITE;
+        gsBuf[n++] = (byte)(rowColor == 3 ? C_BLACK :
+                            rowColor == 2 || rowColor == 4 ? C_YELLOW :
+                            rowColor == 1 ? C_WHITE : C_LIGHT_CYAN);
     }
 
     n = AddText(n, 0, rowName, len);
@@ -2205,6 +2370,447 @@ static void InitFep(FileEnumParams *fep)
     fep->FEP_headerSize    = 0;
 }
 
+/***********************************************************************
+ *     Ansichten Status/Baumdiagramm/Quick View und dirinfo (1.3)
+ *
+ * Status, Baum und Quick View sind keine eigenen Fenster: Ihre
+ * Zeilen stehen in derselben dynamischen Liste wie die Dateien.
+ * So bleiben echter Rollbalken, Tastatur und Auswahlverhalten der
+ * Oberflaeche erhalten, und ein Fenster kann links Dateien und
+ * rechts zum Beispiel den Status zeigen. Die Zeilen liegen in
+ * einem Speicherblock je Fenster (auxMem): erst AUX_LINES
+ * Textzeilen, dahinter die Pfade der Baumzeilen. Ein fuehrendes
+ * Steuerzeichen in einer Zeile steuert nur die Farbe
+ * (1 = Ueberschrift gelb, 2 = Verzeichnis weiss) und wird beim
+ * Zeichnen entfernt.
+ ***********************************************************************/
+#define AUX_LINES 96
+#define TREE_MAX  64
+static MemHandle auxMem[2] = { 0, 0 };
+static word      auxRows[2] = { 0, 0 };
+static word GetSel(word p);
+static Boolean GetEntryCopy(word p, word idx, VCEntry *out);
+
+static void SetPanelView(word p, word mode);
+static Boolean IsFileView(word p)
+{
+    return panelView[p] == PV_FULL || panelView[p] == PV_BRIEF ||
+           panelView[p] == PV_WIDE;
+}
+static word PanelRows(word p)
+{
+    if (IsFileView(p)) return (word)(panels[p].count + panels[p].hasParent);
+    return auxRows[p];
+}
+static char *AuxBase(word p)
+{
+    if (!auxMem[p])
+        auxMem[p] = MemAlloc((AUX_LINES + TREE_MAX) * AUX_LEN,
+                             HF_SWAPABLE, HAF_STANDARD_NO_ERR);
+    return auxMem[p] ? (char *) MemLock(auxMem[p]) : (char *) 0;
+}
+static void AuxSet(word p, word i, const char *text)
+{
+    char *base, *d;
+    word n = 0;
+    if (i >= AUX_LINES) return;
+    base = AuxBase(p);
+    if (!base) return;
+    d = base + i * AUX_LEN;
+    while (text[n] && n < AUX_LEN - 1) { d[n] = text[n]; n++; }
+    d[n] = 0;
+    MemUnlock(auxMem[p]);
+}
+/* Zeile i in out kopieren (ohne Farb-Steuerzeichen); Farbe in rowColor */
+static void AuxGet(word p, word i, char *out)
+{
+    char *base, *src;
+    rowColor = 0;
+    out[0] = 0;
+    if (i >= AUX_LINES) return;
+    base = AuxBase(p);
+    if (!base) return;
+    src = base + i * AUX_LEN;
+    if (src[0] == 1 || src[0] == 2) { rowColor = (byte)(src[0] == 1 ? 2 : 1); src++; }
+    MyCpy(out, src);
+    MemUnlock(auxMem[p]);
+}
+static void TreePathSet(word p, word i, const char *path)
+{
+    char *base;
+    if (i >= TREE_MAX) return;
+    base = AuxBase(p);
+    if (!base) return;
+    MyCpy(base + (AUX_LINES + i) * AUX_LEN, path);
+    MemUnlock(auxMem[p]);
+}
+static void TreePathGet(word p, word i, char *out)
+{
+    char *base;
+    out[0] = 0;
+    if (i >= TREE_MAX) return;
+    base = AuxBase(p);
+    if (!base) return;
+    MyCpy(out, base + (AUX_LINES + i) * AUX_LEN);
+    MemUnlock(auxMem[p]);
+}
+
+/* ---- Zeichensatz fuer dirinfo und Quick View ----
+ * Dateien koennen aus drei Welten kommen: UTF-8 (moderner Rechner),
+ * CP850 (Norton Commander unter DOS) oder GEOS-Zeichensatz
+ * (Texteditor). Erkannt wird: gueltiges UTF-8 mit Mehrbyte-Zeichen
+ * gewinnt, sonst typische CP850-Umlautbytes, sonst bleibt der Text
+ * unveraendert (GEOS). Geschrieben wird dirinfo in CP850 mit
+ * CR+LF, damit auch der Norton Commander sie richtig liest. */
+static byte Utf8ToGeos(word cp)
+{
+    switch (cp) {
+    case 0xC4: return 0x80;   /* Ae */
+    case 0xD6: return 0x85;   /* Oe */
+    case 0xDC: return 0x86;   /* Ue */
+    case 0xE4: return 0x8A;   /* ae */
+    case 0xF6: return 0x9A;   /* oe */
+    case 0xFC: return 0x9F;   /* ue */
+    case 0xDF: return 0xA7;   /* sz */
+    case 0xE9: return 0x8E;   /* e mit Akut */
+    case 0xE8: return 0x8F;
+    case 0xE0: return 0x88;
+    case 0xE1: return 0x87;
+    case 0xC9: return 0x83;
+    }
+    return '?';
+}
+static byte Cp850ToGeos(byte b)
+{
+    switch (b) {
+    case 0x84: return 0x8A;   /* ae */
+    case 0x94: return 0x9A;   /* oe */
+    case 0x81: return 0x9F;   /* ue */
+    case 0x8E: return 0x80;   /* Ae */
+    case 0x99: return 0x85;   /* Oe */
+    case 0x9A: return 0x86;   /* Ue (CP850) */
+    case 0xE1: return 0xA7;   /* sz */
+    case 0x82: return 0x8E;   /* e Akut */
+    case 0x8A: return 0x8F;   /* e Gravis (CP850) */
+    }
+    return b;
+}
+static byte GeosToCp850(byte b)
+{
+    switch (b) {
+    case 0x8A: return 0x84;
+    case 0x9A: return 0x94;
+    case 0x9F: return 0x81;
+    case 0x80: return 0x8E;
+    case 0x85: return 0x99;
+    case 0x86: return 0x9A;
+    case 0xA7: return 0xE1;
+    case 0x8E: return 0x82;
+    case 0x8F: return 0x8A;
+    }
+    return b;
+}
+/* Rohbytes in GEOS-Text wandeln; Zeilenenden bleiben \n.
+ * Rueckgabe: Laenge in out. */
+static word TextToGeos(const byte *in, word len, char *out, word maxOut)
+{
+    word i = 0, o = 0;
+    Boolean utf8 = FALSE, cp850 = FALSE;
+    /* BOM ueberspringen */
+    if (len >= 3 && in[0] == 0xEF && in[1] == 0xBB && in[2] == 0xBF) i = 3;
+    /* Erkennung: ein gueltiges UTF-8-Paar genuegt als Hinweis */
+    {
+        word j;
+        for (j = i; j + 1 < len; j++) {
+            if ((in[j] & 0xE0) == 0xC0 && (in[j + 1] & 0xC0) == 0x80) utf8 = TRUE;
+            if (in[j] == 0x84 || in[j] == 0x94 || in[j] == 0x81 ||
+                in[j] == 0xE1) cp850 = TRUE;
+        }
+    }
+    while (i < len && o + 1 < maxOut) {
+        byte b = in[i];
+        if (b == 13) { out[o++] = '\n'; i++; if (i < len && in[i] == 10) i++; continue; }
+        if (b == 10) { out[o++] = '\n'; i++; continue; }
+        if (b == 9)  { out[o++] = ' '; i++; continue; }
+        if (b < 32)  { i++; continue; }
+        if (utf8 && (b & 0xE0) == 0xC0 && i + 1 < len &&
+            (in[i + 1] & 0xC0) == 0x80) {
+            word cp = (word)(((b & 0x1F) << 6) | (in[i + 1] & 0x3F));
+            out[o++] = (char) Utf8ToGeos(cp);
+            i += 2;
+            continue;
+        }
+        if (utf8 && b >= 0x80) { out[o++] = '?'; i++; continue; }
+        out[o++] = (char)(cp850 ? Cp850ToGeos(b) : b);
+        i++;
+    }
+    out[o] = 0;
+    return o;
+}
+/* GEOS-Text in Zeilen der Hilfsliste legen (lange Zeilen umbrechen).
+ * start = erste freie Zeile, Rueckgabe = naechste freie Zeile. */
+static word TextToAuxLines(word p, word start, const char *text)
+{
+    char line[AUX_LEN];
+    word i = 0, col = 0;
+    line[0] = 0;
+    while (text[i] && start < AUX_LINES) {
+        if (text[i] == '\n' || col >= AUX_LEN - 3) {
+            line[col] = 0;
+            AuxSet(p, start++, line);
+            col = 0; line[0] = 0;
+            if (text[i] == '\n') i++;
+            continue;
+        }
+        line[col++] = text[i++];
+    }
+    if ((col || !text[0]) && start < AUX_LINES) {
+        line[col] = 0;
+        AuxSet(p, start++, line);
+    }
+    return start;
+}
+
+/* dirinfo des Fensters lesen. Gefunden: Textzeilen ab start,
+ * Rueckgabe naechste Zeile; nicht gefunden: Rueckgabe 0. */
+static byte dirRaw[2048];
+static char dirText[2048];
+static word ReadDirInfoLines(word p, word start)
+{
+    static const char *names[3] = { "DIRINFO", "dirinfo", "Dirinfo" };
+    Panel *pn = &panels[p];
+    FileHandle fh = 0;
+    word k, got = 0;
+    dword size;
+    for (k = 0; k < 3 && !fh; k++) {
+        FilePushDir();
+        if (FileSetCurrentPath(pn->disk, pn->path))
+            fh = FileOpen(names[k], FILE_ACCESS_R | FILE_DENY_NONE);
+        FilePopDir();
+    }
+    if (!fh) return 0;
+    size = FileSize(fh);
+    if (size > sizeof(dirRaw) - 1) size = sizeof(dirRaw) - 1;
+    got = FileRead(fh, dirRaw, (word) size, FALSE);
+    FileClose(fh, FALSE);
+    if (got > size) got = 0;
+    TextToGeos(dirRaw, got, dirText, sizeof(dirText));
+    return TextToAuxLines(p, start, dirText);
+}
+
+/* ---- Status-Ansicht wie im Norton Commander ---- */
+static void BuildStatus(word p)
+{
+    Panel *pn = &panels[p];
+    DiskInfoStruct info;
+    char line[AUX_LEN], lbl[16], vol[40];
+    char *d;
+    word i = 0, files = 0, dirs = 0, next;
+    dword bytes = 0;
+    VCEntry *e;
+
+    if (pn->mem && pn->count) {
+        e = (VCEntry *) MemLock(pn->mem);
+        for (i = 0; i < pn->count; i++) {
+            if (e[i].DFIS_attributes & FA_SUBDIR) dirs++;
+            else { files++; bytes += e[i].DFIS_fileSize; }
+        }
+        MemUnlock(pn->mem);
+    }
+    i = 0;
+    line[0] = 1; MyCpy(line + 1, T("Status", "Info")); AuxSet(p, i++, line);
+    AuxSet(p, i++, "GEOS Commander 1.3");
+    DriveLabel((word) DiskGetDrive(pn->disk), lbl);
+    d = MyCpy(line, lbl); MyCpy(d, pn->path); AuxSet(p, i++, line);
+    AuxSet(p, i++, "");
+    if (!DiskGetVolumeInfo(pn->disk, &info)) {
+        d = PutNum(line, (dword) info.DIS_totalSpace);
+        MyCpy(d, T(" Byte gesamt auf ", " bytes total on "));
+        MyCat(line, lbl); AuxSet(p, i++, line);
+        d = PutNum(line, (dword) info.DIS_freeSpace);
+        MyCpy(d, T(" Byte frei", " bytes free")); AuxSet(p, i++, line);
+    }
+    vol[0] = 0;
+    DiskGetVolumeName(pn->disk, vol);
+    if (vol[0]) {
+        d = MyCpy(line, T("Datentr\212ger: ", "Volume: "));
+        MyCpy(d, vol); AuxSet(p, i++, line);
+    }
+    AuxSet(p, i++, "");
+    d = PutNum(line, files);
+    MyCpy(d, T(" Dateien und ", " files and "));
+    d = line + MyLen(line); d = PutNum(d, dirs);
+    MyCpy(d, T(" Verzeichnisse", " directories")); AuxSet(p, i++, line);
+    d = MyCpy(line, T("belegen ", "use "));
+    d = PutNum(d, bytes);
+    MyCpy(d, T(" Byte in diesem Ordner", " bytes in this folder"));
+    AuxSet(p, i++, line);
+    AuxSet(p, i++, "");
+    line[0] = 1;
+    MyCpy(line + 1, T("Verzeichnisinformation", "Directory information"));
+    AuxSet(p, i++, line);
+    next = ReadDirInfoLines(p, i);
+    if (next) i = next;
+    else AuxSet(p, i++, T("Keine \"dirinfo\"-Datei in diesem Verzeichnis.",
+                          "No \"dirinfo\" file in this directory."));
+    auxRows[p] = i;
+}
+
+/* ---- Baumdiagramm: Verzeichnisse ab Wurzel, Enter wechselt ---- */
+static word treeRows;
+static word EnumDir(DiskHandle disk, const char *path, MemHandle *hp);
+static void TreeWalk(word p, const char *path, word depth)
+{
+    /* Zeile/Name statisch: Sie werden vor dem Rekursionsaufruf
+     * fertig benutzt, so bleibt der Stapel je Ebene klein. Die
+     * Namen liegen flach im Heap (je 36 Zeichen). Eingelesen wird
+     * mit EnumDir, demselben Weg wie beim rekursiven Kopieren. */
+    static char line[AUX_LEN], oneName[FILE_LONGNAME_BUFFER_SIZE];
+    MemHandle buf = 0, nameMem;
+    word n, i, j, cnt = 0;
+    VCEntry *e;
+    char *names;
+    char child[PATHBUF];
+    char *d;
+
+    if (depth > 4 || treeRows >= TREE_MAX) return;
+    n = EnumDir(panels[p].disk, path, &buf);
+    if (!buf) return;
+    nameMem = MemAlloc(40 * FILE_LONGNAME_BUFFER_SIZE,
+                       HF_SWAPABLE, HAF_STANDARD_NO_ERR);
+    if (!nameMem) { MemFree(buf); return; }
+    names = (char *) MemLock(nameMem);
+    if (n) {
+        e = (VCEntry *) MemLock(buf);
+        for (i = 0; i < n && cnt < 40; i++) {
+            if (!(e[i].DFIS_attributes & FA_SUBDIR)) continue;
+            if (!showHidden && (e[i].DFIS_attributes & FA_HIDDEN)) continue;
+            if (e[i].DFIS_name[0] == '.') continue;   /* . und .. nie */
+            e[i].DFIS_name[35] = 0;
+            MyCpy(names + cnt * FILE_LONGNAME_BUFFER_SIZE, e[i].DFIS_name);
+            cnt++;
+        }
+        MemUnlock(buf);
+    }
+    MemFree(buf);
+    /* Namen einfach sortieren (Einfuegesortierung, wenige Eintraege) */
+    for (i = 1; i < cnt; i++) {
+        MyCpy(oneName, names + i * FILE_LONGNAME_BUFFER_SIZE);
+        for (j = i; j > 0 &&
+             CmpNoCase(names + (j - 1) * FILE_LONGNAME_BUFFER_SIZE,
+                       oneName) > 0; j--)
+            MyCpy(names + j * FILE_LONGNAME_BUFFER_SIZE,
+                  names + (j - 1) * FILE_LONGNAME_BUFFER_SIZE);
+        MyCpy(names + j * FILE_LONGNAME_BUFFER_SIZE, oneName);
+    }
+    MemUnlock(nameMem);
+    for (i = 0; i < cnt && treeRows < TREE_MAX; i++) {
+        names = (char *) MemLock(nameMem);
+        MyCpy(oneName, names + i * FILE_LONGNAME_BUFFER_SIZE);
+        MemUnlock(nameMem);
+        JoinPath(child, path, oneName);
+        d = line;
+        *d++ = 2;                              /* Verzeichnis: weiss */
+        for (j = 0; j < depth && d < line + AUX_LEN - 40; j++) {
+            *d++ = ' '; *d++ = ' ';
+        }
+        MyCpy(d, oneName);
+        AuxSet(p, treeRows, line);
+        TreePathSet(p, treeRows, child);
+        treeRows++;
+        TreeWalk(p, child, (word)(depth + 1));
+    }
+    MemFree(nameMem);
+}
+static void BuildTree(word p)
+{
+    char line[AUX_LEN], lbl[16];
+    char *d;
+    treeRows = 0;
+    DriveLabel((word) DiskGetDrive(panels[p].disk), lbl);
+    line[0] = 1;
+    d = MyCpy(line + 1, T("Baumdiagramm ", "Tree "));
+    MyCpy(d, lbl);
+    AuxSet(p, treeRows, line);
+    TreePathSet(p, treeRows, "\\");
+    treeRows++;
+    TreeWalk(p, "\\", 1);
+    auxRows[p] = treeRows;
+}
+
+/* ---- Quick View: Vorschau der Auswahl im anderen Fenster ---- */
+static void BuildQuick(word p)
+{
+    word other = (word)(1 - p), i = 0, n;
+    char line[AUX_LEN];
+    char *d;
+    VCEntry ent;
+
+    line[0] = 1; MyCpy(line + 1, "Quick View"); AuxSet(p, i++, line);
+    if (!IsFileView(other)) {
+        AuxSet(p, i++, T("Das andere Fenster zeigt keine Dateiliste.",
+                         "The other panel shows no file list."));
+        auxRows[p] = i;
+        return;
+    }
+    n = GetSel(other);
+    if (!n || !GetEntryCopy(other, selBuf[0], &ent)) {
+        AuxSet(p, i++, T("Keine Datei gew\212hlt.", "No file selected."));
+        auxRows[p] = i;
+        return;
+    }
+    line[0] = 2; MyCpy(line + 1, DisplayName(&ent)); AuxSet(p, i++, line);
+    if (ent.DFIS_attributes & FA_SUBDIR) {
+        AuxSet(p, i++, T("Verzeichnis", "Directory"));
+        d = MyCpy(line, T("Datum: ", "Date: "));
+        PutDateTime(d, ent.DFIS_modTimeDate, TRUE);
+        AuxSet(p, i++, line);
+        auxRows[p] = i;
+        return;
+    }
+    d = PutNum(line, ent.DFIS_fileSize);
+    MyCpy(d, " Bytes"); AuxSet(p, i++, line);
+    d = MyCpy(line, T("Datum: ", "Date: "));
+    PutDateTime(d, ent.DFIS_modTimeDate, TRUE);
+    AuxSet(p, i++, line);
+    AuxSet(p, i++, "");
+    /* Textanfang lesen; Binaerdateien nur mit Dateiinfo zeigen */
+    {
+        FileHandle fh = 0;
+        word got = 0, k;
+        Boolean binary = FALSE;
+        FilePushDir();
+        if (FileSetCurrentPath(panels[other].disk, panels[other].path))
+            fh = FileOpen(ent.DFIS_name, FILE_ACCESS_R | FILE_DENY_NONE);
+        FilePopDir();
+        if (fh) {
+            got = FileRead(fh, dirRaw, sizeof(dirRaw) - 1, FALSE);
+            FileClose(fh, FALSE);
+            if (got > sizeof(dirRaw) - 1) got = 0;
+        }
+        for (k = 0; k < got; k++) if (dirRaw[k] == 0) binary = TRUE;
+        if (!fh)
+            AuxSet(p, i++, T("Datei nicht lesbar.", "File cannot be read."));
+        else if (binary)
+            AuxSet(p, i++, T("(Bin\212rdatei, keine Textvorschau)",
+                             "(binary file, no text preview)"));
+        else {
+            TextToGeos(dirRaw, got, dirText, sizeof(dirText));
+            i = TextToAuxLines(p, i, dirText);
+        }
+    }
+    auxRows[p] = i;
+}
+
+/* Hilfszeilen zur Ansicht aufbauen (Datei-Ansichten brauchen keine) */
+static void BuildAux(word p)
+{
+    auxRows[p] = 0;
+    if (panelView[p] == PV_STATUS) BuildStatus(p);
+    else if (panelView[p] == PV_TREE) BuildTree(p);
+    else if (panelView[p] == PV_QUICK) BuildQuick(p);
+}
+
 /* Verzeichnis einlesen, filtern, sortieren und Liste aktualisieren */
 static void LoadPanel(word p)
 {
@@ -2302,11 +2908,19 @@ static void LoadPanel(word p)
     }
 
     UpdatePath(p);
-    @call l::MSG_GEN_DYNAMIC_LIST_INITIALIZE(pn->count + pn->hasParent);
+    BuildAux(p);
+    @call l::MSG_GEN_DYNAMIC_LIST_INITIALIZE(PanelRows(p));
     @call l::MSG_GEN_ITEM_GROUP_SET_NONE_SELECTED(FALSE);
     lastSel[p] = 0xffff;
     lastNum[p] = 0;
+    cursorRow[p] = 0xffff;
+    markedNum[p] = 0;
     if (p == activePanel) UpdateStatus(0);
+    /* Zeigt die andere Seite Quick View, folgt sie diesem Fenster */
+    if (panelView[1 - p] == PV_QUICK) {
+        BuildAux(1 - p);
+        @call ListOf(1 - p)::MSG_GEN_DYNAMIC_LIST_INITIALIZE(PanelRows(1 - p));
+    }
 }
 
 static void RefreshBoth(void) { LoadPanel(0); LoadPanel(1); }
@@ -2444,6 +3058,7 @@ static void ShowInfo(word p, word idx)
 static void SelStatus(word p, word numSel, word first)
 {
     char *d;
+    if (!IsFileView(p)) { UpdateStatus(0); return; }
     if (numSel == 1 && GetEntryCopy(p, first, &infoEntry)) {
         d = txtBuf;
         d = MyCpy(d, DisplayName(&infoEntry));
@@ -3217,17 +3832,41 @@ static word FindProg(const char *path, word *freeSlot)
     return PROG_SLOTS;
 }
 
+/* Norton-Farben: Cursorzeile schwarz auf cyan Balken, markierte
+ * Dateien gelb (wie im Norton Commander). Die Liste selbst faerbt
+ * nur den Balken; die Schriftfarbe steckt im Zeilen-Moniker. */
+static void ApplyRowMarkColor(word p, word item)
+{
+    word i;
+    if (!listColorBlue) return;
+    if (item == cursorRow[p]) { rowColor = 3; return; }
+    for (i = 0; i < markedNum[p]; i++)
+        if (markedRows[p][i] == item) { rowColor = 4; return; }
+}
 static void QueryItem(word p, optr list, word item)
 {
     Panel *pn = &panels[p];
     VCEntry *base, *e;
 
     rowName[0] = rowSize[0] = rowDate[0] = 0;
+    rowColor = 0;
+    if (!IsFileView(p)) {
+        rowFormat = 3;
+        AuxGet(p, item, rowName);
+        ApplyRowMarkColor(p, item);
+        ApplyRowMarkColor(p, item);
+    SetRowMoniker(p, list, item);
+        return;
+    }
+    rowFormat = (panelView[p] == PV_BRIEF) ? 1 :
+                (panelView[p] == PV_WIDE) ? 2 : 0;
     if (pn->hasParent && item == 0) {
+        rowColor = 1;
         MyCpy(rowName, "[..]");
     } else if (pn->mem) {
         base = (VCEntry *) MemLock(pn->mem);
         e = EntryAt(pn, base, item);
+        if (e->DFIS_attributes & FA_SUBDIR) rowColor = 1;
         SplitEntry(e, rowName, rowSize, rowDate);
         MemUnlock(pn->mem);
     }
@@ -3242,6 +3881,17 @@ static void OpenItem(word p, word item)
     char *s;
 
     activePanel = p;
+    if (panelView[p] == PV_TREE) {
+        /* Baumdiagramm: Enter/Doppelklick wechselt in das
+         * gewaehlte Verzeichnis und zeigt dort wieder Dateien. */
+        TreePathGet(p, item, srcBuf);
+        if (srcBuf[0]) {
+            MyCpy(pn->path, srcBuf);
+            SetPanelView(p, PV_FULL);
+        }
+        return;
+    }
+    if (!IsFileView(p)) return;      /* Status/Quick View: nur Anzeige */
     if (pn->hasParent && item == 0) {
         s = pn->path + MyLen(pn->path);
         while (s > pn->path && *s != '\\') s--;
@@ -3282,9 +3932,105 @@ static void SetSel(word p, word n)
 
 static word NeedSel(void)
 {
-    word n = GetSel(activePanel);
+    word n;
+    if (!IsFileView(activePanel)) {
+        Notice1(T("In dieser Ansicht gibt es keine Dateiauswahl. Bitte links/rechts auf Kurz, Voll oder Breit schalten.",
+                  "This view has no file selection. Please switch the panel to Brief, Full or Wide."));
+        return 0;
+    }
+    n = GetSel(activePanel);
     if (n == 0) Notice1(msgNoSel);
     return n;
+}
+
+/* Auswahl eines Fensters fuer die Norton-Farben merken und die
+ * betroffenen Zeilen neu zeichnen lassen (alte und neue Markierung). */
+static void NoteSelection(word p, word numSel, word selection)
+{
+    static word oldRows[65];
+    word oldNum = 0, i, n;
+    if (cursorRow[p] != 0xffff) oldRows[oldNum++] = cursorRow[p];
+    for (i = 0; i < markedNum[p] && oldNum < 65; i++)
+        oldRows[oldNum++] = markedRows[p][i];
+    cursorRow[p] = numSel ? selection : 0xffff;
+    markedNum[p] = 0;
+    if (numSel > 1) {
+        n = GetSel(p);
+        for (i = 0; i < n && markedNum[p] < 64; i++)
+            markedRows[p][markedNum[p]++] = selBuf[i];
+    }
+    if (!listColorBlue) return;
+    for (i = 0; i < oldNum; i++) QueryItem(p, ListOf(p), oldRows[i]);
+    if (cursorRow[p] != 0xffff) QueryItem(p, ListOf(p), cursorRow[p]);
+    for (i = 0; i < markedNum[p]; i++)
+        QueryItem(p, ListOf(p), markedRows[p][i]);
+    RedrawList(p, selection, numSel);
+}
+
+/* Dateioperationen brauchen eine Datei-Ansicht (Kurz/Voll/Breit).
+ * In Status/Baum/Quick View erklaert eine Meldung das, statt dass
+ * eine Textzeile als Datei missverstanden wird. */
+static Boolean NeedFileView(void)
+{
+    if (IsFileView(activePanel)) return TRUE;
+    Notice1(T("In dieser Ansicht gibt es keine Dateiauswahl. Bitte links/rechts auf Kurz, Voll oder Breit schalten.",
+              "This view has no file selection. Please switch the panel to Brief, Full or Wide."));
+    return FALSE;
+}
+
+/* Ansicht eines Fensters setzen, merken und neu aufbauen.
+ * Die Auswahl bleibt in Datei-Ansichten erhalten, damit man
+ * zwischen Kurz/Voll/Breit wechseln kann, ohne sie zu verlieren. */
+static void SetPanelView(word p, word mode)
+{
+    static word savedSel[MAX_SEL];
+    word n = 0, i;
+    if (mode > PV_QUICK) return;
+    if (IsFileView(p) && mode <= PV_WIDE) {
+        n = GetSel(p);
+        for (i = 0; i < n; i++) savedSel[i] = selBuf[i];
+    }
+    panelView[p] = mode;
+    InitFileWriteInteger(msgIniSect, p ? "rightview" : "leftview", mode);
+    InitFileCommit();
+    if (p == 0)
+        @call VCLeftViewGroup::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(mode, FALSE);
+    else
+        @call VCRightViewGroup::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(mode, FALSE);
+    LoadPanel(p);
+    if (n) {
+        for (i = 0; i < n; i++) selBuf[i] = savedSel[i];
+        SetSel(p, n);
+    }
+    activePanel = p;
+    SetStatus(mode == PV_BRIEF ? T("Ansicht: Kurz", "View: Brief") :
+              mode == PV_WIDE  ? T("Ansicht: Breit", "View: Wide") :
+              mode == PV_STATUS ? T("Ansicht: Status", "View: Info") :
+              mode == PV_TREE  ? T("Ansicht: Baumdiagramm (Enter wechselt)",
+                                    "View: Tree (Enter changes directory)") :
+              mode == PV_QUICK ? "Quick View" :
+                                 T("Ansicht: Voll", "View: Full"));
+}
+
+/* dirinfo des aktiven Fensters im Dialog zeigen (leer, wenn keine da) */
+static word dirInfoPanel = 0;
+static void OpenDirInfo(void)
+{
+    word rows;
+    dirInfoPanel = activePanel;
+    dirText[0] = 0;
+    rows = ReadDirInfoLines(dirInfoPanel, 0);
+    (void) rows;
+    /* ReadDirInfoLines fuellt dirText; Zeilenenden fuer das
+     * Textfeld von \n auf \r bringen. */
+    {
+        word i;
+        for (i = 0; dirText[i]; i++) if (dirText[i] == '\n') dirText[i] = '\r';
+    }
+    @call DirInfoText::MSG_VIS_TEXT_REPLACE_ALL_PTR(dirText, 0);
+    @call DirInfoDlg::MSG_GEN_INTERACTION_INITIATE();
+    @call DirInfoText::MSG_VIS_TEXT_REPLACE_ALL_PTR(dirText, 0);
+    @call DirInfoText::MSG_META_GRAB_FOCUS_EXCL();
 }
 
 /***********************************************************************
@@ -3436,7 +4182,19 @@ static void NormalizePanel(word p)
     if (!InitFileReadInteger(msgIniSect, "namemode", &color) && color <= NAME_WIN)
         nameMode = color;
     @call VCNameGroup::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(nameMode, FALSE);
-    if (!InitFileReadInteger(msgIniSect, "listcolor", &color) && color) {
+    /* Ansichten links/rechts (ohne Eintrag: Voll) */
+    for (p = 0; p < 2; p++) {
+        panelView[p] = PV_FULL;
+        if (!InitFileReadInteger(msgIniSect, p ? "rightview" : "leftview",
+                                 &color) && color <= PV_QUICK)
+            panelView[p] = color;
+    }
+    @call VCLeftViewGroup::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(panelView[0], FALSE);
+    @call VCRightViewGroup::MSG_GEN_ITEM_GROUP_SET_SINGLE_SELECTION(panelView[1], FALSE);
+    /* Norton-Farben: neuer Schluessel nortoncolors, alter listcolor
+     * wird als Rueckfall gelesen, damit Einstellungen erhalten bleiben. */
+    if ((!InitFileReadInteger(msgIniSect, "nortoncolors", &color) && color) ||
+        (!InitFileReadInteger(msgIniSect, "listcolor", &color) && color)) {
         listColorBlue = 1;
         @call LeftList::MSG_VC_SET_LIST_COLORS(1);
         @call RightList::MSG_VC_SET_LIST_COLORS(1);
@@ -3449,8 +4207,10 @@ static void NormalizePanel(word p)
 @method VCProcessClass, MSG_GEN_PROCESS_CLOSE_APPLICATION
 {
     word p;
-    for (p = 0; p < 2; p++)
+    for (p = 0; p < 2; p++) {
         if (panels[p].mem) { MemFree(panels[p].mem); panels[p].mem = 0; }
+        if (auxMem[p]) { MemFree(auxMem[p]); auxMem[p] = 0; }
+    }
     ExitRowMetrics();
     if (viewMem) { MemFree(viewMem); viewMem = 0; }
     return @callsuper();
@@ -3458,8 +4218,26 @@ static void NormalizePanel(word p)
 
 @method VCProcessClass, MSG_VC_LEFT_QUERY   { QueryItem(0, list, item); }
 @method VCProcessClass, MSG_VC_RIGHT_QUERY  { QueryItem(1, list, item); }
-@method VCProcessClass, MSG_VC_LEFT_APPLY   { activePanel = 0; SelStatus(0, numSelections, selection); if (listColorBlue) RedrawList(0, selection, numSelections); }
-@method VCProcessClass, MSG_VC_RIGHT_APPLY  { activePanel = 1; SelStatus(1, numSelections, selection); if (listColorBlue) RedrawList(1, selection, numSelections); }
+@method VCProcessClass, MSG_VC_LEFT_APPLY
+{
+    activePanel = 0; SelStatus(0, numSelections, selection);
+    NoteSelection(0, numSelections, selection);
+    if (panelView[1] == PV_QUICK) {
+        BuildAux(1);
+        @call RightList::MSG_GEN_DYNAMIC_LIST_INITIALIZE(PanelRows(1));
+    }
+}
+@method VCProcessClass, MSG_VC_RIGHT_APPLY
+{
+    activePanel = 1; SelStatus(1, numSelections, selection);
+    NoteSelection(1, numSelections, selection);
+    if (panelView[0] == PV_QUICK) {
+        BuildAux(0);
+        @call LeftList::MSG_GEN_DYNAMIC_LIST_INITIALIZE(PanelRows(0));
+    }
+}
+@method VCProcessClass, MSG_VC_LEFT_VIEW  { SetPanelView(0, selection); }
+@method VCProcessClass, MSG_VC_RIGHT_VIEW { SetPanelView(1, selection); }
 @method VCProcessClass, MSG_VC_LEFT_OPEN    { OpenItem(0, selection); }
 @method VCProcessClass, MSG_VC_RIGHT_OPEN   { OpenItem(1, selection); }
 @method VCProcessClass, MSG_VC_CMD
@@ -3503,11 +4281,11 @@ static void NormalizePanel(word p)
         listColorBlue = listColorBlue ? 0 : 1;
         @call LeftList::MSG_VC_SET_LIST_COLORS(listColorBlue);
         @call RightList::MSG_VC_SET_LIST_COLORS(listColorBlue);
-        InitFileWriteInteger(msgIniSect, "listcolor", listColorBlue);
+        InitFileWriteInteger(msgIniSect, "nortoncolors", listColorBlue);
         InitFileCommit();
         RefreshBoth();
-        SetStatus(listColorBlue ? T("Listenfarben: blau/wei\247", "List colors: blue/white")
-                                : T("Listenfarben: Standard", "List colors: standard"));
+        SetStatus(listColorBlue ? T("Norton-Farben ein", "Norton colors on")
+                                : T("Farben: Standard", "Colors: standard"));
         break;
     case VC_CMD_HIDDEN:
         /* Versteckte Dateien ein-/ausblenden und Zustand merken.
@@ -3520,6 +4298,9 @@ static void NormalizePanel(word p)
         SetStatus(showHidden
             ? T("Versteckte Dateien werden angezeigt", "Hidden files are shown")
             : T("Versteckte Dateien sind ausgeblendet", "Hidden files are hidden"));
+        break;
+    case VC_CMD_DIRINFO:
+        OpenDirInfo();
         break;
     case VC_CMD_ABOUT:
         @call VCAboutDlg::MSG_GEN_INTERACTION_INITIATE();
@@ -3554,8 +4335,8 @@ static void NormalizePanel(word p)
     for (p = 0; p < 2; p++) {
         n = GetSel(p);
         for (i = 0; i < n; i++) savedSel[i] = selBuf[i];
-        @call ListOf(p)::MSG_GEN_DYNAMIC_LIST_INITIALIZE(
-            panels[p].count + panels[p].hasParent);
+        BuildAux(p);
+        @call ListOf(p)::MSG_GEN_DYNAMIC_LIST_INITIALIZE(PanelRows(p));
         for (i = 0; i < n; i++) selBuf[i] = savedSel[i];
         SetSel(p, n);
     }
@@ -3680,7 +4461,8 @@ static Boolean ListKey(word panel, word character, word flags)
     @callsuper();
 }
 
-/* Listenfarben setzen: blauer Hintergrund, weisse Schrift.  Die Hinweise
+/* Norton-Farben setzen: tiefblauer Grund, hellcyan Schrift,
+ * Auswahl als cyan Balken mit schwarzer Schrift (wie NC).  Die Hinweise
  * wirken auf die Zeilen; zusaetzlich bekommt der umgebende View die
  * Hintergrundfarbe Blau (fuer die leere Flaeche unter den Eintraegen). */
 @method VCListClass, MSG_VC_SET_LIST_COLORS
@@ -3698,14 +4480,14 @@ static Boolean ListKey(word panel, word character, word flags)
         if (bg) {
             bg->BC_unselectedColor1 = C_BLUE;
             bg->BC_unselectedColor2 = C_BLUE;
-            bg->BC_selectedColor1 = C_LIGHT_BLUE;
-            bg->BC_selectedColor2 = C_LIGHT_BLUE;
+            bg->BC_selectedColor1 = C_CYAN;
+            bg->BC_selectedColor2 = C_CYAN;
         }
         tc = (TextColors *) ObjVarAddData(oself, HINT_GADGET_TEXT_COLOR,
                                           sizeof(TextColors));
         if (tc) {
-            tc->TC_unselectedColor = C_WHITE;
-            tc->TC_selectedColor = C_WHITE;
+            tc->TC_unselectedColor = C_LIGHT_CYAN;
+            tc->TC_selectedColor = C_BLACK;
         }
         if (v) {
             if (!(savedViewColorSet & (1 << pi))) {
@@ -3748,13 +4530,62 @@ static Boolean ListKey(word panel, word character, word flags)
     else     SetStatus(T("Benutzernotiz gespeichert", "User note saved"));
 }
 
+/* dirinfo speichern: GEOS-Text aus dem Dialog in CP850 mit
+ * CR+LF wandeln und als native DOS-Datei DIRINFO schreiben
+ * (FCF_NATIVE = ohne GEOS-Kopf, wie der Norton Commander). */
+@method VCProcessClass, MSG_VC_DO_DIRINFO
+{
+    static char saveBuf[2048];
+    word i, o = 0, len;
+    FileHandle fh;
+    Panel *pn = &panels[dirInfoPanel];
+
+    @call DirInfoText::MSG_VIS_TEXT_GET_ALL_PTR(dirText);
+    @call DirInfoDlg::MSG_GEN_GUP_INTERACTION_COMMAND(IC_INTERACTION_COMPLETE);
+    len = MyLen(dirText);
+    for (i = 0; i < len && o + 2 < sizeof(saveBuf); i++) {
+        byte b = (byte) dirText[i];
+        if (b == '\r' || b == '\n') {
+            if (b == '\r' && i + 1 < len && dirText[i + 1] == '\n') i++;
+            saveBuf[o++] = '\r'; saveBuf[o++] = '\n';
+        } else {
+            saveBuf[o++] = (char) GeosToCp850(b);
+        }
+    }
+    if (o && saveBuf[o - 1] != '\n' && o + 2 < sizeof(saveBuf)) {
+        saveBuf[o++] = '\r'; saveBuf[o++] = '\n';
+    }
+    FilePushDir();
+    fh = 0;
+    if (FileSetCurrentPath(pn->disk, pn->path))
+        fh = FileCreate("DIRINFO",
+                        FCF_NATIVE | FILE_CREATE_TRUNCATE |
+                        FILE_ACCESS_W | FILE_DENY_RW, 0);
+    if (fh) {
+        if (o) FileWrite(fh, saveBuf, o, FALSE);
+        FileClose(fh, FALSE);
+    }
+    FilePopDir();
+    if (!fh) {
+        Error(T("dirinfo konnte nicht gespeichert werden (Schreibschutz?): \\001",
+                "dirinfo could not be saved (write-protected?): \\001"),
+              pn->path);
+        return;
+    }
+    SetStatus(T("dirinfo gespeichert", "dirinfo saved"));
+    LoadPanel(dirInfoPanel);
+    if (panelView[1 - dirInfoPanel] == PV_STATUS) LoadPanel(1 - dirInfoPanel);
+}
+
 @method VCProcessClass, MSG_VC_PROG_RUN { RunProg(slot); }
 
 /* Das im aktiven Fenster gewaehlte GEOS-Programm ins Menue aufnehmen */
 @method VCProcessClass, MSG_VC_PROG_ADD
 {
-    word n = GetSel(activePanel), i, slot;
+    word n, i, slot;
     char key[12];
+    if (!NeedFileView()) return;
+    n = GetSel(activePanel);
 
     if (n == 0 || !GetEntryCopy(activePanel, selBuf[0], &infoEntry)) {
         Notice1(T("Bitte zuerst ein GEOS-Programm in der Liste w\212hlen.",
@@ -3783,14 +4614,16 @@ static Boolean ListKey(word panel, word character, word flags)
     InitFileWriteString(msgIniSect, key, progBuf);
     InitFileCommit();
     RefreshProgMenu(VUM_NOW);
-    SetStatus(T("Zum Men\237 Programme hinzugef\237gt", "Added to the Programs menu"));
+    SetStatus(T("Zum Benutzermen\237 hinzugef\237gt", "Added to the user menu"));
 }
 
 /* Eintrag des gewaehlten Programms wieder aus dem Menue nehmen */
 @method VCProcessClass, MSG_VC_PROG_DEL
 {
-    word n = GetSel(activePanel), i, slot;
+    word n, i, slot;
     char key[12];
+    if (!NeedFileView()) return;
+    n = GetSel(activePanel);
 
     if (n == 0 || !GetEntryCopy(activePanel, selBuf[0], &infoEntry)) {
         Notice1(T("Bitte das Programm in der Liste w\212hlen.",
@@ -3804,7 +4637,7 @@ static Boolean ListKey(word panel, word character, word flags)
         InitFileDeleteEntry(msgIniSect, key);
         InitFileCommit();
         RefreshProgMenu(VUM_NOW);
-        SetStatus(T("Aus dem Men\237 Programme entfernt", "Removed from the Programs menu"));
+        SetStatus(T("Aus dem Benutzermen\237 entfernt", "Removed from the user menu"));
         return;
     }
     Notice(T("Ist nicht im Men\237: \001", "Not in the menu: \001"), DisplayName(&infoEntry));
@@ -3900,6 +4733,7 @@ static void DoCompare(word mode)
 {
     Panel *pn;
     word i, n, m;
+    if (!NeedFileView()) return;
 
     switch (cmd) {
     case VC_SEL_ALL:
@@ -3937,7 +4771,7 @@ static void DoCompare(word mode)
     }
 }
 
-@method VCProcessClass, MSG_VC_CMP { DoCompare(mode); }
+@method VCProcessClass, MSG_VC_CMP { if (IsFileView(0) && IsFileView(1)) DoCompare(mode); else Notice1(T("Vergleichen braucht links und rechts eine Datei-Ansicht.", "Comparing needs a file view on both sides.")); }
 
 @method VCProcessClass, MSG_VC_DO_PATTERN
 {
@@ -4124,6 +4958,7 @@ static Boolean DoTransfer(Boolean move)
     char *t, lbl[16];
     Boolean sameDir;
 
+    if (!IsFileView(s)) { NeedFileView(); return FALSE; }
     if (n == 0 || !sp->mem) { Notice1(msgNoSel); return FALSE; }
 
     sameDir = (sp->disk == dp->disk && CmpNoCase(sp->path, dp->path) == 0);
@@ -4196,6 +5031,7 @@ static Boolean DoTransfer(Boolean move)
     word n = GetSel(activePanel), i, done = 0, err = 0, dirs = 0;
     VCEntry *base, *e;
     char num[12];
+    if (!NeedFileView()) return;
 
     if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
     PutNum(num, n);
@@ -4257,8 +5093,10 @@ static void SetRenameTexts(void)
 
 @method VCProcessClass, MSG_VC_RENAME
 {
-    word n = GetSel(activePanel), i;
+    word n, i;
     char scratch[FILE_LONGNAME_BUFFER_SIZE + 4];
+    if (!NeedFileView()) return;
+    n = GetSel(activePanel);
     if (n != 1) {
         Notice1(n == 0 ? msgNoSel : T("Bitte genau einen Eintrag w\212hlen.",
                                           "Please select exactly one entry."));
@@ -4345,6 +5183,7 @@ static void SetRenameTexts(void)
     Panel *sp = &panels[activePanel];
     word n = GetSel(activePanel), bits = 0;
     VCEntry *base, *e;
+    if (!NeedFileView()) return;
 
     if (n == 0 || !sp->mem) { Notice1(msgNoSel); return; }
     base = (VCEntry *) MemLock(sp->mem);
