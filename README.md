@@ -2,9 +2,13 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.2.4 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.3 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
 
-![GEOS Commander 1.2.4 bei 800×600](bilder/geos-commander-800x600-vollbild.png)
+![GEOS Commander 1.3 mit Norton-Farben, Status und dirinfo](bilder/geos-commander-norton-status-dirinfo.png)
+
+![Menü Links mit den Ansichten](bilder/geos-commander-menu-links.png)
+
+![Quick View rechts](bilder/geos-commander-quick-view.png)
 
 ## Installation
 
@@ -17,6 +21,23 @@ Deutsche Fassung:
 Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie erscheint dort als **GEOS Commander EN** und kann neben der deutschen Fassung liegen. Dafür hat sie einen eigenen Token (`GCME`, Hersteller-ID 16457) statt des deutschen Tokens (`GCMD`, Hersteller-ID 16457); mit gleichem Token würden sich beide Fassungen in der Token-Datenbank gegenseitig ersetzen.
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
+
+## Neu in Version 1.3
+
+Nach Johannes' Norton-Commander-5.5-Screenshots:
+
+- **Norton-Farben:** Optionen → **Norton-Farben** schaltet zwischen Standardoberfläche und NC-Farben um: Listen tiefblau, Dateinamen hellcyan, Verzeichnisse weiß, Überschriften gelb, Auswahl als cyan Balken mit schwarzer Schrift. Menüs und Knöpfe bleiben echte Elemente der Systemoberfläche. Gespeichert als `nortoncolors` in `[GeosCommander]`; ein alter `listcolor`-Eintrag wird weiterhin gelesen. Grenze: Bei Mehrfachauswahl färbt die Liste alle gewählten Zeilen cyan; gelbe Schrift nur für markierte Dateien wie im NC ist damit nicht ehrlich darstellbar.
+- **Menüs Links und Rechts** (englisch Left/Right) mit getrennter Ansicht je Fenster, gespeichert als `leftview`/`rightview`:
+  - **Kurz:** nur Namen, kompakt einspaltig (mehrspaltig würde die Zuordnung Zeile = Datei und damit die Auswahl brechen).
+  - **Voll:** Name, Größe und Datum wie bisher.
+  - **Breit:** Name und Größe, mehr Platz für lange Namen.
+  - **Status:** Laufwerk gesamt/frei, Datenträgername, Dateien/Verzeichnisse/Bytes im Ordner und die Verzeichnisinformation (dirinfo). Systemspeicher zeigt der NC; ein verlässlicher Wert war hier nicht ermittelbar und wird nicht erfunden.
+  - **Baumdiagramm:** Verzeichnisbaum ab Wurzel (bis 64 Zeilen, Tiefe 4); Auswahl plus Enter oder Doppelklick wechselt in das Verzeichnis und zeigt dort wieder Voll.
+  - **Quick View:** Vorschau der im anderen Fenster gewählten Datei (Textanfang mit CP850-/UTF-8-Umlauten, sonst Dateiinfo); folgt der Auswahl im anderen Fenster.
+  - Nicht übernommen, weil ohne echte Funktion nur Attrappe: **Komprimierte Datei**, **Verbinden** und **Dateisuche-Fenster**. Sortierung, Filter, Neu lesen und Laufwerk stehen weiterhin in den Menüs Sortierung/Auswahl/Datei und werden nicht doppelt angeboten.
+  - In Status/Baum/Quick View sind Dateioperationen gesperrt und erklären sich per Meldung, statt eine Textzeile als Datei zu missverstehen. Als Zielverzeichnis (F5/F6) gilt das Fenster weiterhin.
+- **dirinfo:** Datei `DIRINFO` im jeweiligen Verzeichnis wird im Status-Fenster angezeigt, sonst steht dort „Keine "dirinfo"-Datei in diesem Verzeichnis.“ Datei → **Verzeichnisinfo bearbeiten (dirinfo)** legt sie an oder bearbeitet sie mehrzeilig; gespeichert wird als native DOS-Datei in CP850 mit CR+LF, damit auch der Norton Commander sie liest. Gelesen wird CP850-, UTF-8- und GEOS-Zeichensatz-tolerant, auch ohne Zeilenende am Schluss (Johannes' Beispiel „GlobalPC 3.0“).
+- **Benutzermenü:** Das frühere Menü Programme heißt jetzt **Benutzermenü** (englisch User menu). PC/GEOS-Programm in der Liste wählen, Benutzermenü → **Gewähltes Programm aufnehmen**; danach steht es im Menü und startet per Klick. Entfernen geht mit derselben Auswahl über **Gewähltes Programm entfernen**. Gespeichert als `prog1` bis `prog10` im Format `Anzeige|Pfad`.
 
 ## Neu in Version 1.2.4
 
@@ -72,15 +93,18 @@ Aus Version 1.1 bleiben erhalten: Start bildschirmfüllend maximiert, **F11**/Op
 fontsize = 9
 showhidden = 0
 namemode = 0
-listcolor = 1
+nortoncolors = 1
+leftview = 0
+rightview = 3
 prog1 = Anzeige|C:\GEOWORKS\APPL\PROGRAMM
 ```
 
 - `fontsize`: erlaubt sind `9`, `10` und `12`. Ein ausdrücklicher Wert überstimmt die Automatik auch auf kleinen Bildschirmen. Ohne Eintrag gilt die Systemschriftgröße, auf kleinen Bildschirmen höchstens 9 pt.
 - `showhidden`: `1` zeigt versteckte Dateien, `0` oder kein Eintrag blendet sie aus. Der Menüpunkt schreibt diesen Wert selbst.
 - `namemode`: `0` = PC/GEOS-Langnamen (Standard ohne Eintrag), `1` = DOS-Dateinamen (8.3), `2` = lange Windows-Dateinamen. Das Menü Ansicht/View schreibt den Wert selbst.
-- `listcolor`: blaue Listen mit weißer Schrift; der Menüpunkt Optionen → Listen blau/weiß schreibt den Wert selbst.
-- `prog1` bis `prog10`: eigenes Programmmenü im Format `Anzeige|Pfad`.
+- `nortoncolors`: `1` = Norton-Farben; Optionen → Norton-Farben schreibt den Wert selbst. Der alte Schlüssel `listcolor` wird als Rückfall gelesen.
+- `leftview`/`rightview`: Ansicht links/rechts, `0` = Voll, `1` = Kurz, `2` = Breit, `3` = Status, `4` = Baumdiagramm, `5` = Quick View. Die Menüs Links/Rechts schreiben die Werte selbst.
+- `prog1` bis `prog10`: Benutzermenü im Format `Anzeige|Pfad`.
 
 Die DOS-Verknüpfungen stehen wie beim GeoManager in der `GEOS.INI`, zum Beispiel:
 
@@ -109,12 +133,23 @@ Auf Systemen, deren `GEOS.INI` per `[paths] ini = ...` auf eine andere INI-Datei
 - GEOS-Programme starten
 - Textdateien im Texteditor öffnen, mit Prüfung auf Binärdateien
 - eingebauter Text-/Hex-Viewer mit Blättern
-- eigenes Programmmenü über `[GeosCommander]` in der `GEOS.INI` (`prog1` bis `prog10`)
+- Benutzermenü über `[GeosCommander]` in der `GEOS.INI` (`prog1` bis `prog10`)
 - Fenster tauschen und aktualisieren
-- optionale blaue Listen mit weißer Schrift
+- optionale Norton-Farben (tiefblau/hellcyan/weiß/gelb, Auswahl cyan mit schwarzer Schrift)
 - Funktionsleiste und Tastenkürzel: F2 Info, Strg+F3 Anzeigen, F4 Edit, F5 Kopieren, F6 Verschieben, F7 Ordner, F8 Löschen, F9 Name, F11 Vollbild, Tab Fensterwechsel
 
 ## Getestet
+
+Version 1.3 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
+
+- Norton-Farben an/aus und nach Neustart erhalten (deutsch 800×600, englisch 640×480), Auswahl schwarz auf cyan, Verzeichnisse weiß, Dateien hellcyan, Überschriften gelb; Farben an den GEOS-Farb-Indizes geprüft, Screenshots farbkorrigiert (Basebox vertauscht Rot/Blau)
+- Ansichten links/rechts getrennt: Kurz, Voll, Breit, Status, Baumdiagramm, Quick View; Einstellungen bleiben nach Neustart erhalten
+- Status mit dirinfo „GlobalPC 3.0“, fehlende dirinfo mit NC-Meldung, dirinfo neu angelegt und bearbeitet (Datei danach CP850 mit CR+LF geprüft)
+- Quick View folgt der Auswahl im anderen Fenster, CP850-Umlaute korrekt; Baumdiagramm-Enter/Doppelklick wechselt ins Verzeichnis
+- F5 in Status-Ansicht wird mit Erklärung gesperrt, F5-Rückfrage „Nein“ kopiert nichts, F7-Cursor ohne Klick, Info deutsch/englisch Version 1.3 nur mit Nico-Logo
+- Benutzermenü: Metronom aufgenommen (`prog1` in der GEOS.INI) und aus dem Menü gestartet
+- EC-Fassungen deutsch und englisch starten bei 640×480; Menüleiste passt deutsch und englisch bei 640×480
+- Nicht hier beweisbar: Johannes' GlobalPC, seine konkrete GEOS.INI und lange Windows-Dateinamen auf seinem System
 
 Version 1.2.4 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 

@@ -1,4 +1,4 @@
-GEOS Commander 1.2.4 - Hilfe-Text-Vorschlag
+GEOS Commander 1.3 - Hilfe-Text-Vorschlag
 =========================================
 
 ACHTUNG: Dies ist nur ein Textvorschlag fr eine echte GEOS-Hilfe.
@@ -87,8 +87,15 @@ OPTIONEN - Optionen und GEOS.INI-Einstellungen
 ----------------------------------------------
 Optionen: Vollbild ein/aus (F11), Listen blau/weiá, versteckte
 Dateien anzeigen. In [GeosCommander] der GEOS.INI: fontsize
-(9, 10 oder 12), showhidden, listcolor und prog1 bis prog10 fr
-das eigene Programmmen (Format Anzeige|Pfad).
+(9, 10 oder 12), showhidden, nortoncolors, leftview/rightview und prog1 bis
+prog10 fr das Benutzermen (Format Anzeige|Pfad).
+
+Ansichten (Mens Links/Rechts): Kurz nur Namen, Voll
+Name/Gr”áe/Datum, Breit Name/Gr”áe, Status mit Laufwerk,
+Ordnerzahlen und dirinfo, Baumdiagramm (Enter wechselt),
+Quick View als Vorschau der Auswahl im anderen Fenster.
+Datei -> Verzeichnisinfo bearbeiten legt die Datei DIRINFO
+im Verzeichnis an oder bearbeitet sie.
 
 FEHLER - Fehler und Hinweise
 ----------------------------
