@@ -5,7 +5,8 @@ Ergebnis: VCGeos/vcnicologo.goh mit @visMoniker VCNicoLogo.
 - Das Ovalinnere bleibt weiss, ausserhalb des Ovals ist die Maske 0,
   dort scheint der Dialoghintergrund durch (kein weisses Rechteck).
 - Farben werden auf die 16 GEOS-Farben reduziert (4 Bit je Pixel),
-  Maske und Farbdaten zeilenweise verschraenkt wie bei vcaboutlogo.goh.
+  Maske und Farbdaten zeilenweise verschraenkt wie bei den
+  uebrigen GEOS-Logo-Monikern.
 Aufruf: python3 werkzeuge/logo-konvertieren.py bilder/nico-schu-logo.jpg
 """
 import sys
