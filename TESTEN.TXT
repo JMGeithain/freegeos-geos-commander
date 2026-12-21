@@ -1,4 +1,4 @@
-GEOS Commander 1.3 - Testanleitung
+GEOS Commander 1.3.1 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
@@ -22,7 +22,7 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - F9: Cursor sofort im Textfeld? Ohne Klicken „ndern,
      Enter benennt um? Filter/Gruppe ebenso?
    - Datei - Info: nur Nicos Logo blau/weiss (nicht
-     gelb/braun), kein rundes JME-Logo mehr, Version 1.3,
+     gelb/braun), kein rundes JME-Logo mehr, Version 1.3.1,
      Fenster auch bei 640x480 vollst„ndig sichtbar,
      ESC schliesst?
 

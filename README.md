@@ -2,7 +2,7 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.3 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.3.1 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
 
 ![GEOS Commander 1.3 mit Norton-Farben, Status und dirinfo](bilder/geos-commander-norton-status-dirinfo.png)
 
@@ -21,6 +21,14 @@ Deutsche Fassung:
 Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie erscheint dort als **GEOS Commander EN** und kann neben der deutschen Fassung liegen. Dafür hat sie einen eigenen Token (`GCME`, Hersteller-ID 16457) statt des deutschen Tokens (`GCMD`, Hersteller-ID 16457); mit gleichem Token würden sich beide Fassungen in der Token-Datenbank gegenseitig ersetzen.
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
+
+## Neu in Version 1.3.1
+
+- **Nicos Pull Request Nr. 3 geprüft und angepasst übernommen – Dankeschön an Nico!**
+- **Segmente optimiert:** Die Hilfsansichten (Status, Baumdiagramm, Quick View, dirinfo) liegen jetzt in einem eigenen Code-Segment `VCGEOS_AUX`. In der Normalfassung sinkt `VCGEOS_CORE` dadurch von 10.460 auf 6.709 Byte; keine Ressource meldet mehr „very large“ (EC-Fassungen bleiben naturgemäß größer).
+- **Logo gepackt:** Nicos Logo ist PackBits-komprimiert und pixelgleich zur bisherigen Fassung (nur Blau/Weiß, innen weiß, außen transparent, 216×98). Die Ressource `NicoResource` sinkt von 13.268 auf 4.848 Byte; die deutsche Fassung wird insgesamt 8.150 Byte kleiner (60.636 → 52.486 Byte).
+- **Größere Pfadpuffer:** `PATH_BUFFER_SIZE + 80` statt `+ 40`, damit volle Pfade bei einer Installation in einem Unterordner (Nicos Ensemble) nicht überlaufen. Zusätzlich wird ein zu langer Pfad nicht mehr in den kleineren Fenster-Pfadpuffer kopiert.
+- **Angepasst statt unverändert:** `GA_READ_ONLY` im Anzeigen-Fenster behält sein `@default` wie in allen Systemquellen; das Entfernen hätte Standard-Attribute des Objekts gestrichen, ohne einen Vorteil zu bringen.
 
 ## Neu in Version 1.3
 
@@ -140,15 +148,16 @@ Auf Systemen, deren `GEOS.INI` per `[paths] ini = ...` auf eine andere INI-Datei
 
 ## Getestet
 
-Version 1.3 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
+Version 1.3.1 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 
 - Norton-Farben an/aus und nach Neustart erhalten (deutsch 800×600, englisch 640×480), Auswahl schwarz auf cyan, Verzeichnisse weiß, Dateien hellcyan, Überschriften gelb; Farben an den GEOS-Farb-Indizes geprüft, Screenshots farbkorrigiert (Basebox vertauscht Rot/Blau)
 - Ansichten links/rechts getrennt: Kurz, Voll, Breit, Status, Baumdiagramm, Quick View; Einstellungen bleiben nach Neustart erhalten
 - Status mit dirinfo „GlobalPC 3.0“, fehlende dirinfo mit NC-Meldung, dirinfo neu angelegt und bearbeitet (Datei danach CP850 mit CR+LF geprüft)
 - Quick View folgt der Auswahl im anderen Fenster, CP850-Umlaute korrekt; Baumdiagramm-Enter/Doppelklick wechselt ins Verzeichnis
-- F5 in Status-Ansicht wird mit Erklärung gesperrt, F5-Rückfrage „Nein“ kopiert nichts, F7-Cursor ohne Klick, Info deutsch/englisch Version 1.3 nur mit Nico-Logo
+- F5 in Status-Ansicht wird mit Erklärung gesperrt, F5-Rückfrage „Nein“ kopiert nichts, F7-Cursor ohne Klick, Info deutsch/englisch Version 1.3.1 nur mit Nico-Logo (PackBits-Logo blau/weiß)
 - Benutzermenü: Metronom aufgenommen (`prog1` in der GEOS.INI) und aus dem Menü gestartet
-- EC-Fassungen deutsch und englisch starten bei 640×480; Menüleiste passt deutsch und englisch bei 640×480
+- EC-Fassung deutsch startet ohne KR-Fehler; Menüleiste passt deutsch und englisch bei 640×480
+- Tiefer Pfad `C:\ENSEMBLE\PRTEST01\PRTEST02\PRTEST03\PRTEST04` mit dirinfo: Navigation, Status und Quick View ohne Fehler (1.3.1)
 - Nicht hier beweisbar: Johannes' GlobalPC, seine konkrete GEOS.INI und lange Windows-Dateinamen auf seinem System
 
 Version 1.2.4 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
