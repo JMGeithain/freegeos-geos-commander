@@ -2,7 +2,7 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.3.1 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung; eine konkrete Lizenz ist noch nicht benannt und wird hier deshalb nicht erfunden.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.3.1 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
 
 ![GEOS Commander 1.3 mit Norton-Farben, Status und dirinfo](bilder/geos-commander-norton-status-dirinfo.png)
 
@@ -211,6 +211,6 @@ Nicos Logo liegt als Quelle in `bilder/nico-schu-logo.jpg`. `werkzeuge/logo-konv
 
 `original/VcgeosCODE.zip` enthält das unveränderte Ausgangspaket von Nico Schu mit `vcgeos.geo`, `vcgeos.goc`, `vcgeos.gp` und `vcgeos.vm`.
 
-Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung. Eine konkrete Lizenz ist noch nicht benannt; siehe `LIZENZ.TXT`.
+Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die MIT-Lizenz gewählt; siehe `LICENSE` und `LIZENZ.TXT`.
 
 Die im Programm eingetragene Hilfedatei `vcgeos` mit Kontext `TOC` lag dem Ausgangspaket nicht bei. Falls sie existiert, gehört sie noch in dieses Repository und in die Installation; bis dahin sind `HILFE.TXT` und `HELP.TXT` nur Textvorschläge.

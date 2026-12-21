@@ -4,11 +4,8 @@ Lizenzhinweis
 Das Originalprogramm GEOS Commander stammt von Nico Schu.
 Version 1.3.1 ist eine Weiterentwicklung von Johannes Mîller.
 
-Nico Schu erlaubt die ôffentlichmachung und die Weiterentwicklung
-des Programms. Eine konkrete Lizenz (zum Beispiel MIT, GPL oder
-eine eigene Regelung) ist noch nicht benannt. Solange sie offen
-ist, wird hier keine Lizenz erfunden oder unterstellt.
+Nico Schu hat die MIT-Lizenz gewÑhlt. Der vollstÑndige
+Lizenztext steht in der Datei LICENSE.
 
-Im Åbergebenen Ausgangspaket VcgeosCODE.zip lag keine Lizenzdatei
-bei. Sobald Nico eine Lizenz benennt, gehîrt sie in diese Datei
-und in die README.
+Copyright (c) 2026 Nico Schu
+Copyright (c) 2026 Johannes Mîller
