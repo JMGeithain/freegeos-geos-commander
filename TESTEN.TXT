@@ -1,9 +1,18 @@
-GEOS Commander 1.3.1 - Testanleitung
+GEOS Commander 1.4.1 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
 WORLD kopieren und alte Dateien ersetzen. EC-Fassungen nur zum
 Testen: vcgeosec.geo und vcgeoenc.geo.
+
+0. Speicherfehler 1.4 (zuerst, Stopp beim ersten Fehler)
+   - WORLD rechts, DOCUMENT links (oder umgekehrt),
+     Norton-Farben an. DOCUMENT per Doppelklick oeffnen:
+     Kein Kernel-Fehler "Kann lokalen Speicher ..."?
+   - In DOCUMENT und WORLD scrollen, Ansicht wechseln
+     (PC/GEOS-Langnamen, DOS, Windows, zurueck),
+     Optionen: Mini-Icons aus/an, Norton-Farben aus/an.
+   - Mini-Icons sichtbar, Namen buendig, auch ohne Icon?
 
 1. Start und Fenster
    - Startet GEOS Commander bildschirmfllend, beide Listen gleich
@@ -22,7 +31,7 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - F9: Cursor sofort im Textfeld? Ohne Klicken „ndern,
      Enter benennt um? Filter/Gruppe ebenso?
    - Datei - Info: nur Nicos Logo blau/weiss (nicht
-     gelb/braun), kein rundes JME-Logo mehr, Version 1.3.1,
+     gelb/braun), kein rundes JME-Logo mehr, Version 1.4.1,
      Fenster auch bei 640x480 vollst„ndig sichtbar,
      ESC schliesst?
 
@@ -64,6 +73,15 @@ Bitte bei Fehlern Bildschirmgr”áe, Systemschrift und -gr”áe,
 UI-Stil und wenn m”glich einen Screenshot mitschicken. Fr
 Verknpfungsfehler bitte den [fileManager]-Ausschnitt der
 tats„chlich verwendeten INI-Datei beilegen.
+
+Neu in 1.4 bitte pruefen:
+- WORLD oeffnen: Mini-Icons vor Ordnern und Programmen,
+  Namen buendig, nichts abgeschnitten.
+- DOCUMENT oeffnen: GeoWrite-Dokumente mit GeoWrite-Icon.
+- Ansicht DOS und Windows: keine Icons, zurueck auf
+  PC/GEOS-Langnamen: Icons wieder da.
+- Optionen -> Mini-Icons anzeigen aus und wieder an.
+- Norton-Farben aus und an, Auswahl, F5 mit Nein, F7, Info.
 
 Neu in 1.3 bitte pruefen:
 - Optionen -> Norton-Farben an/aus, Neustart: bleibt erhalten?

@@ -2,9 +2,13 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.3.1 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.4.1 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
 
-![GEOS Commander 1.3 mit Norton-Farben, Status und dirinfo](bilder/geos-commander-norton-status-dirinfo.png)
+![GEOS Commander 1.4.1 mit Mini-Icons und Norton-Farben](bilder/geos-commander-1.4.1-mini-icons-norton.png)
+
+![GEOS Commander 1.4 mit Mini-Icons in Standardfarben](bilder/geos-commander-1.4-mini-icons.png)
+
+![GEOS Commander EN 1.4 with mini icons at 640x480](bilder/geos-commander-en-1.4-mini-icons-640x480.png)
 
 ![Menü Links mit den Ansichten](bilder/geos-commander-menu-links.png)
 
@@ -21,6 +25,20 @@ Deutsche Fassung:
 Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie erscheint dort als **GEOS Commander EN** und kann neben der deutschen Fassung liegen. Dafür hat sie einen eigenen Token (`GCME`, Hersteller-ID 16457) statt des deutschen Tokens (`GCMD`, Hersteller-ID 16457); mit gleichem Token würden sich beide Fassungen in der Token-Datenbank gegenseitig ersetzen.
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
+
+## Neu in Version 1.4.1
+
+- **Speicherfehler der Mini-Icons behoben:** Version 1.4 konnte beim Öffnen eines großen Ordners (Johannes: DOCUMENT mit 134 Einträgen, WORLD daneben, Norton-Farben) mit „Kann lokalen Speicher …“ im Kernel abbrechen. Ursache: Jede sichtbare Zeile trug eine eigene Kopie ihres Icons im lokalen Heap der Oberfläche; ein Tool-Icon ist mit Palette rund 1 KByte groß, bei rund 38 Zeilen je Fenster also rund 76 KByte allein für die beiden Listen, dazu ein fest verriegelter 16-KByte-Icon-Puffer und `heapspace 14000`.
+- **Verweis statt Kopie:** Jedes Icon wird jetzt einmal als Bitmap in einem eigenen, auslagerbaren Block abgelegt (höchstens 32 Tokens, höchstens 24 KByte); die Zeile verweist nur noch darauf und ist wieder so klein wie eine Textzeile. Fehlschläge (kein Speicher, unbekannte Icon-Zeichnung, Grenze erreicht) ergeben eine bündige Zeile ohne Icon statt eines Kernel-Fehlers. `heapspace` ist zurück auf dem bewährten Wert 6000 der Version 1.3.1.
+- **Grenze:** Icons werden mit höchstens 16 Farben angefordert; auf 256-Farben-Systemen können sie geringfügig anders aussehen als in 1.4. Der Fehler von 1.4 ließ sich in Basebox auch mit 4 MByte und 420 + 320 Einträgen in beiden Fenstern nicht nachstellen; 1.4.1 ist dort mit denselben großen Ordnern, Ansichtwechseln, Icons an/aus und Norton-Farben an/aus geprüft. Der entscheidende Test bleibt Johannes' System: DOCUMENT per Doppelklick öffnen.
+
+## Neu in Version 1.4
+
+- **Mini-Icons in der Dateiliste:** In der Ansicht mit PC/GEOS-Langnamen steht vor jedem Eintrag das echte Mini-Icon (Tool-Icon, bis 15×15) aus der Token-Datenbank: Ordner mit dem System-Ordner-Icon, GEOS-Programme mit ihrem eigenen Icon, GEOS-Dokumente mit dem Icon ihres Erzeuger-Programms (z. B. GeoWrite), DOS-Dateien mit dem Icon aus den `[fileManager] filenameTokens` der GEOS.INI (z. B. Textdateien) beziehungsweise dem System-Standard-Icon. Findet sich kein Icon, bleibt die Einrückung gleich, damit die Namen bündig stehen.
+- **Nur in der Langnamen-Ansicht:** Die Ansichten DOS-Dateinamen (8.3) und Windows-Langnamen bleiben unverändert ohne Icons; Status, Baumdiagramm und Quick View ebenfalls.
+- **Abschaltbar:** Optionen → **Mini-Icons anzeigen** (englisch **Show mini icons**), gespeichert als `showicons` in `[GeosCommander]`; ohne Eintrag sind die Icons an.
+- **Leistung:** Token, Erzeuger-Token und Dateityp kommen mit dem einen Verzeichnis-Scan (`FEA_TOKEN`/`FEA_CREATOR`/`FEA_FILE_TYPE`); Icons werden je Token zwischengespeichert und nicht bei jedem Zeichnen neu aus der Datenbank geholt. Die Zeilenhöhe wächst nur in der Icon-Ansicht auf mindestens 16 Pixel, damit die Icons nicht abgeschnitten werden; auch bei 9 pt und 640×480 geprüft.
+- **Grenzen:** Nur echte kleine Tool-Icons bis 16×16 werden gezeigt; ein Programm, das nur ein großes Icon hat, bekommt das Standard-Icon statt eines verkleinerten Nachbaus. Der Zwischenspeicher fasst seit 1.4.1 höchstens 32 Tokens beziehungsweise 24 KByte geteilte Bitmaps; darüber hinaus bleiben weitere Einträge ohne Icon, aber bündig eingerückt. Keine Icons in der DOS-/Windows-Ansicht, damit diese Ansichten exakt wie bisher aussehen.
 
 ## Neu in Version 1.3.1
 
