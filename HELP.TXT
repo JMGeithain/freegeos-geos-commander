@@ -1,4 +1,4 @@
-GEOS Commander 1.3.1 - Help text proposal
+GEOS Commander 1.4.1 - Help text proposal
 =======================================
 
 NOTE: This is only a text proposal for real GEOS help. It is not
@@ -104,3 +104,8 @@ are the same directory": copying onto itself is not possible;
 F6 renames there. If an association does not work, check that
 the entries are in the INI file actually in use (see [paths]
 ini in GEOS.INI).
+
+Mini icons: In the PC/GEOS long-name view the file list
+shows the mini icon of each file in front of its name.
+Options -> Show mini icons switches them off. The DOS and
+Windows name views have no icons.

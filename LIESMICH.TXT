@@ -1,4 +1,4 @@
-GEOS Commander 1.3.1 fr FreeGEOS
+GEOS Commander 1.4.1 fr FreeGEOS
 ==============================
 
 Originalprogramm von Nico Schu, Weiterentwicklung von Johannes M”ller.
@@ -17,6 +17,21 @@ Danach GEOS Commander aus dem World-Ordner starten.
 vcgeosec.geo und vcgeoenc.geo sind nur die EC-Testfassungen
 (deutsch/englisch). Fr den normalen Einsatz vcgeos.geo beziehungsweise
 vcgeosen.geo verwenden.
+
+Neu in 1.4.1:
+- Speicherfehler der Mini-Icons behoben: Icons werden
+  einmal geteilt abgelegt, die Zeilen verweisen nur
+  darauf. Bei Speichermangel bleiben Namen buendig
+  ohne Icon statt Kernel-Fehler.
+
+Neu in 1.4:
+- Mini-Icons vor den Eintraegen in der Ansicht mit
+  PC/GEOS-Langnamen: Ordner, GEOS-Programme, GEOS-Dokumente
+  (Icon des Erzeuger-Programms) und DOS-Dateien mit dem
+  echten Mini-Icon aus der Token-Datenbank.
+- DOS- und Windows-Ansicht bleiben ohne Icons.
+- Abschaltbar ueber Optionen -> Mini-Icons anzeigen
+  (showicons in GEOS.INI, Abschnitt GeosCommander).
 
 Neu in 1.3
 ----------
