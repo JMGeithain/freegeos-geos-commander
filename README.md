@@ -2,7 +2,9 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.4.1 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.4.2 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
+
+![GEOS Commander 1.4.2 mit deutscher Hilfe von Nico Schu](bilder/geos-commander-1.4.2-hilfe.png)
 
 ![GEOS Commander 1.4.1 mit Mini-Icons und Norton-Farben](bilder/geos-commander-1.4.1-mini-icons-norton.png)
 
@@ -20,11 +22,18 @@ Deutsche Fassung:
 
 1. `fertig/vcgeos.geo` in den Ordner `WORLD` der FreeGEOS-Installation kopieren.
 2. Eine ältere `vcgeos.geo` dabei ersetzen.
-3. GEOS Commander aus dem World-Ordner starten.
+3. `fertig/VCGEOS.000` (deutsche Hilfedatei von Nico Schu) in den Ordner `USERDATA\HELP` kopieren. Dort sucht die Oberfläche die im Programm eingetragene Hilfedatei `vcgeos` mit dem Kontext `TOC`; ohne diese Datei zeigt das Fragezeichen keine Hilfe.
+4. GEOS Commander aus dem World-Ordner starten.
 
 Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie erscheint dort als **GEOS Commander EN** und kann neben der deutschen Fassung liegen. Dafür hat sie einen eigenen Token (`GCME`, Hersteller-ID 16457) statt des deutschen Tokens (`GCMD`, Hersteller-ID 16457); mit gleichem Token würden sich beide Fassungen in der Token-Datenbank gegenseitig ersetzen.
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
+
+## Neu in Version 1.4.2
+
+- **Deutsche Hilfedatei von Nico Schu – Dankeschön an Nico!** Sein Pull Request Nr. 5 bringt die echte GEOS-Hilfe, die dem Ausgangspaket noch fehlte: GeoWrite-Quelle unter `VCGeos/Hilfequelle/VCGEOS.000` und die compilierte Hilfedatei `fertig/VCGEOS.000` (21.080 Byte). Sie gehört nach `USERDATA\HELP`; danach öffnet das Fragezeichen im Fenster die deutsche Hilfe mit Inhaltsverzeichnis (Kontext `TOC`).
+- **Umlaut-Korrektur in der Hilfe:** Im Hilfetext stand bereits richtig „Benutzermenü“ und „Im Menü Optionen“, aber die ursprünglich eingetragene Schrift URW Sans wurde auf Systemen ohne diese Schrift so ersetzt, dass das ü wie eine „0“ aussah („Benutzermen0“). Die Fließtext-Stile der Hilfe (Quelle und compilierte Datei) verwenden deshalb jetzt die Systemschrift Berkeley; der Text selbst ist unverändert, das ü ist nun lesbar.
+- **Grenze:** Eine englische Hilfedatei gibt es noch nicht. Die englische Fassung verweist auf dieselbe Hilfedatei `vcgeos`; ist sie installiert, erscheint auch dort die deutsche Hilfe.
 
 ## Neu in Version 1.4.1
 

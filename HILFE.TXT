@@ -1,10 +1,12 @@
-GEOS Commander 1.4.1 - Hilfe-Text-Vorschlag
+GEOS Commander 1.4.2 - Hilfe-Text-Vorschlag
 =========================================
 
-ACHTUNG: Dies ist nur ein Textvorschlag fÅr eine echte GEOS-Hilfe.
-Es ist keine GEOS-Hilfedatei. Die im Programm eingetragene
-Hilfedatei "vcgeos" mit Kontext "TOC" lag dem Ausgangspaket von
-Nico Schu nicht bei und fehlt weiterhin.
+Seit Version 1.4.2 gibt es die echte deutsche GEOS-Hilfe von
+Nico Schu (Pull Request Nr. 5): fertig/VCGEOS.000 nach
+USERDATA\HELP kopieren, dann îffnet das Fragezeichen die Hilfe
+mit Inhaltsverzeichnis (Kontext "TOC"). GeoWrite-Quelle:
+VCGeos/Hilfequelle/VCGEOS.000. Diese Textdatei bleibt nur der
+frÅhere Textvorschlag und ist keine GEOS-Hilfedatei.
 
 Inhalt (Vorschlag fÅr die Hilfethemen)
 --------------------------------------

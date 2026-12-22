@@ -1,10 +1,12 @@
-GEOS Commander 1.4.1 - Help text proposal
+GEOS Commander 1.4.2 - Help text proposal
 =======================================
 
-NOTE: This is only a text proposal for real GEOS help. It is not
-a GEOS help file. The help file "vcgeos" with context "TOC"
-registered in the program was not part of Nico Schu's original
-package and is still missing.
+Since version 1.4.2 there is a real German GEOS help file by
+Nico Schu (pull request no. 5): copy fertig/VCGEOS.000 to
+USERDATA\HELP, then the question mark opens the help with its
+table of contents (context "TOC"). There is no English help
+file yet, so the English version shows the German help. This
+text file remains the earlier proposal only.
 
 Contents (proposed help topics)
 -------------------------------

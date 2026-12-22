@@ -1,9 +1,18 @@
-GEOS Commander 1.4.1 - Testanleitung
+GEOS Commander 1.4.2 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
-WORLD kopieren und alte Dateien ersetzen. EC-Fassungen nur zum
-Testen: vcgeosec.geo und vcgeoenc.geo.
+WORLD kopieren und alte Dateien ersetzen. VCGEOS.000 (deutsche
+Hilfedatei von Nico) nach USERDATA\HELP kopieren.
+EC-Fassungen nur zum Testen: vcgeosec.geo und vcgeoenc.geo.
+
+0a. Deutsche Hilfe (zuerst, Stopp beim ersten Fehler)
+   - Fragezeichen im Fenster: Deutsche Hilfe mit
+     Inhaltsverzeichnis ”ffnet sich? Themen lesbar,
+     Umlaute richtig, Rollbalken geht?
+   - Auch bei 640x480 vollst„ndig bedienbar?
+   - Englische Fassung: Fragezeichen zeigt dieselbe
+     deutsche Hilfe (noch keine englische Hilfedatei).
 
 0. Speicherfehler 1.4 (zuerst, Stopp beim ersten Fehler)
    - WORLD rechts, DOCUMENT links (oder umgekehrt),
@@ -31,7 +40,7 @@ Testen: vcgeosec.geo und vcgeoenc.geo.
    - F9: Cursor sofort im Textfeld? Ohne Klicken „ndern,
      Enter benennt um? Filter/Gruppe ebenso?
    - Datei - Info: nur Nicos Logo blau/weiss (nicht
-     gelb/braun), kein rundes JME-Logo mehr, Version 1.4.1,
+     gelb/braun), kein rundes JME-Logo mehr, Version 1.4.2,
      Fenster auch bei 640x480 vollst„ndig sichtbar,
      ESC schliesst?
 

@@ -1,9 +1,9 @@
-GEOS Commander 1.4.1 fÅr FreeGEOS
+GEOS Commander 1.4.2 fÅr FreeGEOS
 ==============================
 
 Originalprogramm von Nico Schu, Weiterentwicklung von Johannes Mîller.
-Nico erlaubt die ôffentlichmachung und die Weiterentwicklung; eine
-konkrete Lizenz ist noch nicht benannt (siehe LIZENZ.TXT).
+Nico erlaubt die ôffentlichmachung und die Weiterentwicklung und
+hat die MIT-Lizenz gewÑhlt (siehe LICENSE und LIZENZ.TXT).
 
 Installation
 ------------
@@ -12,11 +12,22 @@ FreeGEOS-Installation kopieren und eine Ñltere vcgeos.geo ersetzen.
 Englisch: vcgeosen.geo ebenfalls nach WORLD kopieren; sie erscheint
 als "GEOS Commander EN" und kann neben der deutschen Fassung liegen
 (eigener Token GCME statt GCMD, gleiche Hersteller-ID 16457).
-Danach GEOS Commander aus dem World-Ordner starten.
+VCGEOS.000 aus dem Ordner fertig (deutsche Hilfedatei von Nico)
+in den Ordner USERDATA\HELP kopieren, sonst zeigt das
+Fragezeichen keine Hilfe. Danach GEOS Commander aus dem
+World-Ordner starten.
 
 vcgeosec.geo und vcgeoenc.geo sind nur die EC-Testfassungen
 (deutsch/englisch). FÅr den normalen Einsatz vcgeos.geo beziehungsweise
 vcgeosen.geo verwenden.
+
+Neu in 1.4.2:
+- Deutsche Hilfedatei von Nico Schu (Pull Request Nr. 5),
+  Dankeschîn an Nico: VCGEOS.000 nach USERDATA\HELP
+  kopieren, dann îffnet das Fragezeichen die Hilfe mit
+  Inhaltsverzeichnis. Quelle: VCGeos/Hilfequelle.
+- Englische Hilfedatei gibt es noch nicht; die englische
+  Fassung zeigt dieselbe deutsche Hilfe.
 
 Neu in 1.4.1:
 - Speicherfehler der Mini-Icons behoben: Icons werden
