@@ -20,6 +20,26 @@
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
  *
+ * Version 1.4.1: Speicherfehler der Mini-Icons behoben.
+ *              In 1.4 steckte in jeder sichtbaren Zeile eine
+ *              eigene Kopie des Icons; bei grossem Fenster und
+ *              vollen Panels (Johannes: DOCUMENT links, WORLD
+ *              rechts) sprengte das den lokalen Speicher
+ *              ("Kann lokalen Speicher ..."). Jetzt liegt die
+ *              Bitmap jedes Icons nur einmal in einem eigenen
+ *              Block, die Zeile enthaelt nur einen Verweis
+ *              darauf (GR_DRAW_BITMAP_OPTR) und ist wieder so
+ *              klein wie in 1.3.1. Kein Speicher fuer ein Icon
+ *              heisst: Name buendig ohne Icon, kein Fehler.
+ *
+ * Version 1.4: Mini-Icons vor den Dateinamen in der Ansicht
+ *              mit PC/GEOS-langen Dateinamen (Wunsch von
+ *              Johannes): echte Tool-Icons (15x15) aus der
+ *              Token-Datenbank wie im GeoManager, je Token
+ *              zwischengespeichert. In der DOS- und Windows-
+ *              Ansicht keine Icons. Abschaltbar ueber Optionen
+ *              (GEOS.INI showicons).
+ *
  * Version 1.3.1: Nicos Pull Request Nr. 3 geprueft und angepasst
  *              uebernommen (Dank an Nico!): Hilfsansichten in
  *              eigenem Code-Segment VCGEOS_AUX, Nicos Logo
@@ -97,7 +117,7 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.3.1  -  December 2026"
+@define M_ABOUT_VER   "Version 1.4.1  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -197,6 +217,8 @@
 @define M_FULLSCREEN  "Full screen on/off"
 @define M_LISTCOLOR   "Norton colors"
 @define M_SHOWHIDDEN  "Show hidden files"
+@define M_SHOWICONS   "Show mini icons"
+@define K_ICONS       'i'
 @define M_READY       "Ready"
 @define M_BTN_VIEW    "View"
 @define M_BTN_COPY    "F5 Copy"
@@ -245,7 +267,7 @@
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.3.1  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.4.1  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -345,6 +367,8 @@
 @define M_FULLSCREEN  "Vollbild ein/aus"
 @define M_LISTCOLOR   "Norton-Farben"
 @define M_SHOWHIDDEN  "Versteckte Dateien anzeigen"
+@define M_SHOWICONS   "Mini-Icons anzeigen"
+@define K_ICONS       'M'
 @define M_READY       "Bereit"
 @define M_BTN_VIEW    "Anzeigen"
 @define M_BTN_COPY    "F5 Kopier"
@@ -407,6 +431,7 @@
 #include <win.h>
 #include <timer.h>
 #include <localize.h>   /* LocalDosToGeos fuer DOS-/Windows-Namen */
+#include <token.h>      /* TokenLookupMoniker: Mini-Icons aus der Token-Datenbank */
 
 #define MAX_SEL       1000          /* max. Eintraege pro Fenster/Auswahl */
 #define SORT_NAME     0
@@ -472,7 +497,10 @@ typedef struct {
     char            DFIS_dosName[14];     /* Abstand 11, 13 angefordert */
     FileLongName    DFIS_name;            /* Abstand 25 */
     char            DFIS_winName[36];     /* Abstand 61, 36 angefordert */
-} VCEntry;                                /* Groesse 97 */
+    GeodeToken      DFIS_token;           /* Abstand 97, FEA_TOKEN (Icon) */
+    GeodeToken      DFIS_creator;         /* Abstand 103, FEA_CREATOR */
+    word            DFIS_fileType;        /* Abstand 109, FEA_FILE_TYPE */
+} VCEntry;                                /* Groesse 111 */
 
 #define NAME_GEOS 0
 #define NAME_DOS  1
@@ -522,7 +550,7 @@ static word   driveCount = 0;
 static word   attrInitial = 0;          /* Attribut-Bits beim Oeffnen des Dialogs */
 static word   attrCurrent = 0;          /* aktueller Stand der Haekchen (Status-Nachricht) */
 static word   listColorBlue = 0;        /* 1 = Norton-Farben, 0 = Standard */
-static word   showHidden = 0;           /* 1 = versteckte Dateien anzeigen (Optionen) */
+static word   showHidden = 0;           static word   showIcons = 1;            /* 1 = Mini-Icons in Langnamen-Ansicht (Optionen) */           /* 1 = versteckte Dateien anzeigen (Optionen) */
 static word   lastSel[2] = { 0xffff, 0xffff }; /* zuletzt gezeichnete Zeile */
 static word   lastNum[2];                   /* Anzahl Auswahlen davor */
 static dword  savedViewColor[2];        /* urspruengliche Farbe der Listen-Views */
@@ -546,6 +574,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 #define VC_CMD_OPEN      10
 #define VC_CMD_HIDDEN    11
 #define VC_CMD_DIRINFO   12
+#define VC_CMD_ICONS     13
 #define VC_SEL_ALL       0
 #define VC_SEL_NONE      1
 #define VC_SEL_INVERT    2
@@ -1284,7 +1313,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 /* ---- Menue Optionen ---- */
 @object GenInteractionClass VCMenuOpt = {
     GI_visMoniker = @K_MENU_OPTIONS, @M_MENU_OPT;
-    GI_comp = @TrFullscreen, @TrListColor, @TrShowHidden;
+    GI_comp = @TrFullscreen, @TrListColor, @TrShowHidden, @TrShowIcons;
     GI_attrs = @default | GA_KBD_SEARCH_PATH;
     GII_visibility = GIV_POPUP;
 }
@@ -1308,6 +1337,13 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     GI_visMoniker = @K_HIDDEN, @M_SHOWHIDDEN;
     GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
     ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_HIDDEN;
+}
+/* Mini-Icons (1.4) nur in der PC/GEOS-Langnamen-Ansicht;
+ * Zustand in der GEOS.INI, Schluessel showicons. */
+@object GenTriggerClass TrShowIcons = {
+    GI_visMoniker = @K_ICONS, @M_SHOWICONS;
+    GTI_destination = process; GTI_actionMsg = MSG_VC_CMD;
+    ATTR_GEN_TRIGGER_ACTION_DATA = VC_CMD_ICONS;
 }
 
 /* Info steht wie in Johannes' anderen Programmen im Datei-Menue
@@ -2005,21 +2041,284 @@ static void ExitRowMetrics(void)
     if (measGs) { GrDestroyState(measGs); measGs = 0; }
 }
 
-static byte gsBuf[200];
+static byte gsBuf[512];    /* Zeilen-GString: Text plus Icon-Verweis (1.4.1) */
 
-/* Ein GR_DRAW_TEXT-Element bei (x,0) anhaengen */
-static word AddText(word n, word x, const char *t, word len)
+/* Ein GR_DRAW_TEXT-Element bei (x,y) anhaengen */
+static word AddTextY(word n, word x, word y, const char *t, word len)
 {
     word i;
     gsBuf[n++] = GR_DRAW_TEXT;
     gsBuf[n++] = (byte)(x & 0xff);  gsBuf[n++] = (byte)(x >> 8);
-    gsBuf[n++] = 0;                 gsBuf[n++] = 0;
+    gsBuf[n++] = (byte)(y & 0xff);  gsBuf[n++] = (byte)(y >> 8);
     gsBuf[n++] = (byte)(len & 0xff); gsBuf[n++] = (byte)(len >> 8);
     for (i = 0; i < len; i++) gsBuf[n++] = (byte) t[i];
     return n;
 }
 
+
+/***********************************************************************
+ * Mini-Icons (1.4, Wunsch von Johannes)
+ *
+ * In der Ansicht mit PC/GEOS-langen Dateinamen steht vor jedem
+ * Namen das echte Mini-Icon der Datei, wie in der Listenansicht
+ * des GeoManager: Das Tool-Icon (VMS_TOOL, hoechstens 15x15)
+ * kommt aus der Token-Datenbank (TokenLookupMoniker). Welcher
+ * Token gilt, entscheidet die Reihenfolge des GeoManager:
+ *   1. FEA_TOKEN der Datei (Programm- bzw. Dokument-Icon,
+ *      bei Ordnern das Ordner-Icon des Dateisystems)
+ *   2. FEA_CREATOR (Programm des Dokuments)
+ *   3. bei DOS-Dateien der Icon-Token aus [fileManager]
+ *      filenameTokens (z. B. dTXT fuer *.TXT)
+ *   4. Standard-Icons des Systems: gAPP (GEOS-Programm),
+ *      gDAT (GEOS-Daten), gDOS (DOS-Datei)
+ * Findet sich gar nichts, bleibt die Stelle leer, der Name
+ * steht aber trotzdem buendig eingerueckt.
+ *
+ * Leistung und Speicher (1.4.1): Jedes Icon wird je Token
+ * nur einmal aus der Datenbank geholt; seine Bitmap liegt
+ * dann einmal in einem eigenen, auslagerbaren Block. Die
+ * Zeile enthaelt nur einen Verweis darauf, keine Kopie.
+ * Fehlschlaege werden ebenfalls gemerkt, damit sie nicht
+ * bei jeder Zeile neu versucht werden. In der DOS- und
+ * Windows-Ansicht gibt es keine Icons (Johannes' Wunsch
+ * gilt der Langnamen-Ansicht).
+ ***********************************************************************/
+#define ICON_W        15   /* Breite der Mini-Icons (Tool-Icons) */
+#define ICON_GAP      3    /* Abstand Icon zu Name */
+#define ICON_INDENT   (ICON_W + ICON_GAP)
+#define ICON_CACHE    32   /* gemerkte Tokens */
+#define ICON_MAXDATA  1200 /* groessere Icon-Bitmaps werden ausgelassen */
+#define ICON_BMP_MAX  24576 /* Gesamtgrenze aller geteilten Bitmaps */
+
+typedef struct {
+    dword chars;           /* Token-Zeichen als Zahl */
+    word  manuf;           /* Hersteller-ID */
+    optr  bmp;             /* geteilte Bitmap im eigenen Block (1.4.1) */
+    optr  bmp2;            /* zweite Bitmap (Maske/Farbe), sonst 0 */
+    optr  bmp3;            /* dritte Bitmap, sonst 0 */
+    byte  w, h;            /* Icon-Groesse */
+    byte  fill;            /* 1 = Fuell-Bitmap, 0 = Zeichen-Bitmap */
+    byte  fill2;           /* dasselbe fuer die zweite Bitmap */
+    byte  fill3;           /* dasselbe fuer die dritte Bitmap */
+    byte  state;           /* 0 leer, 1 Icon da, 2 kein Icon */
+} IconCacheEntry;
+
+static IconCacheEntry iconCache[ICON_CACHE];
+static word iconCacheNum = 0;
+static MemHandle iconBmpMem = 0;   /* eigener Block fuer die Icon-Bitmaps */
+static word iconBmpUsed = 0;       /* belegte Byte in diesem Block */
+static word iconDisplayType = 0xffff;
+
+/* Eigenen Block fuer die geteilten Icon-Bitmaps anlegen.
+ * Wichtig (1.4.1): LMF_RETURN_ERRORS und HAF_NO_ERR sorgen
+ * dafuer, dass ein fehlgeschlagener Speicherwunsch als
+ * Rueckgabewert kommt statt als Kernel-Fehler. Dann gibt es
+ * eben keine Icons, aber keinen Absturz. Der Block ist
+ * auslagerbar (HF_SWAPABLE), damit er bei knappem Speicher
+ * weichen kann. */
+static Boolean IconBmpBlock(void)
+{
+    if (iconBmpMem) return TRUE;
+    iconBmpMem = MemAlloc(STD_INIT_HEAP, HF_SWAPABLE,
+                          HAF_NO_ERR | HAF_LOCK);
+    if (!iconBmpMem) return FALSE;
+    LMemInitHeap(iconBmpMem, LMEM_TYPE_GENERAL, LMF_RETURN_ERRORS,
+                 sizeof(LMemBlockHeader), ICON_CACHE + 8, 512);
+    MemUnlock(iconBmpMem);
+    return TRUE;
+}
+
+/* Bitmaps aus dem Icon-GString holen und einmalig als
+ * Chunks in den eigenen Block kopieren. Tool-Icons bestehen
+ * meist aus drei Bitmaps (Maske und Farbe), alle werden
+ * uebernommen. Alles andere als Bitmaps gilt als "kein
+ * Icon" und der Aufrufer nimmt das Standard-Icon. So bleibt
+ * die Zeile klein: Sie verweist nur auf diese Bitmaps,
+ * statt sie in jeder sichtbaren Zeile zu kopieren (Fehler
+ * in 1.4). */
+static Boolean IconStoreOne(optr *out, byte *bmp, word bmpLen)
+{
+    ChunkHandle chunk;
+    byte *dst;
+    word i;
+
+    /* Gesamtgrenze: Mehr als 24 KByte geteilte Bitmaps gibt
+     * es nicht; danach bleiben die Namen buendig ohne Icon. */
+    if (iconBmpUsed + bmpLen > ICON_BMP_MAX) return FALSE;
+    if (!IconBmpBlock()) return FALSE;
+    MemLock(iconBmpMem);
+    chunk = LMemAlloc(iconBmpMem, bmpLen);
+    if (!chunk) { MemUnlock(iconBmpMem); return FALSE; }
+    dst = (byte *) LMemDerefHandles(iconBmpMem, chunk);
+    for (i = 0; i < bmpLen; i++) dst[i] = bmp[i];
+    MemUnlock(iconBmpMem);
+    *out = ConstructOptr(iconBmpMem, chunk);
+    iconBmpUsed = (word)(iconBmpUsed + bmpLen);
+    return TRUE;
+}
+
+static Boolean IconStoreBitmap(IconCacheEntry *ce, byte *data, word dataLen)
+{
+    GStateHandle mgs;
+    static byte elBuf[ICON_MAXDATA + 64];
+    static byte bmpBuf[3][ICON_MAXDATA];
+    word bmpLen[3] = { 0, 0, 0 };
+    word num = 0, elSize = 0, i;
+    GStringElement el;
+    Boolean ok = TRUE;
+
+    if (!dataLen) return FALSE;
+    mgs = GrLoadGString(PtrToSegment(data), GST_PTR, PtrToOffset(data));
+    if (!mgs) return FALSE;
+    for (;;) {
+        byte *bmp;
+        word len;
+        el = GrGetGStringElement(0, mgs, sizeof(elBuf), elBuf, &elSize);
+        if (el == GR_END_GSTRING || elSize == 0) break;
+        /* GrGetGStringElement rueckt nicht selbst vor: erst
+         * dieses Weiterschalten bringt das naechste Element,
+         * sonst kaeme immer wieder dieselbe Bitmap. */
+        GrSetGStringPos(mgs, GSSPT_SKIP_1, 1);
+        if (el == GR_DRAW_BITMAP_CP || el == GR_FILL_BITMAP_CP) {
+            /* Element: Opcode, Groesse (Wort), dann die Bitmap */
+            if (elSize <= 3 || num >= 3) { ok = FALSE; break; }
+            bmp = elBuf + 3;
+            len = (word)(elSize - 3);
+            if (num == 0)      ce->fill = (el == GR_FILL_BITMAP_CP) ? 1 : 0;
+            else if (num == 1) ce->fill2 = (el == GR_FILL_BITMAP_CP) ? 1 : 0;
+            else               ce->fill3 = (el == GR_FILL_BITMAP_CP) ? 1 : 0;
+        } else if (el == GR_DRAW_BITMAP || el == GR_FILL_BITMAP) {
+            /* Element: Opcode, x, y, Groesse (je Wort), Bitmap */
+            if (elSize <= 7 || num >= 3) { ok = FALSE; break; }
+            bmp = elBuf + 7;
+            len = (word)(elSize - 7);
+            if (num == 0)      ce->fill = (el == GR_FILL_BITMAP) ? 1 : 0;
+            else if (num == 1) ce->fill2 = (el == GR_FILL_BITMAP) ? 1 : 0;
+            else               ce->fill3 = (el == GR_FILL_BITMAP) ? 1 : 0;
+        } else if (el == GR_SET_GSTRING_BOUNDS || el == GR_COMMENT ||
+                   el == GR_NULL_OP) {
+            continue;      /* harmlose Elemente ohne eigene Zeichnung */
+        } else {
+            ok = FALSE;    /* unbekannte Zeichnung: nicht uebernehmen */
+            break;
+        }
+        if (len > ICON_MAXDATA) { ok = FALSE; break; }
+        /* Bitmap sofort sichern, der Elementpuffer wird beim
+         * naechsten Element ueberschrieben. */
+        for (i = 0; i < len; i++) bmpBuf[num][i] = bmp[i];
+        bmpLen[num] = len;
+        num++;
+    }
+    GrDestroyGString(mgs, 0, GSKT_LEAVE_DATA);
+    if (!ok || num == 0) return FALSE;
+    if (!IconStoreOne(&ce->bmp, bmpBuf[0], bmpLen[0])) return FALSE;
+    if (num > 1 && !IconStoreOne(&ce->bmp2, bmpBuf[1], bmpLen[1]))
+        ce->bmp2 = 0;
+    ce->bmp3 = 0;      /* zweite Bitmap fehlt: erste allein zeigen */
+    if (num > 2 && !IconStoreOne(&ce->bmp3, bmpBuf[2], bmpLen[2]))
+        ce->bmp3 = 0;
+    return TRUE;
+}
+
+/* Icon zum Token holen (aus dem Zwischenspeicher oder einmalig
+ * aus der Token-Datenbank). Rueckgabe NULL, wenn es keins gibt. */
+static IconCacheEntry *IconForToken(GeodeToken *tok)
+{
+    dword chars;
+    word i;
+    IconCacheEntry *ce;
+    VisMoniker *vmp;
+    byte *data;
+    word dataLen;
+
+    if (!tok || (tok->GT_chars[0] == 0 && tok->GT_chars[1] == 0 &&
+                 tok->GT_chars[2] == 0 && tok->GT_chars[3] == 0))
+        return 0;
+    chars = TOKEN_CHARS(tok->GT_chars[0], tok->GT_chars[1],
+                        tok->GT_chars[2], tok->GT_chars[3]);
+    for (i = 0; i < iconCacheNum; i++) {
+        if (iconCache[i].chars == chars &&
+            iconCache[i].manuf == tok->GT_manufID)
+            return iconCache[i].state == 1 ? &iconCache[i] : 0;
+    }
+    if (iconCacheNum >= ICON_CACHE) return 0;
+    ce = &iconCache[iconCacheNum++];
+    ce->chars = chars;
+    ce->manuf = tok->GT_manufID;
+    ce->bmp = 0;
+    ce->bmp2 = 0;
+    ce->bmp3 = 0;
+    ce->w = ce->h = 0;
+    ce->state = 2;         /* erst einmal: kein Icon */
+
+    if (iconDisplayType == 0xffff) {
+        DisplayScheme ds;
+        @call VCApp::MSG_GEN_APPLICATION_GET_DISPLAY_SCHEME(&ds);
+        iconDisplayType = ds.DS_displayType;
+        /* Wie der GeoManager: Bildschirmgroesse auf DS_STANDARD
+         * begrenzen, sonst finden sich bei 800x600 (DS_LARGE)
+         * viele Mini-Icons nicht in der Token-Datenbank. */
+        if (((iconDisplayType & DT_DISP_SIZE) >> DT_DISP_SIZE_OFFSET)
+                > DS_STANDARD) {
+            iconDisplayType &= ~DT_DISP_SIZE;
+            iconDisplayType |= (DS_STANDARD << DT_DISP_SIZE_OFFSET);
+        }
+        /* Ebenso die Farbtiefe auf 16 Farben begrenzen
+         * (1.4.1): 256-Farben-Icons tragen eine Palette von
+         * rund 750 Byte je Bitmap mit sich, drei Bitmaps je
+         * Icon also rund 3 KByte. Mit 16 Farben sind es
+         * rund 180 Byte je Bitmap, das reicht fuer die
+         * kleine Listenansicht voellig. */
+        if ((iconDisplayType & DT_DISP_CLASS) > DC_COLOR_4) {
+            iconDisplayType &= ~DT_DISP_CLASS;
+            iconDisplayType |= DC_COLOR_4;
+        }
+    }
+    /* Den Moniker direkt in einen eigenen Puffer laden lassen.
+     * Das ist einfacher und sicherer als Sperren/Entsperren des
+     * Datenbank-Chunks: Danach gehoeren die Daten uns. */
+    {
+        static byte monBuf[ICON_MAXDATA + 128];
+        word bytesReturned = 0;
+        if (!TokenLoadMonikerBuffer(chars, tok->GT_manufID,
+                iconDisplayType,
+                (VisMonikerSearchFlags)(VMSF_GSTRING |
+                    (VMS_TOOL << VMSF_STYLE_OFFSET)),
+                monBuf, sizeof(monBuf), &bytesReturned))
+            return 0;
+        vmp = (VisMoniker *) monBuf;
+        /* Nur echte kleine Grafik-Icons uebernehmen. Ein grosses
+         * Programm-Icon (48x30) wuerde die Zeile sprengen; dann
+         * lieber das Standard-Icon des Aufrufers. */
+        if ((vmp->VM_type & VMT_GSTRING) &&
+            vmp->VM_width <= ICON_W + 1 &&
+            ((VisMonikerWithGString *) vmp)->VMWGS_height <= ICON_W + 1) {
+            data = monBuf + sizeof(VisMonikerWithGString);
+            dataLen = bytesReturned > sizeof(VisMonikerWithGString)
+                    ? (word)(bytesReturned - sizeof(VisMonikerWithGString)) : 0;
+            if (dataLen && IconStoreBitmap(ce, data, dataLen)) {
+                ce->w = (byte) vmp->VM_width;
+                ce->h = (byte) ((VisMonikerWithGString *) vmp)->VMWGS_height;
+                ce->state = 1;
+            }
+        }
+    }
+    return ce->state == 1 ? ce : 0;
+}
+
+/* Standard-Icon des Systems holen (gAPP/gDAT/gDOS, Hersteller 0) */
+static IconCacheEntry *IconDefault(const char *chars4)
+{
+    GeodeToken tok;
+    word i;
+    for (i = 0; i < 4; i++) tok.GT_chars[i] = chars4[i];
+    tok.GT_manufID = 0;
+    return IconForToken(&tok);
+}
+
 static char rowName[AUX_LEN], rowSize[16], rowDate[20];
+static IconCacheEntry *rowIcon = 0;  /* Mini-Icon der Zeile oder NULL */
+static word rowIconMode = 0;         /* 1 = Zeile mit Icon-Einrueckung */
 static optr FindListView(optr list);
 
 /* Sichtbare Breite einer Liste. Objekt-, Fenster- und Ansichtsgrenzen
@@ -2053,7 +2352,19 @@ static void SetRowMoniker(word panel, optr list, word item)
 {
     word n = 0, len, full, sw;
     word avail, nameW, sizeX, dateX;
+    word nameX = 0, textY = 0, effHeight = rowHeight;
     Boolean showSize = TRUE, showDate = TRUE;
+
+    /* Mini-Icon (1.4): Die Namensspalte rueckt um Iconbreite
+     * plus Abstand ein, die Zeile wird mindestens so hoch wie
+     * das Icon (15 Pixel plus ein Pixel Luft), damit es nicht
+     * abgeschnitten wird. Bei 12 pt ist die Zeile schon hoeher.
+     * Groesse- und Datumsspalte bleiben am rechten Rand. */
+    if (rowIconMode) {
+        nameX = ICON_INDENT;
+        if (effHeight < ICON_W + 1) effHeight = ICON_W + 1;
+        textY = (word)((effHeight - rowHeight) / 2);
+    }
 
     /* Die sichtbare Listenbreite bestimmt die Spalten. Beim ersten
      * Aufbau kann sie noch 0 sein; dann gilt die gemessene Mindestbreite.
@@ -2089,11 +2400,22 @@ static void SetRowMoniker(word panel, optr list, word item)
         }
     }
 
+    if (nameW > nameX) nameW = (word)(nameW - nameX);
+    else nameW = 0;
+
     /* Name auf die verfuegbare Spaltenbreite kuerzen (Ende mit '>') */
     full = len = MyLen(rowName);
     while (len > 1 && TextW(rowName, len) > nameW) len--;
     if (len < full) rowName[len - 1] = '>';
 
+    /* Zeile als GString in gsBuf bauen. Mit Mini-Icon kommt
+     * nur ein Verweis auf die geteilte Bitmap hinein
+     * (GR_DRAW_BITMAP_OPTR, 9 Byte), nicht mehr eine Kopie
+     * des Icons wie in 1.4: Damals trug jede sichtbare Zeile
+     * beider Panels ihre eigene Icon-Kopie im lokalen
+     * Speicher der Liste, bis bei Johannes der Kernel mit
+     * "Kann lokalen Speicher ..." ausstieg. Jetzt ist die
+     * Zeile wieder so klein wie eine Textzeile in 1.3.1. */
     gsBuf[n++] = GR_SET_FONT;                       /* Schrift und Groesse  */
     gsBuf[n++] = 0;                                 /* WBFixed: Bruchteil   */
     gsBuf[n++] = (byte)(uiPt & 0xff);               /*          ganzer Teil */
@@ -2111,18 +2433,55 @@ static void SetRowMoniker(word panel, optr list, word item)
                             rowColor == 1 ? C_WHITE : C_LIGHT_CYAN);
     }
 
-    n = AddText(n, 0, rowName, len);
+
+    if (rowIconMode && rowIcon) {
+        word iconY = effHeight > rowIcon->h
+                   ? (word)((effHeight - rowIcon->h) / 2) : 0;
+        gsBuf[n++] = rowIcon->fill ? GR_FILL_BITMAP_OPTR
+                                   : GR_DRAW_BITMAP_OPTR;
+        gsBuf[n++] = 0; gsBuf[n++] = 0;                    /* x = 0 */
+        gsBuf[n++] = (byte)(iconY & 0xff);
+        gsBuf[n++] = (byte)(iconY >> 8);                   /* y */
+        gsBuf[n++] = (byte)(rowIcon->bmp & 0xff);
+        gsBuf[n++] = (byte)((rowIcon->bmp >> 8) & 0xff);
+        gsBuf[n++] = (byte)((rowIcon->bmp >> 16) & 0xff);
+        gsBuf[n++] = (byte)((rowIcon->bmp >> 24) & 0xff);  /* optr */
+        if (rowIcon->bmp2) {
+            gsBuf[n++] = rowIcon->fill2 ? GR_FILL_BITMAP_OPTR
+                                        : GR_DRAW_BITMAP_OPTR;
+            gsBuf[n++] = 0; gsBuf[n++] = 0;
+            gsBuf[n++] = (byte)(iconY & 0xff);
+            gsBuf[n++] = (byte)(iconY >> 8);
+            gsBuf[n++] = (byte)(rowIcon->bmp2 & 0xff);
+            gsBuf[n++] = (byte)((rowIcon->bmp2 >> 8) & 0xff);
+            gsBuf[n++] = (byte)((rowIcon->bmp2 >> 16) & 0xff);
+            gsBuf[n++] = (byte)((rowIcon->bmp2 >> 24) & 0xff);
+        }
+        if (rowIcon->bmp3) {
+            gsBuf[n++] = rowIcon->fill3 ? GR_FILL_BITMAP_OPTR
+                                        : GR_DRAW_BITMAP_OPTR;
+            gsBuf[n++] = 0; gsBuf[n++] = 0;
+            gsBuf[n++] = (byte)(iconY & 0xff);
+            gsBuf[n++] = (byte)(iconY >> 8);
+            gsBuf[n++] = (byte)(rowIcon->bmp3 & 0xff);
+            gsBuf[n++] = (byte)((rowIcon->bmp3 >> 8) & 0xff);
+            gsBuf[n++] = (byte)((rowIcon->bmp3 >> 16) & 0xff);
+            gsBuf[n++] = (byte)((rowIcon->bmp3 >> 24) & 0xff);
+        }
+    }
+    n = AddTextY(n, nameX, textY, rowName, len);
     if (showSize && rowSize[0]) {
         sw = TextW(rowSize, MyLen(rowSize));
         if (sw > colSizeW) sw = colSizeW;
-        n = AddText(n, (word)(sizeX + colSizeW - sw), rowSize, MyLen(rowSize));
+        n = AddTextY(n, (word)(sizeX + colSizeW - sw), textY,
+                     rowSize, MyLen(rowSize));
     }
     if (showDate && rowDate[0])
-        n = AddText(n, dateX, rowDate, MyLen(rowDate));
+        n = AddTextY(n, dateX, textY, rowDate, MyLen(rowDate));
     gsBuf[n++] = GR_END_GSTRING;
 
     @call list::MSG_GEN_DYNAMIC_LIST_REPLACE_ITEM_MONIKER(
-        item, 0, rowHeight, avail, n,
+        item, 0, effHeight, avail, n,
         VMDT_GSTRING, VMST_FPTR, (dword) gsBuf);
 }
 
@@ -2363,6 +2722,12 @@ static FileExtAttrDesc vcEnumAttrs[] = {
     { FEA_FILE_ATTR,    (void *) 10, 1, 0 },
     { FEA_DOS_NAME,     (void *) 11, 13, 0 },
     { FEA_NAME,         (void *) 25, 36, 0 },
+    /* Token, Creator und Dateityp fuer das Mini-Icon (1.4):
+     * Damit muss die Liste beim Zeichnen keine Datei mehr
+     * einzeln befragen; alles kommt aus dem einen FileEnum. */
+    { FEA_TOKEN,        (void *) 97, 6, 0 },
+    { FEA_CREATOR,      (void *) 103, 6, 0 },
+    { FEA_FILE_TYPE,    (void *) 109, 2, 0 },
     /* Kein zweites FEA_DOS_NAME hier: FileEnum dedupliziert
      * gleiche Attribute (EC bricht sonst ab). Der Windows-
      * Langname wird in LoadPanel einzeln nachgefragt. */
@@ -2644,7 +3009,7 @@ static void BuildStatus(word p)
     }
     i = 0;
     line[0] = 1; MyCpy(line + 1, T("Status", "Info")); AuxSet(p, i++, line);
-    AuxSet(p, i++, "GEOS Commander 1.3.1");
+    AuxSet(p, i++, "GEOS Commander 1.4.1");
     DriveLabel((word) DiskGetDrive(pn->disk), lbl);
     d = MyCpy(line, lbl); MyCpy(d, pn->path); AuxSet(p, i++, line);
     AuxSet(p, i++, "");
@@ -3863,6 +4228,120 @@ static word FindProg(const char *path, word *freeSlot)
     return PROG_SLOTS;
 }
 
+
+/* Icon-Token aus einem filenameTokens-Wert lesen (erster Token).
+ * Form: "IconToken",Hersteller,"CreatorToken",Hersteller */
+static Boolean ParseIconToken(const char *value, GeodeToken *tok)
+{
+    word i, id;
+    const char *p = value;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '"') return FALSE;
+    p++;
+    for (i = 0; i < 4; i++) {
+        if (!p[i] || p[i] == '"') return FALSE;
+        tok->GT_chars[i] = p[i];
+    }
+    p += 4;
+    if (*p != '"') return FALSE;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != ',') return FALSE;
+    p++;
+    id = 0;
+    while (*p >= '0' && *p <= '9') { id = id * 10 + (*p - '0'); p++; }
+    tok->GT_manufID = id;
+    return TRUE;
+}
+
+/* Zwischenspeicher Erweiterung -> Icon-Token aus filenameTokens,
+ * damit die GEOS.INI nicht fuer jede Zeile neu gelesen wird. */
+#define EXT_ICON_CACHE 32
+static struct {
+    char ext[8];
+    GeodeToken tok;
+    byte state;            /* 1 = Token da, 2 = keiner */
+} extIconCache[EXT_ICON_CACHE];
+static word extIconNum = 0;
+
+static IconCacheEntry *IconFromFilenameTokens(VCEntry *e)
+{
+    char value[160], ext[8];
+    const char *x;
+    word i, n;
+    GeodeToken tok;
+
+    x = ExtOf(e->DFIS_dosName[0] ? e->DFIS_dosName : e->DFIS_name);
+    n = 0;
+    while (x[n] && n < 7) { ext[n] = x[n]; n++; }
+    ext[n] = 0;
+    if (!ext[0]) return 0;
+    for (i = 0; i < extIconNum; i++) {
+        if (CmpNoCase(extIconCache[i].ext, ext) == 0) {
+            if (extIconCache[i].state != 1) return 0;
+            return IconForToken(&extIconCache[i].tok);
+        }
+    }
+    tok.GT_chars[0] = tok.GT_chars[1] = tok.GT_chars[2] = tok.GT_chars[3] = 0;
+    tok.GT_manufID = 0;
+    if ((MapLookup("filenameTokens", e->DFIS_name, value, sizeof(value)) ||
+         (e->DFIS_dosName[0] &&
+          MapLookup("filenameTokens", e->DFIS_dosName, value, sizeof(value))) ||
+         (e->DFIS_winName[0] &&
+          MapLookup("filenameTokens", e->DFIS_winName, value, sizeof(value)))) &&
+        ParseIconToken(value, &tok)) {
+        if (extIconNum < EXT_ICON_CACHE) {
+            MyCpy(extIconCache[extIconNum].ext, ext);
+            extIconCache[extIconNum].tok = tok;
+            extIconCache[extIconNum].state = 1;
+            extIconNum++;
+        }
+        return IconForToken(&tok);
+    }
+    if (extIconNum < EXT_ICON_CACHE) {
+        MyCpy(extIconCache[extIconNum].ext, ext);
+        extIconCache[extIconNum].state = 2;
+        extIconNum++;
+    }
+    return 0;
+}
+
+/* Mini-Icon fuer einen Eintrag bestimmen (Reihenfolge wie im
+ * GeoManager, siehe Kommentar beim Zwischenspeicher). */
+static IconCacheEntry *ResolveRowIcon(VCEntry *e)
+{
+    IconCacheEntry *ic;
+    if (e->DFIS_attributes & FA_SUBDIR) {
+        /* Ordner-Icon des Systems wie im GeoManager:
+         * FLDR, je nach Oberflaeche auch nFDR oder dFLD. */
+        ic = IconForToken(&e->DFIS_token);
+        if (!ic) ic = IconDefault("FLDR");
+        if (!ic) ic = IconDefault("nFDR");
+        if (!ic) ic = IconDefault("dFLD");
+        return ic;
+    }
+    ic = IconForToken(&e->DFIS_token);
+    if (!ic) ic = IconForToken(&e->DFIS_creator);
+    if (!ic && e->DFIS_fileType == GFT_NOT_GEOS_FILE)
+        ic = IconFromFilenameTokens(e);
+    if (!ic) {
+        /* Standard-Icons des Systems; je nach Oberflaeche heissen
+         * sie gAPP/gDAT/gDOS oder nAPP/nDAT/nDOS. */
+        if (e->DFIS_fileType == GFT_EXECUTABLE) {
+            ic = IconDefault("gAPP");
+            if (!ic) ic = IconDefault("nAPP");
+        } else if (e->DFIS_fileType == GFT_NOT_GEOS_FILE) {
+            ic = IconDefault("FILE");
+            if (!ic) ic = IconDefault("nFIL");
+            if (!ic) ic = IconDefault("dFIL");
+        } else {
+            ic = IconDefault("gDAT");
+            if (!ic) ic = IconDefault("nDAT");
+        }
+    }
+    return ic;
+}
+
 /* Norton-Farben: Cursorzeile schwarz auf cyan Balken, markierte
  * Dateien gelb (wie im Norton Commander). Die Liste selbst faerbt
  * nur den Balken; die Schriftfarbe steckt im Zeilen-Moniker. */
@@ -3881,6 +4360,11 @@ static void QueryItem(word p, optr list, word item)
 
     rowName[0] = rowSize[0] = rowDate[0] = 0;
     rowColor = 0;
+    rowIcon = 0;
+    /* Mini-Icons nur in der PC/GEOS-Langnamen-Ansicht und nur
+     * in den Datei-Ansichten (Kurz/Voll/Breit), nicht in
+     * Status/Baum/Quick und nicht bei DOS-/Windows-Namen. */
+    rowIconMode = (showIcons && nameMode == NAME_GEOS && IsFileView(p)) ? 1 : 0;
     if (!IsFileView(p)) {
         rowFormat = 3;
         AuxGet(p, item, rowName);
@@ -3894,12 +4378,23 @@ static void QueryItem(word p, optr list, word item)
     if (pn->hasParent && item == 0) {
         rowColor = 1;
         MyCpy(rowName, "[..]");
+        if (rowIconMode) {
+            rowIcon = IconDefault("FLDR");
+            if (!rowIcon) rowIcon = IconDefault("nFDR");
+            if (!rowIcon) rowIcon = IconDefault("dFLD");
+        }
     } else if (pn->mem) {
+        VCEntry entryCopy;
         base = (VCEntry *) MemLock(pn->mem);
         e = EntryAt(pn, base, item);
         if (e->DFIS_attributes & FA_SUBDIR) rowColor = 1;
         SplitEntry(e, rowName, rowSize, rowDate);
+        entryCopy = *e;
         MemUnlock(pn->mem);
+        /* Icon erst nach dem Entsperren holen: Die Token-
+         * Datenbank darf nicht unter gesperrtem Panel-Speicher
+         * befragt werden (sonst droht eine Verklemmung). */
+        if (rowIconMode) rowIcon = ResolveRowIcon(&entryCopy);
     }
     SetRowMoniker(p, list, item);
 }
@@ -4213,6 +4708,10 @@ static void NormalizePanel(word p)
     }
     if (!InitFileReadInteger(msgIniSect, "showhidden", &color) && color)
         showHidden = 1;
+    /* Mini-Icons: ohne INI-Eintrag an, showicons = 0 schaltet aus */
+    showIcons = 1;
+    if (!InitFileReadInteger(msgIniSect, "showicons", &color) && !color)
+        showIcons = 0;
     /* Namensart der Ansicht: ohne INI-Eintrag PC/GEOS-Langnamen */
     nameMode = NAME_GEOS;
     if (!InitFileReadInteger(msgIniSect, "namemode", &color) && color <= NAME_WIN)
@@ -4247,6 +4746,7 @@ static void NormalizePanel(word p)
         if (panels[p].mem) { MemFree(panels[p].mem); panels[p].mem = 0; }
         if (auxMem[p]) { MemFree(auxMem[p]); auxMem[p] = 0; }
     }
+    if (iconBmpMem) { MemFree(iconBmpMem); iconBmpMem = 0; }
     ExitRowMetrics();
     if (viewMem) { MemFree(viewMem); viewMem = 0; }
     return @callsuper();
@@ -4337,6 +4837,18 @@ static void NormalizePanel(word p)
         break;
     case VC_CMD_DIRINFO:
         OpenDirInfo();
+        break;
+    case VC_CMD_ICONS:
+        /* Mini-Icons ein-/ausschalten und Zustand merken.
+         * Nur die Zeilen neu anfordern, Verzeichnisse bleiben
+         * eingelesen; Auswahl bleibt erhalten. */
+        showIcons = showIcons ? 0 : 1;
+        InitFileWriteInteger(msgIniSect, "showicons", showIcons);
+        InitFileCommit();
+        @send process::MSG_VC_REDRAW_LISTS();
+        SetStatus(showIcons
+            ? T("Mini-Icons werden angezeigt", "Mini icons are shown")
+            : T("Mini-Icons sind ausgeblendet", "Mini icons are hidden"));
         break;
     case VC_CMD_ABOUT:
         @call VCAboutDlg::MSG_GEN_INTERACTION_INITIATE();
