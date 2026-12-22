@@ -20,6 +20,9 @@
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
  *
+ * Version 1.4.2: Deutsche Hilfedatei von Nico Schu (Pull Request
+ * Nr. 5) uebernommen; sie liegt als fertig/VCGEOS.000 bei und gehoert
+ * nach USERDATA\HELP. Quelle: VCGeos/Hilfequelle/VCGEOS.000.
  * Version 1.4.1: Speicherfehler der Mini-Icons behoben.
  *              In 1.4 steckte in jeder sichtbaren Zeile eine
  *              eigene Kopie des Icons; bei grossem Fenster und
@@ -117,7 +120,7 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.4.1  -  December 2026"
+@define M_ABOUT_VER   "Version 1.4.2  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -267,7 +270,7 @@
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.4.1  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.4.2  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
@@ -3009,7 +3012,7 @@ static void BuildStatus(word p)
     }
     i = 0;
     line[0] = 1; MyCpy(line + 1, T("Status", "Info")); AuxSet(p, i++, line);
-    AuxSet(p, i++, "GEOS Commander 1.4.1");
+    AuxSet(p, i++, "GEOS Commander 1.4.2");
     DriveLabel((word) DiskGetDrive(pn->disk), lbl);
     d = MyCpy(line, lbl); MyCpy(d, pn->path); AuxSet(p, i++, line);
     AuxSet(p, i++, "");
