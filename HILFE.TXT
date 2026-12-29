@@ -1,8 +1,9 @@
-GEOS Commander 1.4.2 - Hilfe-Text-Vorschlag
+GEOS Commander 1.4.4 - Hilfe-Text-Vorschlag
 =========================================
 
 Seit Version 1.4.2 gibt es die echte deutsche GEOS-Hilfe von
-Nico Schu (Pull Request Nr. 5): fertig/VCGEOS.000 nach
+Nico Schu (Pull Request Nr. 5, in 1.4.3 per Pull Request
+Nr. 6 auf den Stand 1.4.2 aktualisiert, Dankesch”n an Nico): fertig/VCGEOS.000 nach
 USERDATA\HELP kopieren, dann ”ffnet das Fragezeichen die Hilfe
 mit Inhaltsverzeichnis (Kontext "TOC"). GeoWrite-Quelle:
 VCGeos/Hilfequelle/VCGEOS.000. Diese Textdatei bleibt nur der
@@ -29,16 +30,16 @@ bildschirmfllend; F11 schaltet zwischen Vollbild und Fenster um.
 
 FENSTER - Die zwei Dateifenster
 -------------------------------
-Links und rechts steht je ein Verzeichnis. Tab wechselt das aktive
+Links und rechts steht je ein Ordner. Tab wechselt das aktive
 Fenster. [..] geht eine Ebene h”her, ein Doppelklick oder Enter auf
 einen Ordner betritt ihn. Die Laufwerkskn”pfe ber jeder Liste
 wechseln das Laufwerk. Sortierung, Filter, Gruppenauswahl und
-Verzeichnisvergleich stehen in den Mens Sortierung und Auswahl.
+Ordnervergleich stehen in den Mens Sortierung und Auswahl.
 
 TASTEN - Tasten und Funktionsleiste
 -----------------------------------
 F2 Dateiinfo, Strg+F3 Anzeigen (Text/Hex), F4 mit Texteditor
-”ffnen, F5 Kopieren, F6 Verschieben, F7 Verzeichnis anlegen,
+”ffnen, F5 Kopieren, F6 Verschieben, F7 Ordner anlegen,
 F8 L”schen, F9 Umbenennen, F11 Vollbild ein/aus, Tab Fenster
 wechseln, Enter ”ffnen wie Doppelklick, ESC Dialog schlieáen.
 In Eingabefeldern steht der Cursor beim ™ffnen sofort im Feld;
@@ -49,10 +50,10 @@ Text/Hex schaltet die Ansicht um, ESC schlieát.
 KOPIEREN - Kopieren, Verschieben, Umbenennen, L”schen
 -----------------------------------------------------
 F5 und F6 kopieren beziehungsweise verschieben die Auswahl des
-aktiven Fensters in das Verzeichnis des anderen Fensters und
+aktiven Fensters in den Ordner des anderen Fensters und
 fragen vorher mit Anzahl und Ziel zurck. Zeigen beide Fenster
-dasselbe Verzeichnis, ”ffnet F6 stattdessen Umbenennen. F8 l”scht
-nach Warnung, Verzeichnisse mit allem Inhalt. F9 benennt einen
+denselben Ordner, ”ffnet F6 stattdessen Umbenennen. F8 l”scht
+nach Warnung, Ordner mit allem Inhalt. F9 benennt einen
 einzelnen Eintrag um.
 
 OEFFNEN - ™ffnen und GEOS.INI-Verknpfungen
@@ -96,14 +97,14 @@ Ansichten (Mens Links/Rechts): Kurz nur Namen, Voll
 Name/Gr”áe/Datum, Breit Name/Gr”áe, Status mit Laufwerk,
 Ordnerzahlen und dirinfo, Baumdiagramm (Enter wechselt),
 Quick View als Vorschau der Auswahl im anderen Fenster.
-Datei -> Verzeichnisinfo bearbeiten legt die Datei DIRINFO
-im Verzeichnis an oder bearbeitet sie.
+Datei -> Ordnerinfo bearbeiten legt die Datei DIRINFO
+im Ordner an oder bearbeitet sie.
 
 FEHLER - Fehler und Hinweise
 ----------------------------
 "Kein Programm fr dieses Dokument gefunden": Der Creator des
 Dokuments ist keinem installierten Programm zugeordnet.
-"Quelle und Ziel sind dasselbe Verzeichnis": Kopieren auf sich
+"Quelle und Ziel sind derselbe Ordner": Kopieren auf sich
 selbst geht nicht; F6 benennt dort um. Fehlt eine Verknpfung,
 prfen, ob die Eintr„ge in der tats„chlich verwendeten INI-Datei
 stehen ([paths] ini in der GEOS.INI beachten).

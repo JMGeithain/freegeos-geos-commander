@@ -1,10 +1,22 @@
-GEOS Commander 1.4.2 - Testanleitung
+GEOS Commander 1.4.4 - Testanleitung
 ==================================
 
 Bitte vcgeos.geo (deutsch) und/oder vcgeosen.geo (englisch) nach
 WORLD kopieren und alte Dateien ersetzen. VCGEOS.000 (deutsche
 Hilfedatei von Nico) nach USERDATA\HELP kopieren.
 EC-Fassungen nur zum Testen: vcgeosec.geo und vcgeoenc.geo.
+
+0b. Ordner statt Verzeichnis (zuerst, Stopp beim ersten Fehler)
+   - Datei-Men: "Ordner anlegen" und "Ordnerinfo
+     bearbeiten (dirinfo)"? F7-Dialog heiát "Ordner
+     anlegen", Enter legt den Ordner an?
+   - Status-Ansicht: "Ordnerinformation" und ohne
+     dirinfo "Keine dirinfo-Datei in diesem Ordner."?
+   - Hilfe (Fragezeichen/F1): Themen sagen "Ordner",
+     Umlaute richtig? Blaue Dreiecke vor den zehn
+     Themen, šberschrift mit Linie darunter?
+     "Ordner vergleichen" ”ffnet seine Seite,
+     Hilfe schlieáen und F1 erneut geht?
 
 0a. Deutsche Hilfe (zuerst, Stopp beim ersten Fehler)
    - Fragezeichen im Fenster: Deutsche Hilfe mit
@@ -94,14 +106,14 @@ Neu in 1.4 bitte pruefen:
 
 Neu in 1.3 bitte pruefen:
 - Optionen -> Norton-Farben an/aus, Neustart: bleibt erhalten?
-  Auswahl schwarz auf cyan, Verzeichnisse weiss, Dateien
+  Auswahl schwarz auf cyan, Ordner weiss, Dateien
   hellcyan, Ueberschriften gelb?
 - Links/Rechts getrennt: Kurz, Voll, Breit, Status,
   Baumdiagramm (Enter wechselt), Quick View (Auswahl im
   anderen Fenster wechseln, Vorschau folgt?).
 - Status in einem Ordner mit DIRINFO (z. B. "GlobalPC 3.0")
   und ohne (Meldung "Keine dirinfo-Datei ...").
-- Datei -> Verzeichnisinfo bearbeiten: fehlende dirinfo
+- Datei -> Ordnerinfo bearbeiten: fehlende dirinfo
   anlegen, mehrzeilig, Umlaute; danach im Status sichtbar?
   Auch im Norton Commander lesbar?
 - Benutzermenue: PC/GEOS-Programm waehlen, aufnehmen,

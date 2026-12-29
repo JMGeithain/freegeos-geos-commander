@@ -1,8 +1,9 @@
-GEOS Commander 1.4.2 - Help text proposal
+GEOS Commander 1.4.4 - Help text proposal
 =======================================
 
 Since version 1.4.2 there is a real German GEOS help file by
-Nico Schu (pull request no. 5): copy fertig/VCGEOS.000 to
+Nico Schu (pull request no. 5, updated to the 1.4.2 state
+in 1.4.3 by pull request no. 6, thanks to Nico): copy fertig/VCGEOS.000 to
 USERDATA\HELP, then the question mark opens the help with its
 table of contents (context "TOC"). There is no English help
 file yet, so the English version shows the German help. This
