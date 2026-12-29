@@ -2,9 +2,11 @@
 
 GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem Vorbild von Volkov Commander beziehungsweise Norton Commander.
 
-Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.4.2 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
+Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.4.4 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
 
-![GEOS Commander 1.4.2 mit deutscher Hilfe von Nico Schu](bilder/geos-commander-1.4.2-hilfe.png)
+![GEOS Commander 1.4.3 mit deutscher Hilfe von Nico Schu](bilder/geos-commander-1.4.3-hilfe.png)
+
+![Inhaltsverzeichnis der Hilfe mit Dreiecken vor den Themen](bilder/geos-commander-1.4.3-hilfe-toc.png)
 
 ![GEOS Commander 1.4.1 mit Mini-Icons und Norton-Farben](bilder/geos-commander-1.4.1-mini-icons-norton.png)
 
@@ -29,6 +31,16 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
 
 `fertig/vcgeosec.geo` und `fertig/vcgeoenc.geo` sind die EC-/Error-Checking-Fassungen zum Testen (deutsch beziehungsweise englisch). Für den normalen Einsatz sind `vcgeos.geo` und `vcgeosen.geo` vorgesehen.
 
+## Neu in Version 1.4.4
+
+- **KI-Zeile im Info-Fenster:** zusätzlich „Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)“ (englisch „Programmed with the help of AI (Muse, ChatGPT and Claude)“). Nicos Credit, nur Nicos Logo und seine deutsche Hilfe (`fertig/VCGEOS.000` nach `USERDATA\HELP`) bleiben unverändert. Keine Funktionsänderung.
+
+## Neu in Version 1.4.3
+
+- **Aktualisierte deutsche Hilfedatei von Nico Schu – Dankeschön an Nico!** Sein Pull Request Nr. 6 bringt GeoWrite-Quelle und compilierte Hilfe auf den Stand von 1.4.2. Übernommen wie bisher: `fertig/VCGEOS.000` gehört nach `USERDATA\HELP`, Quelle unter `VCGeos/Hilfequelle/VCGEOS.000`. Die Fließtext-Stile verwenden wieder die Systemschrift Berkeley, damit Umlaute wie ü lesbar bleiben (siehe 1.4.2).
+- **Hilfe im Original-Layout geprüft (27. Dezember 2026):** Nicos Hilfe braucht keine Neu-Erzeugung: Vor jeder der zehn klickbaren Themenzeilen im Inhaltsverzeichnis steht bereits ein echtes blaues Grafik-Dreieck wie in den Originalhilfen, und die Überschrift jeder der elf Hilfeseiten (Kontexte `TOC`, `WasIst`, `Fenster`, `Optionen`, `Tasten`, `Dateien`, `View`, `Text`, `Verz`, `Benutzer`, `Hinweis`) trägt den Absatzrahmen nur am unteren Rand, 2 Pt stark. Text, Themen und Kontexte sind unverändert; der Text der GeoWrite-Quelle und der compilierten Hilfe ist seitenweise bytegleich, Fließtext und Themen in Berkeley, echte Umlaute. In Basebox geprüft: F1 öffnet das Inhaltsverzeichnis, „Ordner vergleichen“ und „Hinweis und Info“ öffnen ihre Seiten, Schließen und erneutes F1 gehen.
+- **„Ordner“ statt „Verzeichnis“:** Auf Johannes' Wunsch heißt es in der deutschen Oberfläche (Menüs, Dialoge, Status, Meldungen, z. B. „Ordner anlegen“, „Ordnerinfo bearbeiten (dirinfo)“, „Ordnerinformation“, „die Ordner sind gleich“), in der deutschen Hilfe und in der deutschen Doku jetzt durchgehend „Ordner“. Nur „Inhaltsverzeichnis“ bleibt, weil es kein Ordner ist. Die englische Fassung ist unverändert („directory“). Keine Funktionsänderung.
+
 ## Neu in Version 1.4.2
 
 - **Deutsche Hilfedatei von Nico Schu – Dankeschön an Nico!** Sein Pull Request Nr. 5 bringt die echte GEOS-Hilfe, die dem Ausgangspaket noch fehlte: GeoWrite-Quelle unter `VCGeos/Hilfequelle/VCGEOS.000` und die compilierte Hilfedatei `fertig/VCGEOS.000` (21.080 Byte). Sie gehört nach `USERDATA\HELP`; danach öffnet das Fragezeichen im Fenster die deutsche Hilfe mit Inhaltsverzeichnis (Kontext `TOC`).
@@ -46,7 +58,7 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
 - **Mini-Icons in der Dateiliste:** In der Ansicht mit PC/GEOS-Langnamen steht vor jedem Eintrag das echte Mini-Icon (Tool-Icon, bis 15×15) aus der Token-Datenbank: Ordner mit dem System-Ordner-Icon, GEOS-Programme mit ihrem eigenen Icon, GEOS-Dokumente mit dem Icon ihres Erzeuger-Programms (z. B. GeoWrite), DOS-Dateien mit dem Icon aus den `[fileManager] filenameTokens` der GEOS.INI (z. B. Textdateien) beziehungsweise dem System-Standard-Icon. Findet sich kein Icon, bleibt die Einrückung gleich, damit die Namen bündig stehen.
 - **Nur in der Langnamen-Ansicht:** Die Ansichten DOS-Dateinamen (8.3) und Windows-Langnamen bleiben unverändert ohne Icons; Status, Baumdiagramm und Quick View ebenfalls.
 - **Abschaltbar:** Optionen → **Mini-Icons anzeigen** (englisch **Show mini icons**), gespeichert als `showicons` in `[GeosCommander]`; ohne Eintrag sind die Icons an.
-- **Leistung:** Token, Erzeuger-Token und Dateityp kommen mit dem einen Verzeichnis-Scan (`FEA_TOKEN`/`FEA_CREATOR`/`FEA_FILE_TYPE`); Icons werden je Token zwischengespeichert und nicht bei jedem Zeichnen neu aus der Datenbank geholt. Die Zeilenhöhe wächst nur in der Icon-Ansicht auf mindestens 16 Pixel, damit die Icons nicht abgeschnitten werden; auch bei 9 pt und 640×480 geprüft.
+- **Leistung:** Token, Erzeuger-Token und Dateityp kommen mit dem einen Ordner-Scan (`FEA_TOKEN`/`FEA_CREATOR`/`FEA_FILE_TYPE`); Icons werden je Token zwischengespeichert und nicht bei jedem Zeichnen neu aus der Datenbank geholt. Die Zeilenhöhe wächst nur in der Icon-Ansicht auf mindestens 16 Pixel, damit die Icons nicht abgeschnitten werden; auch bei 9 pt und 640×480 geprüft.
 - **Grenzen:** Nur echte kleine Tool-Icons bis 16×16 werden gezeigt; ein Programm, das nur ein großes Icon hat, bekommt das Standard-Icon statt eines verkleinerten Nachbaus. Der Zwischenspeicher fasst seit 1.4.1 höchstens 32 Tokens beziehungsweise 24 KByte geteilte Bitmaps; darüber hinaus bleiben weitere Einträge ohne Icon, aber bündig eingerückt. Keine Icons in der DOS-/Windows-Ansicht, damit diese Ansichten exakt wie bisher aussehen.
 
 ## Neu in Version 1.3.1
@@ -61,17 +73,17 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
 
 Nach Johannes' Norton-Commander-5.5-Screenshots:
 
-- **Norton-Farben:** Optionen → **Norton-Farben** schaltet zwischen Standardoberfläche und NC-Farben um: Listen tiefblau, Dateinamen hellcyan, Verzeichnisse weiß, Überschriften gelb, Auswahl als cyan Balken mit schwarzer Schrift. Menüs und Knöpfe bleiben echte Elemente der Systemoberfläche. Gespeichert als `nortoncolors` in `[GeosCommander]`; ein alter `listcolor`-Eintrag wird weiterhin gelesen. Grenze: Bei Mehrfachauswahl färbt die Liste alle gewählten Zeilen cyan; gelbe Schrift nur für markierte Dateien wie im NC ist damit nicht ehrlich darstellbar.
+- **Norton-Farben:** Optionen → **Norton-Farben** schaltet zwischen Standardoberfläche und NC-Farben um: Listen tiefblau, Dateinamen hellcyan, Ordner weiß, Überschriften gelb, Auswahl als cyan Balken mit schwarzer Schrift. Menüs und Knöpfe bleiben echte Elemente der Systemoberfläche. Gespeichert als `nortoncolors` in `[GeosCommander]`; ein alter `listcolor`-Eintrag wird weiterhin gelesen. Grenze: Bei Mehrfachauswahl färbt die Liste alle gewählten Zeilen cyan; gelbe Schrift nur für markierte Dateien wie im NC ist damit nicht ehrlich darstellbar.
 - **Menüs Links und Rechts** (englisch Left/Right) mit getrennter Ansicht je Fenster, gespeichert als `leftview`/`rightview`:
   - **Kurz:** nur Namen, kompakt einspaltig (mehrspaltig würde die Zuordnung Zeile = Datei und damit die Auswahl brechen).
   - **Voll:** Name, Größe und Datum wie bisher.
   - **Breit:** Name und Größe, mehr Platz für lange Namen.
-  - **Status:** Laufwerk gesamt/frei, Datenträgername, Dateien/Verzeichnisse/Bytes im Ordner und die Verzeichnisinformation (dirinfo). Systemspeicher zeigt der NC; ein verlässlicher Wert war hier nicht ermittelbar und wird nicht erfunden.
-  - **Baumdiagramm:** Verzeichnisbaum ab Wurzel (bis 64 Zeilen, Tiefe 4); Auswahl plus Enter oder Doppelklick wechselt in das Verzeichnis und zeigt dort wieder Voll.
+  - **Status:** Laufwerk gesamt/frei, Datenträgername, Dateien/Ordner/Bytes im Ordner und die Ordnerinformation (dirinfo). Systemspeicher zeigt der NC; ein verlässlicher Wert war hier nicht ermittelbar und wird nicht erfunden.
+  - **Baumdiagramm:** Ordnerbaum ab Wurzel (bis 64 Zeilen, Tiefe 4); Auswahl plus Enter oder Doppelklick wechselt in den Ordner und zeigt dort wieder Voll.
   - **Quick View:** Vorschau der im anderen Fenster gewählten Datei (Textanfang mit CP850-/UTF-8-Umlauten, sonst Dateiinfo); folgt der Auswahl im anderen Fenster.
   - Nicht übernommen, weil ohne echte Funktion nur Attrappe: **Komprimierte Datei**, **Verbinden** und **Dateisuche-Fenster**. Sortierung, Filter, Neu lesen und Laufwerk stehen weiterhin in den Menüs Sortierung/Auswahl/Datei und werden nicht doppelt angeboten.
-  - In Status/Baum/Quick View sind Dateioperationen gesperrt und erklären sich per Meldung, statt eine Textzeile als Datei zu missverstehen. Als Zielverzeichnis (F5/F6) gilt das Fenster weiterhin.
-- **dirinfo:** Datei `DIRINFO` im jeweiligen Verzeichnis wird im Status-Fenster angezeigt, sonst steht dort „Keine "dirinfo"-Datei in diesem Verzeichnis.“ Datei → **Verzeichnisinfo bearbeiten (dirinfo)** legt sie an oder bearbeitet sie mehrzeilig; gespeichert wird als native DOS-Datei in CP850 mit CR+LF, damit auch der Norton Commander sie liest. Gelesen wird CP850-, UTF-8- und GEOS-Zeichensatz-tolerant, auch ohne Zeilenende am Schluss (Johannes' Beispiel „GlobalPC 3.0“).
+  - In Status/Baum/Quick View sind Dateioperationen gesperrt und erklären sich per Meldung, statt eine Textzeile als Datei zu missverstehen. Als Zielordner (F5/F6) gilt das Fenster weiterhin.
+- **dirinfo:** Datei `DIRINFO` im jeweiligen Ordner wird im Status-Fenster angezeigt, sonst steht dort „Keine "dirinfo"-Datei in diesem Ordner.“ Datei → **Ordnerinfo bearbeiten (dirinfo)** legt sie an oder bearbeitet sie mehrzeilig; gespeichert wird als native DOS-Datei in CP850 mit CR+LF, damit auch der Norton Commander sie liest. Gelesen wird CP850-, UTF-8- und GEOS-Zeichensatz-tolerant, auch ohne Zeilenende am Schluss (Johannes' Beispiel „GlobalPC 3.0“).
 - **Benutzermenü:** Das frühere Menü Programme heißt jetzt **Benutzermenü** (englisch User menu). PC/GEOS-Programm in der Liste wählen, Benutzermenü → **Gewähltes Programm aufnehmen**; danach steht es im Menü und startet per Klick. Entfernen geht mit derselben Auswahl über **Gewähltes Programm entfernen**. Gespeichert als `prog1` bis `prog10` im Format `Anzeige|Pfad`.
 
 ## Neu in Version 1.2.4
@@ -90,16 +102,16 @@ Nach Johannes' Norton-Commander-5.5-Screenshots:
 
 ## Neu in Version 1.2.1
 
-- **Eingabedialoge setzen den Cursor sofort ins Textfeld:** Bei **F7 Verzeichnis anlegen**, **F9 Umbenennen** (auch F6 bei gleichem Verzeichnis), **Filter/Gruppe wählen** und der Benutzernotiz in der Dateiinfo kann man ohne Mausklick sofort tippen; Enter bestätigt weiterhin, ESC bricht ab.
+- **Eingabedialoge setzen den Cursor sofort ins Textfeld:** Bei **F7 Ordner anlegen**, **F9 Umbenennen** (auch F6 bei gleichem Ordner), **Filter/Gruppe wählen** und der Benutzernotiz in der Dateiinfo kann man ohne Mausklick sofort tippen; Enter bestätigt weiterhin, ESC bricht ab.
 - **Kein grauer Leerbereich mehr im Anzeigen-Fenster:** Die Texthöhe wird beim Öffnen an die Bildschirmhöhe angepasst statt fest auf 48 Zeilen begrenzt zu bleiben. Textfläche und Knopfleiste füllen das Fenster bei kleinen und großen Bildschirmen; alle Knöpfe bleiben sichtbar.
 
 ## Neu in Version 1.2
 
-- **F5 Kopieren und F6 Verschieben fragen vorher zurück** und nennen Anzahl und Zielverzeichnis. „Nein“ kopiert beziehungsweise verschiebt nichts.
-- **F6 bei gleichem Verzeichnis links und rechts** öffnet stattdessen „Umbenennen“, weil Verschieben auf sich selbst sinnlos wäre. Nach dem Umbenennen zeigen beide Fenster den neuen Namen.
-- **F7 Verzeichnis anlegen** lässt sich im Eingabefeld mit **Enter** bestätigen. Dasselbe gilt für Umbenennen, Muster und Attribute.
+- **F5 Kopieren und F6 Verschieben fragen vorher zurück** und nennen Anzahl und Zielordner. „Nein“ kopiert beziehungsweise verschiebt nichts.
+- **F6 bei gleichem Ordner links und rechts** öffnet stattdessen „Umbenennen“, weil Verschieben auf sich selbst sinnlos wäre. Nach dem Umbenennen zeigen beide Fenster den neuen Namen.
+- **F7 Ordner anlegen** lässt sich im Eingabefeld mit **Enter** bestätigen. Dasselbe gilt für Umbenennen, Muster und Attribute.
 - **Doppelklick und Enter öffnen wie im GeoManager:**
-  - Verzeichnisse werden betreten, `[..]` geht eine Ebene höher.
+  - Ordner werden betreten, `[..]` geht eine Ebene höher.
   - Ein PC/GEOS-Programm startet.
   - Ein PC/GEOS-Dokument startet das zugehörige Programm über seinen Creator-Token und öffnet das angeklickte Dokument.
   - DOS-Dateien mit den Endungen `BAT` und `TXT` werden im eigenen Anzeigen-Fenster gezeigt und nicht ausgeführt beziehungsweise nicht im Editor geöffnet.
@@ -157,12 +169,12 @@ Auf Systemen, deren `GEOS.INI` per `[paths] ini = ...` auf eine andere INI-Datei
 
 ## Funktionen des Originalprogramms
 
-- zwei Verzeichnisfenster mit Laufwerkswechsel
+- zwei Ordnerfenster mit Laufwerkswechsel
 - Sortierung nach Name, Erweiterung, Datum/Zeit und Größe
 - Filter und Gruppenauswahl nach Muster
-- Mehrfachauswahl, alles/keine/invertieren und Verzeichnisvergleich
+- Mehrfachauswahl, alles/keine/invertieren und Ordnervergleich
 - Kopieren und Verschieben, auch rekursiv
-- Verzeichnis anlegen, Löschen mit Warnung, Umbenennen
+- Ordner anlegen, Löschen mit Warnung, Umbenennen
 - DOS-Attribute ändern
 - Dateiinfo mit DOS-Name, Größe, Datum, Attributen und GEOS-Benutzernotizen
 - GEOS-Programme starten
@@ -177,10 +189,10 @@ Auf Systemen, deren `GEOS.INI` per `[paths] ini = ...` auf eine andere INI-Datei
 
 Version 1.3.1 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 
-- Norton-Farben an/aus und nach Neustart erhalten (deutsch 800×600, englisch 640×480), Auswahl schwarz auf cyan, Verzeichnisse weiß, Dateien hellcyan, Überschriften gelb; Farben an den GEOS-Farb-Indizes geprüft, Screenshots farbkorrigiert (Basebox vertauscht Rot/Blau)
+- Norton-Farben an/aus und nach Neustart erhalten (deutsch 800×600, englisch 640×480), Auswahl schwarz auf cyan, Ordner weiß, Dateien hellcyan, Überschriften gelb; Farben an den GEOS-Farb-Indizes geprüft, Screenshots farbkorrigiert (Basebox vertauscht Rot/Blau)
 - Ansichten links/rechts getrennt: Kurz, Voll, Breit, Status, Baumdiagramm, Quick View; Einstellungen bleiben nach Neustart erhalten
 - Status mit dirinfo „GlobalPC 3.0“, fehlende dirinfo mit NC-Meldung, dirinfo neu angelegt und bearbeitet (Datei danach CP850 mit CR+LF geprüft)
-- Quick View folgt der Auswahl im anderen Fenster, CP850-Umlaute korrekt; Baumdiagramm-Enter/Doppelklick wechselt ins Verzeichnis
+- Quick View folgt der Auswahl im anderen Fenster, CP850-Umlaute korrekt; Baumdiagramm-Enter/Doppelklick wechselt in den Ordner
 - F5 in Status-Ansicht wird mit Erklärung gesperrt, F5-Rückfrage „Nein“ kopiert nichts, F7-Cursor ohne Klick, Info deutsch/englisch Version 1.3.1 nur mit Nico-Logo (PackBits-Logo blau/weiß)
 - Benutzermenü: Metronom aufgenommen (`prog1` in der GEOS.INI) und aus dem Menü gestartet
 - EC-Fassung deutsch startet ohne KR-Fehler; Menüleiste passt deutsch und englisch bei 640×480
@@ -191,7 +203,7 @@ Version 1.2.4 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 
 - 800×600 und 640×480, deutsche und englische Fassung, Vollbildstart und F11
 - F5-/F6-Rückfrage: „Nein“ kopiert/verschiebt nichts, „Ja“ kopiert/verschiebt
-- F6 bei gleichem Verzeichnis öffnet Umbenennen; Enter bestätigt, beide Fenster zeigen danach den neuen Namen
+- F6 bei gleichem Ordner öffnet Umbenennen; Enter bestätigt, beide Fenster zeigen danach den neuen Namen
 - F7 mit Enter im Eingabefeld, F8 mit Rückfrage
 - F7/F9: Dialog öffnen und ohne Mausklick sofort tippen, Enter bestätigt, ESC bricht ab (1.2.1)
 - Anzeigen-Fenster ohne grauen Leerbereich unten: lange README.TXT und kurze Datei bei 800×600, Hex-Ansicht, lange Datei bei 640×480 und englische Fassung (1.2.1)
@@ -202,11 +214,11 @@ Version 1.2.4 wurde in Basebox mit FreeGEOS geprüft, unter anderem:
 - Info-Fenster deutsch und englisch nur mit blau/weißem Nico-Logo, ohne JME-Logo (1.2.3), Version 1.2.4
 - Nicos PR Nr. 1 unverändert in einer Kopie geprüft: Schreibschutz wirkt, feste Pfadbreite 46 schnitt das Pfadende ab, 80-%-Viewer ließ die Hex-Ansicht bei 640×480 umbrechen; angepasst übernommen und danach deutsch/englisch erneut geprüft: langer Pfad bei 800×600 und 640×480, Viewer lang/kurz/Hex, Schreibschutz, F7-Fokus, Info, F5-Rückfrage „Nein“ (1.2.4); Achtung: Die Basebox-Screenshot-Aufnahme vertauscht Rot und Blau, die Bilder im Ordner `bilder` sind deshalb farbkorrigiert abgelegt
 - EC-Fassungen deutsch und englisch gestartet
-- Ansicht in allen drei Modi mit echten langen Windows-Dateinamen im Testverzeichnis („Langer Windows Dateiname.txt“): GEOS-Langname, DOS-Kurzname `LANGER~1.TXT` und Windows-Langname; Umschalten per Menü und per Tastatur (Alt+i, dann d/w/p), Modus bleibt nach Neustart erhalten (`namemode` in der `GEOS.INI`)
+- Ansicht in allen drei Modi mit echten langen Windows-Dateinamen im Testordner („Langer Windows Dateiname.txt“): GEOS-Langname, DOS-Kurzname `LANGER~1.TXT` und Windows-Langname; Umschalten per Menü und per Tastatur (Alt+i, dann d/w/p), Modus bleibt nach Neustart erhalten (`namemode` in der `GEOS.INI`)
 - Dateioperationen in den Ansichten: Kopieren mit Rückfrage, Umbenennen-Dialog zeigt den DOS-Namen und unverändertes Bestätigen erhält den Langnamen, F7 mit Enter, F8 mit Rückfrage, versteckte Dateien ein/aus, Info nur mit Nicos Logo und ESC
 - alle Menüs deutsch und englisch mit Unterstrichen fotografiert; Hotkeys per Tastatur geprüft (Alt+d/k kopiert, Alt+i/d/w/p schaltet die Ansicht, Alt+o/s versteckte Dateien, Alt+d/i Info); deutsche Umlaute in Menüs, Dialogen, Status und Info („Öffnen“, „Löschen“, „Größe“, „Einträge“, „gewählt“, „für“, „Möller“)
 
-Alle vier Fassungen (DE/EN, normal/EC) bauen ohne Compilerwarnungen und Fehler; der Linker meldet nur die schon bei 1.1 bekannten Segmentgrößen-Hinweise. Im Basebox-Testverzeichnis legte das Kopieren einer Datei mit langem Windows-Namen die Zieldatei zwar an, meldete aber einen Fehler (Verhalten des Testlaufwerks/Treibers, in allen drei Ansichten gleich); auf einer echten DOS-Partition mit LFN muss Johannes das auf seinem System gegenprüfen. Was Basebox außerdem nicht beweisen kann: das Verhalten auf Johannes' GlobalPC-System, das DOS-Hidden-Attribut auf einer echten DOS-Partition und Verknüpfungen seiner konkreten `GEOS.INI`.
+Alle vier Fassungen (DE/EN, normal/EC) bauen ohne Compilerwarnungen und Fehler; der Linker meldet nur die schon bei 1.1 bekannten Segmentgrößen-Hinweise. Im Basebox-Testordner legte das Kopieren einer Datei mit langem Windows-Namen die Zieldatei zwar an, meldete aber einen Fehler (Verhalten des Testlaufwerks/Treibers, in allen drei Ansichten gleich); auf einer echten DOS-Partition mit LFN muss Johannes das auf seinem System gegenprüfen. Was Basebox außerdem nicht beweisen kann: das Verhalten auf Johannes' GlobalPC-System, das DOS-Hidden-Attribut auf einer echten DOS-Partition und Verknüpfungen seiner konkreten `GEOS.INI`.
 
 ## Quellcode bauen
 
@@ -240,4 +252,4 @@ Nicos Logo liegt als Quelle in `bilder/nico-schu-logo.jpg`. `werkzeuge/logo-konv
 
 Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die MIT-Lizenz gewählt; siehe `LICENSE` und `LIZENZ.TXT`.
 
-Die im Programm eingetragene Hilfedatei `vcgeos` mit Kontext `TOC` lag dem Ausgangspaket nicht bei. Falls sie existiert, gehört sie noch in dieses Repository und in die Installation; bis dahin sind `HILFE.TXT` und `HELP.TXT` nur Textvorschläge.
+Die im Programm eingetragene Hilfedatei `vcgeos` mit Kontext `TOC` lag dem Ausgangspaket nicht bei; seit 1.4.2 liegt Nicos deutsche Hilfe als `fertig/VCGEOS.000` bei (Quelle `VCGeos/Hilfequelle/VCGEOS.000`, in 1.4.3 per Pull Request Nr. 6 aktualisiert) und gehört nach `USERDATA\HELP`. `HILFE.TXT` und `HELP.TXT` bleiben die früheren Textvorschläge.

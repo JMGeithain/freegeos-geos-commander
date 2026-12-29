@@ -11,14 +11,27 @@
  *              Systemschrift Berkeley/Esquire 9 pt verwendet.
  *
  * Version 1.2: Rueckfragen vor Kopieren (F5) und Verschieben (F6);
- *              F6 benennt um, wenn links und rechts dasselbe
- *              Verzeichnis zeigen; Doppelklick/Eingabetaste oeffnet
+ *              F6 benennt um, wenn links und rechts denselben
+ *              Ordner zeigen; Doppelklick/Eingabetaste oeffnet
  *              GEOS-Programme, GEOS-Dokumente mit ihrem Programm und
  *              DOS-Dateien ueber die Verknuepfungen der GEOS.INI
  *              (BAT/TXT im Anzeigen-Fenster); groesseres Anzeigen-
  *              Fenster; versteckte Dateien standardmaessig ausgeblendet
  *              (Optionen-Menue); Info-Fenster mit Logo im Datei-Menue;
  *              deutsche und englische Fassung aus dieser einen Quelle.
+ *
+ * Version 1.4.4: Info-Fenster um Johannes' einheitliche
+ *              KI-Zeile ergaenzt (deutsch/englisch), Nicos
+ *              Credit und nur Nicos Logo unveraendert.
+ *              Keine Funktionsaenderung, Hilfe unveraendert.
+ *
+ * Version 1.4.3: Nicos aktualisierte deutsche Hilfedatei
+ *              (Pull Request Nr. 6, Stand 1.4.2) uebernommen,
+ *              Dank an Nico! Ausserdem heisst es in der
+ *              deutschen Oberflaeche, der Hilfe und der Doku
+ *              jetzt durchgehend "Ordner" statt "Verzeichnis"
+ *              (Johannes' Wunsch; englische Fassung
+ *              unveraendert). Keine Funktionsaenderung.
  *
  * Version 1.4.2: Deutsche Hilfedatei von Nico Schu (Pull Request
  * Nr. 5) uebernommen; sie liegt als fertig/VCGEOS.000 bei und gehoert
@@ -78,14 +91,14 @@
  *              gelb/braun (Farb Indizes in vcnicologo.goh
  *              korrigiert, siehe werkzeuge/logo-konvertieren.py).
  *
- * Version 1.2.1: Eingabedialoge (Verzeichnis anlegen, Umbenennen,
+ * Version 1.2.1: Eingabedialoge (Ordner anlegen, Umbenennen,
  *              Muster/Filter und Benutzernotiz) setzen den
  *              Tastaturfokus beim Oeffnen sofort ins Eingabefeld,
  *              damit man ohne Mausklick tippen kann.
  *
- * Funktionen: zwei Verzeichnisfenster, Laufwerkswechsel, Sortierung,
+ * Funktionen: zwei Ordnerfenster, Laufwerkswechsel, Sortierung,
  *             Filter, Mehrfachauswahl (inkl. Gruppen), Kopieren,
- *             Verschieben, Verzeichnis anlegen, Loeschen, Attribute.
+ *             Verschieben, Ordner anlegen, Loeschen, Attribute.
  *
  * Sichtbare deutsche Texte mit echten Umlauten: Die Quelle bleibt
  * ASCII, Umlaute stehen als Oktal-Escapes im GEOS-Zeichensatz
@@ -120,11 +133,12 @@
 @define M_ABOUT_TITLE "About GEOS Commander"
 @define M_ABOUT_SUB   "File manager for PC/GEOS with two panels"
 @define M_ABOUT_MODEL "modelled on Volkov Commander"
-@define M_ABOUT_VER   "Version 1.4.2  -  December 2026"
+@define M_ABOUT_VER   "Version 1.4.4  -  December 2026"
 @define M_ABOUT_ORIG  "Original program by Nico Schu"
 @define M_ABOUT_DEV   "Further development: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
 @define M_ABOUT_COPY2 "Further development \251 2026 Johannes M\232ller"
+@define M_ABOUT_KI    "Programmed with the help of AI (Muse, ChatGPT and Claude)"
 @define M_MENU_FILE   "File"
 @define M_FILEINFO    "File info"
 @define M_OPEN        "Open"
@@ -270,11 +284,12 @@
 @define M_ABOUT_TITLE "Info \237ber GEOS Commander"
 @define M_ABOUT_SUB   "Dateimanager f\237r PC/GEOS mit zwei Fenstern"
 @define M_ABOUT_MODEL "nach dem Vorbild von Volkov Commander"
-@define M_ABOUT_VER   "Version 1.4.2  -  Dezember 2026"
+@define M_ABOUT_VER   "Version 1.4.4  -  Dezember 2026"
 @define M_ABOUT_ORIG  "Originalprogramm von Nico Schu"
 @define M_ABOUT_DEV   "Weiterentwicklung: Johannes M\232ller"
 @define M_ABOUT_COPY1 "Original \251 2026 Nico Schu"
 @define M_ABOUT_COPY2 "Weiterentwicklung \251 2026 Johannes M\232ller"
+@define M_ABOUT_KI    "Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)"
 @define M_MENU_FILE   "Datei"
 @define M_FILEINFO    "Dateiinfo"
 @define M_OPEN        "\205ffnen"
@@ -283,7 +298,7 @@
 @define M_COPY        "Kopieren"
 @define M_MOVE        "Verschieben"
 @define M_RENAME      "Umbenennen"
-@define M_MKDIR       "Verzeichnis anlegen"
+@define M_MKDIR       "Ordner anlegen"
 @define M_DELETE      "L\232schen"
 @define M_ATTR        "Attribute \212ndern"
 @define M_DRIVES      "Laufwerke neu einlesen"
@@ -404,7 +419,7 @@
 @define M_PV_STATUS   "Status"
 @define M_PV_TREE     "Baumdiagramm"
 @define M_PV_QUICK    "Quick View"
-@define M_DIRINFO     "Verzeichnisinfo bearbeiten (dirinfo)"
+@define M_DIRINFO     "Ordnerinfo bearbeiten (dirinfo)"
 @define M_SAVE        "Speichern"
 @define K_SAVE 'S'
 @define K_MENU_LEFT 'L'
@@ -415,7 +430,7 @@
 @define K_PV_STATUS 'S'
 @define K_PV_TREE 'a'
 @define K_PV_QUICK 'Q'
-@define K_DIRINFO 'z'
+@define K_DIRINFO 'o'  /* Ordnerinfo: 'o' statt frueher 'z' aus Verzeichnisinfo */
 @endif
 
 /* C-Texte: T(deutsch, english) waehlt zur Uebersetzungszeit. */
@@ -483,7 +498,7 @@
  * JoinPath/AppendName ueber das Pufferende schreiben. */
 #define PATHBUF       (PATH_BUFFER_SIZE + 80)
 
-/* Ein Verzeichniseintrag mit allen drei Namensarten:
+/* Ein Ordnereintrag mit allen drei Namensarten:
  * DFIS_name    = PC/GEOS-Langname (FEA_NAME, intern fuer alle
  *                Dateioperationen, damit die Anzeige nie etwas bricht)
  * DFIS_dosName = DOS-Dateiname 8.3 (FEA_DOS_NAME mit 13 Byte
@@ -536,7 +551,7 @@ static word   activePanel = 0;
 #define PV_QUICK  5
 static word   panelView[2] = { PV_FULL, PV_FULL };
 static word   rowFormat = 0;  /* 0 Voll, 1 Kurz, 2 Breit, 3 Textzeile */
-static byte   rowColor = 0;   /* 0 Datei, 1 Verzeichnis, 2 Ueberschrift,
+static byte   rowColor = 0;   /* 0 Datei, 1 Ordner, 2 Ueberschrift,
                                  3 Auswahl (schwarz), 4 markiert (gelb) */
 static word   cursorRow[2] = { 0xffff, 0xffff };
 static word   markedRows[2][64];
@@ -632,7 +647,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 @endc;
 @classdecl VCProcessClass, neverSaved;
 
-/* Dateiliste, die die Eingabetaste selbst behandelt (Verzeichnis wechseln bzw.
+/* Dateiliste, die die Eingabetaste selbst behandelt (Ordner wechseln bzw.
  * GEOS-Programm starten); sonst arbeitet sie wie eine normale dynamische Liste. */
 @class VCListClass, GenDynamicListClass;
     @instance word VCL_panel = 0;          /* 0 = links, 1 = rechts */
@@ -942,7 +957,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     GI_attrs = @default | GA_KBD_SEARCH_PATH;   /* damit ESC am OK-Knopf gefunden wird */
     GI_comp = @VCAboutT1, @VCAboutT2, @VCNicoLogoGlyph,
               @VCAboutT3, @VCAboutT4, @VCAboutT5, @VCAboutT6,
-              @VCAboutT7, @VCAboutT8, @VCAboutOK;
+              @VCAboutT7, @VCAboutT8, @VCAboutT9, @VCAboutOK;
     GII_visibility = GIV_DIALOG;
     GII_attrs = @default | GIA_MODAL | GIA_NOT_USER_INITIATABLE;
     HINT_CENTER_CHILDREN_HORIZONTALLY;
@@ -958,6 +973,10 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
 @object GenGlyphClass VCAboutT6 = { GI_visMoniker = @M_ABOUT_DEV; }
 @object GenGlyphClass VCAboutT7 = { GI_visMoniker = @M_ABOUT_COPY1; }
 @object GenGlyphClass VCAboutT8 = { GI_visMoniker = @M_ABOUT_COPY2; }
+/* Johannes' einheitliche KI-Zeile aller Apps (28.12.2026), als
+ * eigene Textzeile unter den Copyright-Zeilen; Nicos Credit
+ * und Logo darueber bleiben unveraendert. */
+@object GenGlyphClass VCAboutT9 = { GI_visMoniker = @M_ABOUT_KI; }
 /* OK ist ein echter Knopf der Oberflaeche: Er schliesst den Dialog
  * (GA_SIGNAL_INTERACTION_COMPLETE mit IC_OK), ist die Voreinstellung
  * fuer die Eingabetaste und loest auch mit ESC aus. */
@@ -1633,9 +1652,9 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     HINT_SEEK_REPLY_BAR;
 }
 
-/* ---- Dialog: Verzeichnisinfo (dirinfo) anlegen/bearbeiten ----
+/* ---- Dialog: Ordnerinfo (dirinfo) anlegen/bearbeiten ----
  * Mehrzeiliges Textfeld wie die Benutzernotiz, nur groesser.
- * Gespeichert wird als Datei DIRINFO im Verzeichnis des aktiven
+ * Gespeichert wird als Datei DIRINFO im Ordner des aktiven
  * Fensters, in CP850 mit CR+LF (Norton-Commander-Format). */
 @object GenInteractionClass DirInfoDlg = {
     GI_visMoniker = @M_DIRINFO;
@@ -1664,7 +1683,7 @@ static const char msgReadErr[] = T("Datei nicht lesbar: \001", "File cannot be r
     HINT_SEEK_REPLY_BAR;
 }
 
-/* ---- Dialog: Verzeichnis anlegen ---- */
+/* ---- Dialog: Ordner anlegen ---- */
 @object GenInteractionClass MkdirDlg = {
     GI_visMoniker = @M_MKDIR;
     GI_comp = @MkdirText, @MkdirOK, @MkdirCancel;
@@ -2426,7 +2445,7 @@ static void SetRowMoniker(word panel, optr list, word item)
     gsBuf[n++] = (byte)(rowFont & 0xff);            /* FontID               */
     gsBuf[n++] = (byte)(rowFont >> 8);
     if (listColorBlue) {
-        /* Norton-Farben: Dateien hellcyan, Verzeichnisse weiss,
+        /* Norton-Farben: Dateien hellcyan, Ordner weiss,
          * Ueberschriften gelb, alles auf tiefblauem Grund. Die
          * Indizes sind die echten GEOS-Farben (color.h):
          * C_BLUE=1, C_CYAN=3, C_LIGHT_CYAN=11, C_YELLOW=14. */
@@ -2663,7 +2682,7 @@ static void UpdatePath(word p)
         char *o = srcBuf;
         word i;
         /* Am naechsten Trennstrich ausrichten, damit kein
-         * halber Verzeichnisname stehen bleibt. */
+         * halber Ordnername stehen bleibt. */
         while (*src && *src != '\\') src++;
         for (i = 0; i < 3 && txtBuf[i]; i++) *o++ = txtBuf[i];
         o = MyCpy(o, "...");
@@ -2681,7 +2700,7 @@ static int CmpEntries(VCEntry *a, VCEntry *b, word mode)
     Boolean da = (a->DFIS_attributes & FA_SUBDIR) != 0;
     Boolean db = (b->DFIS_attributes & FA_SUBDIR) != 0;
     int r = 0;
-    if (da != db) return da ? -1 : 1;                  /* Verzeichnisse zuerst */
+    if (da != db) return da ? -1 : 1;                  /* Ordner zuerst */
     switch (mode) {
     case SORT_EXT:
         r = CmpNoCase(ExtOf(DisplayName(a)), ExtOf(DisplayName(b)));
@@ -2774,7 +2793,7 @@ static void InitFep(FileEnumParams *fep)
  * einem Speicherblock je Fenster (auxMem): erst AUX_LINES
  * Textzeilen, dahinter die Pfade der Baumzeilen. Ein fuehrendes
  * Steuerzeichen in einer Zeile steuert nur die Farbe
- * (1 = Ueberschrift gelb, 2 = Verzeichnis weiss) und wird beim
+ * (1 = Ueberschrift gelb, 2 = Ordner weiss) und wird beim
  * Zeichnen entfernt.
  ***********************************************************************/
 #define AUX_LINES 96
@@ -3012,7 +3031,7 @@ static void BuildStatus(word p)
     }
     i = 0;
     line[0] = 1; MyCpy(line + 1, T("Status", "Info")); AuxSet(p, i++, line);
-    AuxSet(p, i++, "GEOS Commander 1.4.2");
+    AuxSet(p, i++, "GEOS Commander 1.4.4");
     DriveLabel((word) DiskGetDrive(pn->disk), lbl);
     d = MyCpy(line, lbl); MyCpy(d, pn->path); AuxSet(p, i++, line);
     AuxSet(p, i++, "");
@@ -3033,23 +3052,23 @@ static void BuildStatus(word p)
     d = PutNum(line, files);
     MyCpy(d, T(" Dateien und ", " files and "));
     d = line + MyLen(line); d = PutNum(d, dirs);
-    MyCpy(d, T(" Verzeichnisse", " directories")); AuxSet(p, i++, line);
+    MyCpy(d, T(" Ordner", " directories")); AuxSet(p, i++, line);
     d = MyCpy(line, T("belegen ", "use "));
     d = PutNum(d, bytes);
     MyCpy(d, T(" Byte in diesem Ordner", " bytes in this folder"));
     AuxSet(p, i++, line);
     AuxSet(p, i++, "");
     line[0] = 1;
-    MyCpy(line + 1, T("Verzeichnisinformation", "Directory information"));
+    MyCpy(line + 1, T("Ordnerinformation", "Directory information"));
     AuxSet(p, i++, line);
     next = ReadDirInfoLines(p, i);
     if (next) i = next;
-    else AuxSet(p, i++, T("Keine \"dirinfo\"-Datei in diesem Verzeichnis.",
+    else AuxSet(p, i++, T("Keine \"dirinfo\"-Datei in diesem Ordner.",
                           "No \"dirinfo\" file in this directory."));
     auxRows[p] = i;
 }
 
-/* ---- Baumdiagramm: Verzeichnisse ab Wurzel, Enter wechselt ---- */
+/* ---- Baumdiagramm: Ordner ab Wurzel, Enter wechselt ---- */
 static word treeRows;
 static word EnumDir(DiskHandle disk, const char *path, MemHandle *hp);
 static void TreeWalk(word p, const char *path, word depth)
@@ -3103,7 +3122,7 @@ static void TreeWalk(word p, const char *path, word depth)
         MemUnlock(nameMem);
         JoinPath(child, path, oneName);
         d = line;
-        *d++ = 2;                              /* Verzeichnis: weiss */
+        *d++ = 2;                              /* Ordner: weiss */
         for (j = 0; j < depth && d < line + AUX_LEN - 40; j++) {
             *d++ = ' '; *d++ = ' ';
         }
@@ -3154,7 +3173,7 @@ static void BuildQuick(word p)
     }
     line[0] = 2; MyCpy(line + 1, DisplayName(&ent)); AuxSet(p, i++, line);
     if (ent.DFIS_attributes & FA_SUBDIR) {
-        AuxSet(p, i++, T("Verzeichnis", "Directory"));
+        AuxSet(p, i++, T("Ordner", "Directory"));
         d = MyCpy(line, T("Datum: ", "Date: "));
         PutDateTime(d, ent.DFIS_modTimeDate, TRUE);
         AuxSet(p, i++, line);
@@ -3210,7 +3229,7 @@ static void BuildAux(word p)
 #pragma codeseg VCGEOS_CORE
 #endif
 
-/* Verzeichnis einlesen, filtern, sortieren und Liste aktualisieren */
+/* Ordner einlesen, filtern, sortieren und Liste aktualisieren */
 static void LoadPanel(word p)
 {
     Panel *pn = &panels[p];
@@ -3227,7 +3246,7 @@ static void LoadPanel(word p)
     FilePushDir();
     if (!FileSetCurrentPath(pn->disk, pn->path)) {
         FilePopDir();
-        Error(T("Verzeichnis nicht lesbar: \001", "Directory cannot be read: \001"), pn->path);
+        Error(T("Ordner nicht lesbar: \001", "Directory cannot be read: \001"), pn->path);
         MyCpy(pn->path, "\\");
         FilePushDir();
         FileSetCurrentPath(pn->disk, pn->path);
@@ -3242,11 +3261,11 @@ static void LoadPanel(word p)
     if (buf && n) {
         e = (VCEntry *) MemLock(buf);
         /* Sichtbarkeit entscheiden: Der Namensfilter gilt nur fuer
-         * Dateien, Verzeichnisse bleiben immer sichtbar. Versteckte
+         * Dateien, Ordner bleiben immer sichtbar. Versteckte
          * Dateien sind standardmaessig ausgeblendet (Optionen-Menue,
          * GEOS.INI [GeosCommander] showhidden): Das sind Dateien mit
          * DOS-Attribut "versteckt" und die GEOS-Systemdatei
-         * "@Directory Information", die in jedem Verzeichnis liegt.
+         * "@Directory Information", die in jedem Ordner liegt.
          * "[..]" ist kein Dateieintrag und bleibt immer erhalten.
          * Wichtig: Diese Ausblendung gilt nur fuer die Anzeige hier;
          * EnumDir fuer rekursives Kopieren/Loeschen bleibt unveraendert,
@@ -3392,7 +3411,7 @@ static void ShowInfo(word p, word idx)
 
     d = infoLine[1];
     if (attr & FA_SUBDIR) {
-        MyCpy(d, T("Verzeichnis", "Directory"));
+        MyCpy(d, T("Ordner", "Directory"));
     } else {
         d = MyCpy(d, T("Gr\232\247e: ", "Size: "));
         d = PutNum(d, infoEntry.DFIS_fileSize);
@@ -3627,7 +3646,7 @@ static void OpenViewer(word p, word idx)
     FileHandle fh;
     if (!GetEntryCopy(p, idx, &infoEntry)) return;
     if (infoEntry.DFIS_attributes & FA_SUBDIR) {
-        Notice1(T("Verzeichnisse k\232nnen nicht angezeigt werden.",
+        Notice1(T("Ordner k\232nnen nicht angezeigt werden.",
                   "Directories cannot be viewed."));
         return;
     }
@@ -3690,7 +3709,7 @@ static void OpenEditor(word p, word idx)
 
     if (!GetEntryCopy(p, idx, &infoEntry)) return;
     if (infoEntry.DFIS_attributes & FA_SUBDIR) {
-        Notice1(T("Verzeichnisse k\232nnen nicht im Text-Editor ge\232ffnet werden.",
+        Notice1(T("Ordner k\232nnen nicht im Text-Editor ge\232ffnet werden.",
                   "Directories cannot be opened in the text editor."));
         return;
     }
@@ -3810,7 +3829,7 @@ static Boolean ExtIs(VCEntry *e, const char *ext)
  *
  * Reihenfolge wie im Dateimanager von FreeGEOS, mit zwei bewussten
  * Ausnahmen fuer den Commander:
- *   1. Verzeichnis            -> hineinwechseln (in OpenItem)
+ *   1. Ordner            -> hineinwechseln (in OpenItem)
  *   2. GEOS-Programm          -> starten
  *   3. GEOS-Dokument          -> zugehoeriges Programm (Creator-Token
  *                                aus dem Dateikopf) oeffnet das Dokument
@@ -4036,7 +4055,7 @@ static void RunDos(word p, const char *prog, DiskHandle progDisk,
 
 /* Verknuepfte DOS-Datei oeffnen: Das in dosAssociations eingetragene
  * Programm bekommt Parameter aus dosParameters (falls vorhanden)
- * und den Dateinamen; Ausfuehrungsverzeichnis ist der Ordner der Datei. */
+ * und den Dateinamen; Arbeitsordner ist der Ordner der Datei. */
 static void OpenDosAssoc(word p, const char *name, const char *prog)
 {
     static char args[PATHBUF];
@@ -4051,7 +4070,7 @@ static void OpenDosAssoc(word p, const char *name, const char *prog)
     RunDos(p, prog, 0, args, prog);
 }
 
-/* Datei oeffnen (kein Verzeichnis): die Reihenfolge steht oben. */
+/* Datei oeffnen (keinen Ordner): die Reihenfolge steht oben. */
 static void OpenFile(word p, word item, const char *name)
 {
     GeodeToken token, creator;
@@ -4402,7 +4421,7 @@ static void QueryItem(word p, optr list, word item)
     SetRowMoniker(p, list, item);
 }
 
-/* Verzeichnis wechseln (Doppelklick auf Zeile) */
+/* Ordner wechseln (Doppelklick auf Zeile) */
 static void OpenItem(word p, word item)
 {
     Panel *pn = &panels[p];
@@ -4412,7 +4431,7 @@ static void OpenItem(word p, word item)
     activePanel = p;
     if (panelView[p] == PV_TREE) {
         /* Baumdiagramm: Enter/Doppelklick wechselt in das
-         * gewaehlte Verzeichnis und zeigt dort wieder Dateien. */
+         * gewaehlten Ordner und zeigt dort wieder Dateien. */
         TreePathGet(p, item, srcBuf);
         if (srcBuf[0]) {
             MyCpy(pn->path, srcBuf);
@@ -4658,7 +4677,7 @@ static void DetectFontFamily(void)
 }
 
 /* FileGetCurrentPath liefert beim Start oft einen Standardpfad (z.B. das GEOS-
- * Hauptverzeichnis) mit einem relativen Pfad; das Fenster zeigte dann nur "C:\"
+ * Hauptordner) mit einem relativen Pfad; das Fenster zeigte dann nur "C:\"
  * statt "C:\ENSEMBLE". Hier in den echten Laufwerkspfad umwandeln, damit Anzeige
  * und die Pfade im Menue "Programme" stimmen. */
 static void NormalizePanel(word p)
@@ -4843,7 +4862,7 @@ static void NormalizePanel(word p)
         break;
     case VC_CMD_ICONS:
         /* Mini-Icons ein-/ausschalten und Zustand merken.
-         * Nur die Zeilen neu anfordern, Verzeichnisse bleiben
+         * Nur die Zeilen neu anfordern, Ordner bleiben
          * eingelesen; Auswahl bleibt erhalten. */
         showIcons = showIcons ? 0 : 1;
         InitFileWriteInteger(msgIniSect, "showicons", showIcons);
@@ -5216,8 +5235,8 @@ static Boolean ListKey(word panel, word character, word flags)
     LoadPanel(activePanel);
 }
 
-/* ---------- Verzeichnisvergleich ----------
- * Vergleicht die Dateien des linken und rechten Fensters (Verzeichnisse werden
+/* ---------- Ordnervergleich ----------
+ * Vergleicht die Dateien des linken und rechten Fensters (Ordner werden
  * uebersprungen). Markiert wird in jedem Fenster, was im anderen fehlt oder sich
  * unterscheidet. mode: 0 = nur Name, 1 = + Groesse, 2 = + Datum/Zeit. */
 static void DoCompare(word mode)
@@ -5274,7 +5293,7 @@ static void DoCompare(word mode)
     d = PutNum(d, nb);
     MyCpy(d, na || nb ? T(" markiert (fehlt auf der anderen Seite oder ist anders)",
                           " marked (missing on the other side or different)")
-                      : T(" markiert: die Verzeichnisse sind gleich",
+                      : T(" markiert: die Ordner sind gleich",
                           " marked: the directories are equal"));
     SetStatus(txtBuf);
 }
@@ -5350,8 +5369,8 @@ static void DoCompare(word mode)
 
 /* ---------- Kopieren / Verschieben ---------- */
 /***********************************************************************
- *       Verzeichnisbaeume kopieren und loeschen (rekursiv)
- *  srcBuf/dstBuf enthalten das aktuelle Quell-/Zielverzeichnis (absolut) und
+ *       Ordnerbaeume kopieren und loeschen (rekursiv)
+ *  srcBuf/dstBuf enthalten das aktuelle Quell-/Zielordner (absolut) und
  *  werden beim Abstieg verlaengert und danach wieder gekuerzt, damit auf dem
  *  Stack nur wenige Bytes je Ebene gebraucht werden.
  ***********************************************************************/
@@ -5397,7 +5416,7 @@ static Boolean NameOk(const char *name)
     return TRUE;
 }
 
-/* Inhalt eines Verzeichnisses (Dateien und Unterverzeichnisse, unsortiert) */
+/* Inhalt eines Ordners (Dateien und Unterordner, unsortiert) */
 static word EnumDir(DiskHandle disk, const char *path, MemHandle *hp)
 {
     FileEnumParams fep;
@@ -5413,7 +5432,7 @@ static word EnumDir(DiskHandle disk, const char *path, MemHandle *hp)
     return n;
 }
 
-/* Verzeichnis srcBuf nach dstBuf kopieren; 0 = ok */
+/* Ordner srcBuf nach dstBuf kopieren; 0 = ok */
 static word CopyTree(DiskHandle sd, DiskHandle dd, word depth)
 {
     MemHandle h;
@@ -5425,7 +5444,7 @@ static word CopyTree(DiskHandle sd, DiskHandle dd, word depth)
     sl = MyLen(srcBuf);
     dl = MyLen(dstBuf);
 
-    FilePushDir();                                   /* Zielverzeichnis anlegen */
+    FilePushDir();                                   /* Zielordner anlegen */
     if (!FileSetCurrentPath(dd, dstBuf)) {
         FileSetCurrentPath(dd, "\\");
         err = FileCreateDir(dstBuf);
@@ -5449,7 +5468,7 @@ static word CopyTree(DiskHandle sd, DiskHandle dd, word depth)
     return err;
 }
 
-/* Datei oder leeres Verzeichnis mit absolutem Pfad loeschen */
+/* Datei oder leeren Ordner mit absolutem Pfad loeschen */
 static word DeleteAbs(DiskHandle disk, const char *path, Boolean dir)
 {
     word err;
@@ -5468,7 +5487,7 @@ static word DeleteAbs(DiskHandle disk, const char *path, Boolean dir)
     return err;
 }
 
-/* Verzeichnis srcBuf samt Inhalt loeschen; 0 = ok */
+/* Ordner srcBuf samt Inhalt loeschen; 0 = ok */
 static word DeleteTree(DiskHandle disk, word depth)
 {
     MemHandle h;
@@ -5489,14 +5508,14 @@ static word DeleteTree(DiskHandle disk, word depth)
         srcBuf[sl] = 0;
     }
     if (h) MemFree(h);
-    if (!err) err = DeleteAbs(disk, srcBuf, TRUE);   /* das Verzeichnis selbst */
+    if (!err) err = DeleteAbs(disk, srcBuf, TRUE);   /* den Ordner selbst */
     return err;
 }
 
 /* Kopieren (move = FALSE) oder Verschieben (move = TRUE) der Auswahl
  * ins andere Fenster. Vorher wird immer nachgefragt, mit Anzahl und
- * Zielverzeichnis, damit F5/F6 nicht versehentlich loslaufen.
- * Rueckgabe TRUE heisst: F6 bei gleichem Verzeichnis links und rechts,
+ * Zielordner, damit F5/F6 nicht versehentlich loslaufen.
+ * Rueckgabe TRUE heisst: F6 bei gleichem Ordner links und rechts,
  * der Aufrufer oeffnet dann den Umbenennen-Dialog (Verschieben auf
  * sich selbst waere sinnlos, Umbenennen ist das Gewuenschte). */
 static Boolean DoTransfer(Boolean move)
@@ -5522,7 +5541,7 @@ static Boolean DoTransfer(Boolean move)
         return TRUE;                             /* Umbenennen-Dialog oeffnen */
     }
     if (sameDir && !move) {
-        Notice1(T("Quelle und Ziel sind dasselbe Verzeichnis.",
+        Notice1(T("Quelle und Ziel sind derselbe Ordner.",
                   "Source and destination are the same directory."));
         return FALSE;
     }
@@ -5545,7 +5564,7 @@ static Boolean DoTransfer(Boolean move)
         JoinPath(dstBuf, dp->path, e->DFIS_name);
         if ((e->DFIS_attributes & FA_SUBDIR) && !move) {
             if (sp->disk == dp->disk && PathInside(dstBuf, srcBuf)) {
-                Error(T("Ein Verzeichnis kann nicht in sich selbst kopiert werden: \001",
+                Error(T("Ein Ordner kann nicht in sich selbst kopiert werden: \001",
                         "A directory cannot be copied into itself: \001"), DisplayName(e));
                 break;
             }
@@ -5571,7 +5590,7 @@ static Boolean DoTransfer(Boolean move)
 @method VCProcessClass, MSG_VC_COPY { DoTransfer(FALSE); }
 @method VCProcessClass, MSG_VC_MOVE
 {
-    /* TRUE = gleiches Verzeichnis links/rechts: umbenennen statt verschieben */
+    /* TRUE = gleicher Ordner links/rechts: umbenennen statt verschieben */
     if (DoTransfer(TRUE)) @send process::MSG_VC_RENAME();
 }
 
@@ -5592,7 +5611,7 @@ static Boolean DoTransfer(Boolean move)
         if (e && (e->DFIS_attributes & FA_SUBDIR)) dirs++;
     }
     MemUnlock(sp->mem);
-    if (!AskWarn(dirs ? T("\001 Eintr\212ge l\232schen?\rVerzeichnisse werden mit ALLEM Inhalt gel\232scht!",
+    if (!AskWarn(dirs ? T("\001 Eintr\212ge l\232schen?\rOrdner werden mit ALLEM Inhalt gel\232scht!",
                           "\001 entries: delete?\rDirectories will be deleted with ALL their contents!")
                       : T("\001 Eintr\212ge l\232schen?", "\001 entries: delete?"), num))
         return;
@@ -5625,7 +5644,7 @@ static Boolean DoTransfer(Boolean move)
     CountStatus(done, T(" gel\232scht", " deleted"));
 }
 
-/* ---------- Verzeichnis anlegen ---------- */
+/* ---------- Ordner anlegen ---------- */
 /* ---------- Umbenennen ---------- */
 static word renamePanel = 0;
 static char renameOld[FILE_LONGNAME_BUFFER_SIZE];   /* intern: GEOS-Name */
@@ -5692,7 +5711,7 @@ static void SetRenameTexts(void)
     FilePopDir();
     if (err) Error(T("Umbenennen fehlgeschlagen: \001", "Rename failed: \001"), renameShown);
     LoadPanel(renamePanel);
-    /* Zeigt das andere Fenster dasselbe Verzeichnis (F6-Umbenennen),
+    /* Zeigt das andere Fenster denselben Ordner (F6-Umbenennen),
      * muss es den neuen Namen auch gleich sehen. */
     if (panels[1 - renamePanel].disk == panels[renamePanel].disk &&
         CmpNoCase(panels[1 - renamePanel].path, panels[renamePanel].path) == 0)
@@ -5718,7 +5737,7 @@ static void SetRenameTexts(void)
     FilePushDir();
     FileSetCurrentPath(pn->disk, pn->path);
     if (FileCreateDir(name))
-        Error(T("Verzeichnis konnte nicht angelegt werden: \001",
+        Error(T("Ordner konnte nicht angelegt werden: \001",
                         "Directory could not be created: \001"), name);
     FilePopDir();
     LoadPanel(activePanel);
