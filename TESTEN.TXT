@@ -52,7 +52,7 @@ EC-Fassungen nur zum Testen: vcgeosec.geo und vcgeoenc.geo.
    - F9: Cursor sofort im Textfeld? Ohne Klicken „ndern,
      Enter benennt um? Filter/Gruppe ebenso?
    - Datei - Info: nur Nicos Logo blau/weiss (nicht
-     gelb/braun), kein rundes JME-Logo mehr, Version 1.4.2,
+     gelb/braun), kein rundes JME-Logo mehr, Version 1.4.4,
      Fenster auch bei 640x480 vollst„ndig sichtbar,
      ESC schliesst?
 
