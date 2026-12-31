@@ -22,6 +22,8 @@ vcgeosec.geo und vcgeoenc.geo sind nur die EC-Testfassungen
 vcgeosen.geo verwenden.
 
 Neu in 1.4.4:
+- Deutsche Hilfe in Esquire statt Berkeley (Vorschlag von
+  Nico Schu): dnner und schmaler, Text unver„ndert.
 - Info-Fenster: zus„tzlich "Programmiert mit Hilfe
   von KI (Muse, ChatGPT und Claude)" (englisch
   "Programmed with the help of AI (Muse, ChatGPT

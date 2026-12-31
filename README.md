@@ -4,9 +4,9 @@ GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem 
 
 Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.4.4 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
 
-![GEOS Commander 1.4.3 mit deutscher Hilfe von Nico Schu](bilder/geos-commander-1.4.3-hilfe.png)
+![GEOS Commander 1.4.4 mit deutscher Hilfe von Nico Schu in Esquire](bilder/geos-commander-1.4.4-hilfe-esquire.png)
 
-![Inhaltsverzeichnis der Hilfe mit Dreiecken vor den Themen](bilder/geos-commander-1.4.3-hilfe-toc.png)
+![Inhaltsverzeichnis der Hilfe mit Dreiecken vor den Themen](bilder/geos-commander-1.4.4-hilfe-esquire-toc.png)
 
 ![GEOS Commander 1.4.1 mit Mini-Icons und Norton-Farben](bilder/geos-commander-1.4.1-mini-icons-norton.png)
 
@@ -33,6 +33,7 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
 
 ## Neu in Version 1.4.4
 
+- **Hilfe in Esquire (31. Dezember 2026):** Auf Vorschlag von Nico Schu verwenden die Textstile der deutschen Hilfe (Quelle und compilierte Datei) jetzt Esquire statt Berkeley. Die Schrift ist dünner und schmaler, Umlaute wie ü bleiben gut lesbar. Der Text ist unverändert. In Basebox geprüft: Inhaltsverzeichnis und alle Themen öffnen sich. Bekannt: Auf der Seite „Fenster“ steht „Kurz“ ohne Abstand vor „nur Datei und Ordnernamen“, dort fehlt in der Quelle ein zweiter Tabulator.
 - **KI-Zeile im Info-Fenster:** zusätzlich „Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)“ (englisch „Programmed with the help of AI (Muse, ChatGPT and Claude)“). Nicos Credit, nur Nicos Logo und seine deutsche Hilfe (`fertig/VCGEOS.000` nach `USERDATA\HELP`) bleiben unverändert. Keine Funktionsänderung.
 
 ## Neu in Version 1.4.3
