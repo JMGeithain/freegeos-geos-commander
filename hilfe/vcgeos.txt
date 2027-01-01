@@ -1,0 +1,128 @@
+# TOC | GEOS Commander – Hilfe
+> Was ist GEOS Commander? -> WasIst
+> Fenster -> Fenster
+> Tasten -> Tasten
+> Optionen -> Optionen
+> Öffnen und Geos.ini -> Oeffnen
+> Viewer (Anzeigen) -> View
+> Text bearbeiten -> Text
+> Dateiinfo -> Dateien
+> Ordner vergleichen -> Verz
+> Das Benutzermenü -> Benutzer
+> Hinweis und Info -> Hinweis
+
+# WasIst | Was ist GEOS Commander?
+GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS nach
+dem Vorbild von Volkov Commander.
+Originalprogramm von Nico Schu
+Weiterentwicklung von Johannes Möller.
+Das Fenster startet bildschirmfüllend , F11 schaltet zwischen Vollbild und Fenster um.
+
+# Fenster | Fenster - Die zwei Dateifenster
+Links und rechts steht je ein Dateifenster.
+Tab wechselt das aktive Fenster.
+[..] geht eine Ebene höher, ein Doppelklick oder Enter auf einen Ordner betritt ihn.
+Die Laufwerksknöpfe über jeder Liste wechseln das Laufwerk.
+Sortierung, Filter, Gruppenauswahl und Ordnervergleich stehen in den Menüs Sortierung und Auswahl.
+Im Menü Ansicht kann zwischen Geos-Langnamen , DOS-Dateinamen (8.3) und Windows Langnamen gewählt werden.
+Diese Wahl betrifft auch das umbenennen.
+Im Menü Links und Rechts kann die beforzugte Ansicht ausgewählt werden :
+: Kurz | nur Datei und Ordnernamen
+: Voll | Dateien und Ordner , Größe und Datum
+: Breit | Dateien und Ordner und Größe
+: Status | Laufwerk, Ordnerzahlen und dirinfo
+: Baumansicht | (Enter wechselt)
+: Quichview | als Vorschau der Auswahl im anderen Fenster
+
+# Tasten | Tasten - Funktionsleiste
+Einträge im  aktiven Fenster wählen. Das Ziel ist das jeweils andere Fenster.
+: Taste / Knopf | Funktion
+: F2 Info | Infomation der Datei und Benutzernotiz
+: Anzeigen | Anzeigen Datei Anzeigen als Text oder Hex (Strg F3)
+: F4 Bearb | Bearbeitet Textdatei im PC/GEOS Text-Editor
+: F5 Kopier | Kopieren. Ordner werden samt Inhalt kopiert (bis 12 Ebenen tief). Ein Ordner lässt sich nicht in sich selbst kopieren
+: F6 Versch | Verschieben
+: F7 Ordner | Ordner anlegen (Name bis 32 Zeichen)
+: F8 Lösch | Löschen mit Rückfrage. Bei Ordnern steht in der Rückfrage, dass sie mit allem Inhalt gelöscht werden. Schreibgeschützte Dateien verlieren dafür kurz ihren Schreibschutz
+: F9 Name | Umbenennen eines einzelnen Eintrags (Name bis 32 Zeichen, GEOS-Langname)
+
+# Optionen | Optionen
+Im Menü Optionen kann die Farbe der Listen in Norton-Farben wie im Norton-Commander gewechselt werden. Bei nochmaligen wechsel wird die Systemfarbe gewählt.
+Diese Wahl wird in der GEOS.INI in [GeosCommander] gespeichert.
+Mini-Icons:
+In der Ansicht mit PC/GEOS-Langmamen zeigt die Dateiliste vor jedem Eintrag das Mini-Icons der Datei.
+Über Optionen -> Mini-Icons anzeigen lassen sie sich abschalten.
+In der DOS - und Windows - Ansicht werden keine Icons angezeigt.
+Versteckte Dateien anzeigen:
+Dateien mit DOS-Hidden-Attribut und GEOS-Systemdateien wie
+"@Directory Information" sind standardmäßig ausgeblendet.
+Optionen -> "Versteckte Dateien anzeigen" schaltet sie ein oder aus;der Zustand steht als showhidden in [GeosCommander] der GEOS.INI.
+Datei -> Ordnerinfo bearbeiten legt die Datei DIRINFO im Ordner an oder bearbeitet sie.
+
+# Oeffnen | Öffnen und Geos.ini
+Doppelklick, Enter und Datei/Öffnen wirken gleich: Ordner werden betreten, GEOS-Programme starten, GEOS-Dokumente starten ihr Programm und öffnen das Dokument. BAT- und TXT-Dateien erscheinen im Anzeigen-Fenster.
+Andere DOS-Dateien folgen den Verknüpfungen der GEOS.INI:
+[fileManager]filenameTokens (Creator-Token eines GEOS-Programms) vor
+[fileManager] dosAssociations (DOS-Programm).
+DOS-Programme starten erst nach Rückfrage, weil GEOS dafür beendet
+und danach neu gestartet wird.
+
+# View | Viewer (Anzeigen)
+Anzeigen, Strg F3 oder Datei > Anzeigen (Text/Hex) zeigt die gewählte Datei an.
+Text/Hex schaltet zwischen der Textansicht und der Hex-Ansicht um.
+Anfang, Zurück, Weiter und Ende blättern in langen Dateien.
+Die Anzeige ist schreibgeschützt. Zum Bearbeiten dient F4.
+ESC schließt das Fenster.
+
+# Text | Text bearbeiten
+F4 oder Datei > Mit Text-Editor öffnen öffnet die gewählte Datei im Geos Text-Editor.
+Binärdateien (mit Nullbytes) werden mit einer Meldung abgelehnt.
+
+# Dateien | Dateiinfo
+F2 oder Datei > Dateiinfo zeigt für den gewählten Eintrag:
+* den GEOS-Namen (bis 32 Zeichen, in voller Länge),
+* den DOS-Namen (8.3) darunter,
+* Größe, Datum, Uhrzeit und Attribute,
+* die Benutzernotiz in einem Feld mit drei Zeilen (bis 99 Zeichen).
+Mit Benutzernotiz speichern wird die Notiz in die GEOS-Datei geschrieben und ist danach auch im FreeGEOS-Dateimanager sichtbar. Benutzernotizen gibt es nur bei GEOS-Dateien, bei anderen Dateien erscheint ein Hinweis. Auf schreibgeschützten Laufwerken (zum Beispiel GFS) lässt sich die Notiz nicht speichern.
+Bei zu langen Dateinamen erscheint in den Listen am ende des Namen ">".
+In der Statuszeile steht bei genau einem gewählten Eintrag immer der volle Name.
+
+# Verz | Ordner vergleichen
+Menü Auswahl > Vergleichen: Das Programm vergleicht die Dateien beider Fenster (Unterordner werden übersprungen) und markiert in jedem Fenster, was im anderen fehlt oder sich unterscheidet. Es gibt drei Modi:
+* nur Name,
+* Name + Größe,
+* Name + Größe + Zeit.
+Eine Datei, die auf beiden Seiten vorkommt und sich im gewählten Merkmal unterscheidet, wird auf beiden Seiten markiert. Anschließend können Sie die markierten Dateien sofort mit F5 auf die andere Seite kopieren.
+Die Statuszeile meldet die Anzahl der Markierungen. Sind beide Seiten gleich, steht dort "die Ordner sind gleich".
+
+# Benutzer | Das Benutzermenü
+Im Benutzermenü legen Sie eine eigene Liste von GEOS-Programmen an, die Sie mit einem Klick starten können (bis zu 10 Einträge).
+Hinzufügen: Wählen Sie ein GEOS-Programm in einem Fenster und rufen Benutzermenü > Auswahl hinzufügen auf. Der Eintrag erscheint mit dem GEOS-Namen des Programms im Menü.
+Entfernen: Wählen Sie dasselbe Programm in der Liste und rufe Benutzermenü > Auswahl entfernen auf.
+Starten: Ein Klick auf den Eintrag im Menü startet das Programm.
+Die Einträge stehen in der Datei GEOS.INI im Abschnitt :
+[GeosCommander]
+prog1 = Dateisuche|C:\ENSEMBLE\WORLD\Extras\Dateisuche
+Links vom senkrechten Strich steht die Beschriftung im Menü, rechts der vollständige Pfad mit Laufwerk, beginnend im Hauptordner des Laufwerks. Die Schlüssel heißen prog1 bis prog10. Fehlt die Beschriftung, zeigt das Menü den Pfad.
+Bearbeiten Sie die GEOS.INI bei Bedarf von Hand.
+Vorsicht beim bearbeiten der GEOS.INI !
+
+# Hinweis | Hinweis
+**Schriftgröße und Systemschrift**
+Beim Start liest das Programm die Größe in dieser Reihenfolge:
+* GEOS.INI, Abschnitt [GeosCommander], Eintrag fontsize (manueller Wert),
+* GEOS.INI, Abschnitt [ui], Eintrag fontsize (Einstellung von FreeGEOS),
+* die Standardschrift des Systems.
+[GeosCommander]
+fontsize (9, 10 oder 12), showhidden, nortoncolors, leftview/rightview.
+**Grenzen und Hinweise**
+* Jedes Fenster verarbeitet höchstens 1000 Einträge pro Ordner. Das gilt auch beim Kopieren und Löschen von Ordnerbäumen.
+* Ordnerbäume werden bis 12 Ebenen tief bearbeitet.
+* Dateien in versteckten oder System-Ordnern werden von der Dateiauflistung unter Umständen nicht angezeigt. Dann bleibt beim Löschen ein Ordner übrig und es erscheint eine Fehlermeldung.
+* Das GFS-Laufwerk ist schreibgeschützt. Anzeigen und Kopieren heraus funktionieren, Löschen, Verschieben, Umbenennen und Notizen speichern nicht.
+* Benutzernotizen und der Eintrag DOS-Name gibt es nur bei GEOS-Dateien auf Laufwerken, die GEOS-Dateien schreibzugriff haben.
+**Über GEOS Commander**
+Version 1.0 , von Nico Schu.
+Nach dem Vorbild von Volkov Commander.
+Version 1.4.4 Weiterentwicklung Johannes Möller.

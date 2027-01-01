@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Baut aus einer Textdatei eine PC/GEOS-Hilfedatei (ungepackt).
 
-Aufruf: python3 tools/hilfe.py hilfe/wuehlgaenge.txt "Wühlgänge Hilfe" fertig/WUEHLH.000
+Aufruf: python3 werkzeuge/hilfe.py hilfe/vcgeos.txt vcgeos fertig/VCGEOS.000 Esquire
+
+Der zweite Wert ist der GEOS-Langname der Hilfedatei. Er muss genau so heissen
+wie ATTR_GEN_HELP_FILE im Programm, sonst findet GEOS die Hilfe nicht. Die
+Schrift ist freiwillig: Sans (ohne Angabe), Esquire oder Berkeley.
 
 Regeln fuer den Text (UTF-8, ein Absatz je Zeile):
   # Kontext | Ueberschrift     neues Thema; Kontext hoechstens 20 Zeichen
   * Text                       Aufzaehlung
   1. Text                      Schritt
+  : Begriff | Text             Tabellenzeile, Text beginnt in der zweiten Spalte
   > Text -> Kontext            Eintrag im Inhaltsverzeichnis
   **fett**                     fetter Text
   [Text](Kontext)              Verweis
@@ -14,7 +19,7 @@ Das erste Thema muss TOC heissen. Verweise auf fehlende Themen meldet das
 Programm. Die Formate entsprechen denen der Hilfen von PC/GEOS.
 
 Die Formatierung entspricht unserer GeoWrite-Ausgabe: Titel 16 pt fett und
-kursiv, Text 12 pt, Inhaltsverzeichnis blau (#0000AA) mit Pfeil, gleiche
+kursiv (Esquire und Berkeley nur fett, sie haben keine Kursive), Text 12 pt, Inhaltsverzeichnis blau (#0000AA) mit Pfeil, gleiche
 Raender und Abstaende.
 
 Mit Help2Text wird aus der Hilfedatei ein GeoWrite-Dokument, falls man lieber
@@ -31,11 +36,15 @@ X = bytes.fromhex
 REF = b'\xca\x0e\0'                         # Referenzzaehler, wie GeoWrite ihn setzt
 SPRUNG = '\t'
 
+# Schriftkennungen (FontID) aus Include/fontID.def
+SCHRIFTEN = {'Sans': 0x1200, 'Esquire': 555, 'Berkeley': 0x202}
 
-def zeichen(groesse, schnitt=0, blau=0):
-    """VisTextCharAttr: Nimbus Sans; Schnitt 0x20 fett, 0x10 kursiv, 1 unterstrichen.
+
+def zeichen(groesse, schnitt=0, blau=0, schrift='Sans'):
+    """VisTextCharAttr: Schrift siehe SCHRIFTEN; Schnitt 0x20 fett, 0x10 kursiv, 1 unterstrichen.
     Farbe wie in unserer Ausgabe: RGB (Flagge 0x80), blau 0 = schwarz, 0xAA = #0000AA"""
     b = bytearray(X('ffff0012000c0000000000000700646400001900000f00000059000000000000000000'))
+    b[2:4] = W(SCHRIFTEN[schrift])
     b[5], b[7] = groesse, schnitt
     b[8:12] = X('008000%02x' % blau)
     return REF + bytes(b)
@@ -61,13 +70,20 @@ def absatz_text():
     return REF + b
 
 
-C = [zeichen(5), zeichen(10), zeichen(16, 0x30), zeichen(12), zeichen(12, 0x20),
-     zeichen(12, 0, 0xAA), zeichen(12, 0, 0xAA)]
+def zeichenstile(schrift='Sans'):
+    """die sieben Zeichenstile; Reihenfolge wie die Nummern darunter"""
+    titel = 0x30 if schrift == 'Sans' else 0x20
+    return [zeichen(g, s, b, schrift) for g, s, b in (
+        (5, 0, 0), (10, 0, 0), (16, titel, 0), (12, 0, 0), (12, 0x20, 0),
+        (12, 0, 0xAA), (12, 0, 0xAA))]
+
+
 KLEIN, KLEIN10, TITEL, NORMAL, FETT, TOC, VERWEIS = range(7)
 P = [absatz(0, 0, 0, 0, 0, 0), absatz(1, 72, 72, 72, 0, 16), absatz_text(),
      absatz(0, 360, 216, 216, 0, 24),        # Listen: Folgezeilen eingerueckt
-     absatz(0, 432, 216, 216, 16, 8)]
-LEER, KOPF, TEXT, LISTE, INHALT = range(5)
+     absatz(0, 432, 216, 216, 16, 8),
+     absatz(0, 720, 72, 72, 0, 40)]         # Tabelle: zweite Spalte bei 90 pt
+LEER, KOPF, TEXT, LISTE, INHALT, TABELLE = range(6)
 
 
 def lies(datei):
@@ -87,6 +103,9 @@ def lies(datei):
         elif re.match(r'\d+\. ', z):
             n, t = z.split(' ', 1)
             themen[-1][2].append((LISTE, n + SPRUNG + t))
+        elif z.startswith(': '):
+            begriff, t = [q.strip() for q in z[2:].split('|', 1)]
+            themen[-1][2].append((TABELLE, begriff + SPRUNG + t))
         elif z.startswith('> '):
             t, k = z[2:].rsplit(' -> ', 1)
             themen[-1][2].append((INHALT, ' ' + chr(0x1a) + SPRUNG + '[%s](%s)' % (t, k)))
@@ -161,7 +180,7 @@ def laeufe(l, block):
     return b + X('ffffffffff')
 
 
-def baue(themen, langname):
+def baue(themen, langname, schrift='Sans'):
     # Namen und Typen (Kombinationen aus Verweis und Kontext)
     namen = [k for k, _, _ in themen]
     typen = [(None, None)]
@@ -214,7 +233,7 @@ def baue(themen, langname):
                (ALT, 0xff01, W(ALT, 0, 0x8000, 0, 0, 0, 16, 0)),
                (GRUPPE, 0xff01, gruppe),
                (HN, 0, lmem(HN, [feld(N, 0, W(16))])),
-               (HC, 0, lmem(HC, [feld(C, 38, b'\0\0')])),
+               (HC, 0, lmem(HC, [feld(zeichenstile(schrift), 38, b'\0\0')])),
                (HP, 0, lmem(HP, [feld(P, 0, b'\1\0')])),
                (HT, 0, lmem(HT, [feld(T, 10, b'\3\0')]))]
     if pfeile:
@@ -337,6 +356,8 @@ AEoFRAAAAA==
 """
 
 if __name__ == '__main__':
+    schrift = sys.argv[4] if len(sys.argv) > 4 else 'Sans'
+    assert schrift in SCHRIFTEN, 'Schrift unbekannt, moeglich: ' + ', '.join(SCHRIFTEN)
     themen = lies(sys.argv[1])
-    open(sys.argv[3], 'wb').write(baue(themen, sys.argv[2]))
+    open(sys.argv[3], 'wb').write(baue(themen, sys.argv[2], schrift))
     print('%d Themen -> %s' % (len(themen), sys.argv[3]))

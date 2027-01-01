@@ -4,7 +4,7 @@ GEOS Commander ist ein Zwei-Fenster-Dateimanager für PC/GEOS/FreeGEOS nach dem 
 
 Das Originalprogramm stammt von **Nico Schu** (Version 1.0, Dezember 2026). Version 1.4.4 ist eine Weiterentwicklung von **Johannes Möller**. Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die **MIT-Lizenz** gewählt; siehe `LICENSE`.
 
-![GEOS Commander 1.4.4 mit deutscher Hilfe von Nico Schu in Esquire](bilder/geos-commander-1.4.4-hilfe-esquire.png)
+![GEOS Commander 1.4.4 mit deutscher Hilfe von Nico Schu in Esquire](bilder/geos-commander-1.4.4-hilfe-fenster.png)
 
 ![Inhaltsverzeichnis der Hilfe mit Dreiecken vor den Themen](bilder/geos-commander-1.4.4-hilfe-esquire-toc.png)
 
@@ -33,7 +33,10 @@ Englische Fassung: `fertig/vcgeosen.geo` ebenfalls nach `WORLD` kopieren. Sie er
 
 ## Neu in Version 1.4.4
 
-- **Hilfe in Esquire (31. Dezember 2026):** Auf Vorschlag von Nico Schu verwenden die Textstile der deutschen Hilfe (Quelle und compilierte Datei) jetzt Esquire statt Berkeley. Die Schrift ist dünner und schmaler, Umlaute wie ü bleiben gut lesbar. Der Text ist unverändert. In Basebox geprüft: Inhaltsverzeichnis und alle Themen öffnen sich. Bekannt: Auf der Seite „Fenster“ steht „Kurz“ ohne Abstand vor „nur Datei und Ordnernamen“, dort fehlt in der Quelle ein zweiter Tabulator.
+- **Hilfe als Textdatei (1. Januar 2027):** Nicos Hilfetext liegt jetzt als `hilfe/vcgeos.txt` (UTF-8) vor; `werkzeuge/hilfe.py` (von Nico per Pull Request Nr. 7, ergänzt um Schriftwahl und Tabellenzeilen) baut daraus die fertige Hilfe:
+  `python3 werkzeuge/hilfe.py hilfe/vcgeos.txt vcgeos fertig/VCGEOS.000 Esquire`
+  Behoben: „Kurz“ steht wieder mit Abstand in der Tabelle der Seite „Fenster“. „Viewer (Anzeigen)“ öffnet jetzt eine eigene, neue Seite; „Öffnen und Geos.ini“ hat einen eigenen Eintrag im Inhaltsverzeichnis (Kontext `Oeffnen`). Nicos übrige Texte sind unverändert. In Basebox geprüft: Inhaltsverzeichnis und alle elf Themen. Die GeoWrite-Quelle `VCGeos/Hilfequelle/VCGEOS.000` bleibt auf dem Stand davor; gepflegt wird ab jetzt die Textdatei.
+- **Hilfe in Esquire (31. Dezember 2026):** Auf Vorschlag von Nico Schu verwenden die Textstile der deutschen Hilfe (Quelle und compilierte Datei) jetzt Esquire statt Berkeley. Die Schrift ist dünner und schmaler, Umlaute wie ü bleiben gut lesbar. Der Text ist unverändert. In Basebox geprüft: Inhaltsverzeichnis und alle Themen öffnen sich.
 - **KI-Zeile im Info-Fenster:** zusätzlich „Programmiert mit Hilfe von KI (Muse, ChatGPT und Claude)“ (englisch „Programmed with the help of AI (Muse, ChatGPT and Claude)“). Nicos Credit, nur Nicos Logo und seine deutsche Hilfe (`fertig/VCGEOS.000` nach `USERDATA\HELP`) bleiben unverändert. Keine Funktionsänderung.
 
 ## Neu in Version 1.4.3
@@ -253,4 +256,4 @@ Nicos Logo liegt als Quelle in `bilder/nico-schu-logo.jpg`. `werkzeuge/logo-konv
 
 Nico Schu erlaubt die Öffentlichmachung und die Weiterentwicklung und hat die MIT-Lizenz gewählt; siehe `LICENSE` und `LIZENZ.TXT`.
 
-Die im Programm eingetragene Hilfedatei `vcgeos` mit Kontext `TOC` lag dem Ausgangspaket nicht bei; seit 1.4.2 liegt Nicos deutsche Hilfe als `fertig/VCGEOS.000` bei (Quelle `VCGeos/Hilfequelle/VCGEOS.000`, in 1.4.3 per Pull Request Nr. 6 aktualisiert) und gehört nach `USERDATA\HELP`. `HILFE.TXT` und `HELP.TXT` bleiben die früheren Textvorschläge.
+Die im Programm eingetragene Hilfedatei `vcgeos` mit Kontext `TOC` lag dem Ausgangspaket nicht bei; seit 1.4.2 liegt Nicos deutsche Hilfe als `fertig/VCGEOS.000` bei (Quelle `VCGeos/Hilfequelle/VCGEOS.000`, in 1.4.3 per Pull Request Nr. 6 aktualisiert; seit 1. Januar 2027 aus `hilfe/vcgeos.txt` gebaut) und gehört nach `USERDATA\HELP`. `HILFE.TXT` und `HELP.TXT` bleiben die früheren Textvorschläge.
