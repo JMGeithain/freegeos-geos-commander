@@ -25,6 +25,7 @@ Neu in 1.4.4:
 - Deutsche Hilfe jetzt als Textdatei hilfe/vcgeos.txt,
   gebaut mit werkzeuge/hilfe.py (von Nico Schu). Neue
   Seite "Viewer (Anzeigen)", Tabelle "Fenster" berichtigt.
+  Tippfehler berichtigt, Mennamen wie im Programm.
 - Deutsche Hilfe in Esquire statt Berkeley (Vorschlag von
   Nico Schu): dnner und schmaler, Text unver„ndert.
 - Info-Fenster: zus„tzlich "Programmiert mit Hilfe

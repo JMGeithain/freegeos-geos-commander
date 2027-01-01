@@ -82,7 +82,7 @@ KLEIN, KLEIN10, TITEL, NORMAL, FETT, TOC, VERWEIS = range(7)
 P = [absatz(0, 0, 0, 0, 0, 0), absatz(1, 72, 72, 72, 0, 16), absatz_text(),
      absatz(0, 360, 216, 216, 0, 24),        # Listen: Folgezeilen eingerueckt
      absatz(0, 432, 216, 216, 16, 8),
-     absatz(0, 720, 72, 72, 0, 40)]         # Tabelle: zweite Spalte bei 90 pt
+     absatz(0, 832, 72, 72, 0, 40)]         # Tabelle: zweite Spalte bei 104 pt
 LEER, KOPF, TEXT, LISTE, INHALT, TABELLE = range(6)
 
 
